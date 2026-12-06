@@ -68,6 +68,16 @@ element types.
       mismatch. Also check for ambiguous `Markdig.Syntax.*` type names when both assemblies are loaded (for
       example after running `Show-Markdown`). Add Pester coverage either way.
 
+### VT100 / terminal output (extension)
+
+- [ ] **Add a Markdig extension for VT100 / terminal output.** Currently `Write-MarkdownElement -AsVT100Encoded`
+      (broken: PowerShell's `Microsoft.PowerShell.MarkdownRender.VT100Renderer` is `Markdig.Signed`-based and
+      can't consume unsigned `Markdig 1.6.0` objects; `ObjectRenderers` element type mismatch) has been
+      **removed from `Write-MarkdownElement`.** Plan a proper **Markdig `IMarkdownExtension` + renderer**
+      (`VT100Renderer`, styled/ANSI output) OR a `-AsVT100Encoded` built on `Markdig.Signed`, keeping
+      `Write-MarkdownElement` round-trip-only. PowerShell `Show-Markdown` remains for console display.
+      Relates to custom extensions + write-back.
+
 ### Write-back (next milestone)
 
 - [ ] Add `Export-Markdown` (or `Write-Markdown` to match the README) that writes a `[MarkdigDocument]` to
