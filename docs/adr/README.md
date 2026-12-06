@@ -21,7 +21,7 @@ we **will do**. Lightweight **Michael Nygard** format.
 | [0003](0003-minimal-markdigdocument.md) | Minimal `MarkdigDocument` wrapper; removed `LineEnding`/`Modified`/`Extensions`/`ParsedAt`/`Metadata` | Accepted |
 | [0004](0004-extensions-as-markdig-shortcodes.md) | `-Extensions` = `[string[]]` Markdig shortcodes; `+`-joined; no `MarkdownExtensionInfo` | Accepted |
 | [0005](0005-line-endings.md) | Line endings: rely on Markdig `NewLine`/trivia; `Get-MarkdownLineEnding`; remove `LineEnding` | Accepted |
-| [0006](0006-encoding-and-write-back.md) | Encoding detection + original-encoding write-back; `Export-Markdown` | Accepted (reading partially applied) |
+| [0006](0006-encoding-and-write-back.md) | Encoding detection + original-encoding write-back; `Export-Markdown` | Accepted |
 | [0007](0007-verb-and-naming-conventions.md) | Approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; `Set-*` vs `Update-*`; `Select-*` vs `ConvertFrom/To-*`; `Export-*` vs `Write-*`; private plumbing | Accepted |
 | [0008](0008-yaml-front-matter.md) | YAML front matter: `...MarkdownYamlFrontMatterBlock`; Yayaml; `Set`/`Update`; `-Ordered`; `PSMarkdig.YamlFrontMatter` | Accepted |
 | [0009](0009-remove-vt100-plan-extension.md) | Remove broken `-AsVT100Encoded`; plan proper Markdig VT100 extension | Accepted (removal) / Proposed (extension) |
