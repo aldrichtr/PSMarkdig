@@ -175,16 +175,14 @@ function Get-FileEncoding {
         return [System.Text.Encoding]::ASCII
       }
 
-      # NOTE: Modified the fallback to $null
-      # return New-Object System.Text.UTF8Encoding($false)
-      return $null
+      # Fallback: UTF-8 without BOM (matches .DESCRIPTION); never return $null
+      return New-Object System.Text.UTF8Encoding($false)
     } finally {
       $stream.Close()
     }
   } catch {
     Write-Verbose "Error detecting encoding for '$Path': $($_.Exception.Message)"
-    # NOTE: Modified the fallback to $null
-    # return New-Object System.Text.UTF8Encoding($false)
-    return $null
+    # Fallback: UTF-8 without BOM (matches .DESCRIPTION); never return $null
+    return New-Object System.Text.UTF8Encoding($false)
   }
 }
