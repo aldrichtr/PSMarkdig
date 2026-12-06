@@ -3,6 +3,11 @@ title: Project Roadmap for PSMarkdig
 id: b1cbdd81-4e77-4147-a0d8-334e5530f0e9
 ---
 
+> **Last reconciled:** 2026-12-06, on `main`, tests **174 passed / 0 failed / 1 skipped** (`runTests.ps1`).
+> This roadmap was reconciled against the source tree (not just commit messages). **Architecture decisions are
+> recorded as ADRs in [docs/adr/](adr/README.md).** Where the original "Review findings (2026-10-07)" said
+> something that is now true, it's marked `[x]`; where a stated detail is now wrong, it's corrected.
+
 ## Overview
 
 In general, the plan for this project is to create a project scaffold (source module import, unit tests,
@@ -15,8 +20,8 @@ add functions for managing each type in the AST such as Headings, ListItems, etc
 - [x] Iterate over the AST (create a base Select-Element function)
 - [x] Manage parser extensions
 - [x] A basic markdown writer (write back out to markdown, no transformations)
-  - `Write-MarkdownElement` renders to a string; writing back to a file is tracked under
-    [Write-back](#write-back-next-milestone)
+  - `Write-MarkdownElement` renders to a string; `Export-Markdown` writes back to a file
+    (see [Write-back](#write-back))
 
 That provides a stable set of functions to be able to create tests with, and prove functionality. Next,
 Add functionality for managing each type of markdown element that the markdig library ships with.
@@ -26,122 +31,166 @@ Add functionality for managing each type of markdown element that the markdig li
 > After the core elements are supported, add custom markdig extensions to support common markdown features
 > such as *wikilinks*, *tags*, etc.
 
-## Review findings (2026-10-07)
+## Current state (2026-12-06)
 
-Items from a review of the core functionality. These should be addressed before adding support for more
-element types.
+- **Module.** PowerShell module `PSMarkdig`, `PowerShellVersion='7.6'`, `CompatiblePSEditions=@('Core')`,
+  source layout `source/PSMarkdig`, one function per `.ps1`, `classes/MarkdigDocument.ps1`, `prefix`/`suffix`,
+  dev loader `PSMarkdig.psm1`, ModuleBuilder `source/PSMarkdig/build.psd1` + `.build.ps1`.
+- **Engine.** `[Markdig.Syntax.MarkdownDocument]` + `[Markdig.MarkdownPipeline]` + `[Markdig.Parsers.MarkdownParserContext]`
+  wrapped by `MarkdigDocument`. **Single pinned Markdig 1.6.0** (unsigned); `net10.0`; loaded once via
+  `RequiredAssemblies=@('bin/Markdig.dll')`. Coexists with PowerShell's `Markdig.Signed`. See
+  [ADR-0001](adr/0001-wrap-markdig.md), [ADR-0002](adr/0002-pin-single-markdig-load-once.md).
+- **`MarkdigDocument`.** Minimal wrapper: `Ast`, `Pipeline`, `Context`, `Path`, `Encoding`. **Removed:**
+  `LineEnding`, `Modified`/`MarkModified`, `Extensions`, `ParsedAt`, `Metadata`. Line endings tracked by
+  Markdig (`NewLine`/trivia); `Pipeline.Extensions`; `Get-MarkdownLineEnding`. See
+  [ADR-0003](adr/0003-minimal-markdigdocument.md), [ADR-0005](adr/0005-line-endings.md).
+- **Parsing.** `Import-Markdown` (`-Content`/`-Path`, `[string[]]`, `AddRange`, `-Extensions`,
+  `-IgnoreTrivia`, `-DebugParser`/`-LogPath`); private `ConvertTo-MarkdigObject`. 
+- **Extensions.** `-Extensions` `[string[]]` Markdig **shortcodes**; `+`-joined; `'advanced+yaml'`, `'pipetables','yaml'`;
+  opinionated default "all on" list. See [ADR-0004](adr/0004-extensions-as-markdig-shortcodes.md).
+- **Writing.** `Write-MarkdownElement` (Markdig roundtrip renderer + `YamlFrontMatterRoundtripRenderer`;
+  `-RenderLinkReferences`; **VT100 removed**) and **`Export-Markdown`** write-back. `Export-*`=file, `Write-*`=pipeline.
+  See [ADR-0007](adr/0007-verb-and-naming-conventions.md), [ADR-0009](adr/0009-remove-vt100-plan-extension.md).
+- **Elements.** `Select-MarkdownHeading`, `Add-MarkdownHeading`, `Set-MarkdownHeading`, `Remove-MarkdownHeading`,
+  `Format-HeadingText`, `Select-FencedCodeBlock`, `Select-MarkdownYamlFrontMatterBlock`,
+  `ConvertFrom-MarkdownYamlFrontMatterBlock`, `Set-MarkdownYamlFrontMatterBlock`, `Update-MarkdownYamlFrontMatterBlock`,
+  `Remove-MarkdownYamlFrontMatterBlock`, `Export-Markdown`, `Write-MarkdownElement`, `Import-Markdown`.
+- **Conventions.** `AGENTS.md`: approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; one fn/file; shortening
+  aliases; **no `*-Markdig*` in `public/`**; plumbing private; explicit public-only exports in built module;
+  `Set-*` vs `Update-*`. See [ADR-0007](adr/0007-verb-and-naming-conventions.md).
+- **Packaging.** Trunk-based; `feat/`+`fix/<slug>` minimum; PR-only; **merge commit**; Conventional Commits;
+  **SemVer from git tag** `vX.Y.Z` (`git describe --tags --match 'v*' --long`; `ModuleVersion` not hand-edited);
+  `RequiredModules` pinned (`Configuration 1.6.0`, `Metadata 1.5.7`, `Yayaml 0.8.0`); `CopyPaths=@('bin')`;
+  `Directory.build.props`; shipped-DLL fallback; `dotnet` optional locally, required in CI/release; `.devcontainer`;
+  `CHANGELOG.md`; `stage/`,`out/`,`obj`,`bin` ignored. See [ADR-0010](adr/0010-modulebuilder-packaging-and-versioning.md).
+- **`assembly-inclusion`** OpenCode skill for adding NuGet assemblies. 
+- **Git.** `main`, PRs **#20–#28** merged; `docs/TURNOVER.md`; pre-existing `stash@{0}`.
+
+## Review findings — reconciled
 
 ### Bugs
 
-- [ ] `Import-Markdown -Extensions` is typed `[string[]]`, but `ConvertTo-MarkdigObject` and
-      `New-MarkdigPipeline` require `[PSTypeName('PSMarkdig.MarkdownExtensionInfo')]` objects, so the
-      documented `-Extensions 'pipetables','yaml'` fails at parameter binding. The README uses a third form
-      (`-Extension 'advanced+yaml'`). Pick one shape and make all three agree.
-- [ ] `New-MarkdigPipeline` default extension list has `'Mathmatics'` (typo). The `Where-Object -Like` lookup
-      returns nothing and the null guard skips it silently, so math is never enabled. `Configuration.psd1`
-      spells it `Mathematics`. Consider a `Write-Warning` when a wanted extension is not found.
-- [ ] `New-MarkdigPipeline` uses `[TextWriter]` and `[File]` without `using namespace System.IO`, so
-      `-DebugParser -LogPath` throws. It also references `$context.Properties`, but `$context` is never
-      defined in that function.
-- [ ] `PSMarkdig.psm1` loader issues:
-  - [ ] Suffix section dot-sources `suffix.ps1` twice (copy of the prefix block, including the "Loading
-        prefix" debug message), so `Import-DependentLibrary` runs twice
-  - [ ] Prefix section calls `$sourceFiles.Remove(...$_)` with no `$_` in scope; should use `$prefixFile`
-  - [ ] `OnRemove` loops over `$typeName` but removes `$typeToExport`, so only the last type accelerator is
-        removed
-  - [ ] `$fullTypeToExport` is never assigned, so the "accelerator already exists" warning never fires
-  - [ ] `$__save_pref` is captured after `$DebugPreference` is changed, and only when debug is on; in the
-        normal case the `finally` block sets all three preferences to `$null`
-- [ ] `Import-Markdown -Content @(...)` uses `$collect.Add($Content)`, which adds the whole array as one
-      element. Binding that to `[string[]]` downstream likely joins it with `$OFS` (spaces) and flattens the
-      lines. Use `$collect.AddRange($Content)`. Piped input is not affected.
-- [ ] `Import-Markdown` detects the file encoding but never uses it. Use
-      `[File]::ReadAllText($File, $encoding)`, and reset `$encoding` per file so a failed detection does not
-      reuse the previous file's value.
-- [ ] YAML front matter:
-  - [ ] `ConvertFrom-MarkdownYamlFrontMatterBlock -Ordered` does not pass `-Ordered` to `ConvertFrom-Yaml`
-        (verify the default return type; the comment says it is ordered by default)
-  - [ ] `Update-MarkdownYamlFrontMatterBlock` joins with a hard-coded LF instead of `Get-MarkdownLineEnding`
-- [ ] Verify `Write-MarkdownElement -AsVT100Encoded`. `VT100Renderer` is compiled against the Markdig that
-      ships with PowerShell, not the 1.1.2 assembly this module loads, so `Write()` will likely fail on a type
-      mismatch. Also check for ambiguous `Markdig.Syntax.*` type names when both assemblies are loaded (for
-      example after running `Show-Markdown`). Add Pester coverage either way.
+- [x] `-Extensions` shape agreed. `[string[]]` Markdig shortcodes everywhere; no `[PSTypeName('PSMarkdig.MarkdownExtensionInfo')]`;
+      `+`-joined. **Correction:** README uses `-Extensions`, not `-Extension`. **Caveat:** private `Get-MarkdigExtension`
+      still *emits* `PSMarkdig.MarkdownExtensionInfo` (not a binding requirement).
+- [x] `Mathematics` (was `Mathmatics` typo); `Write-Warning` when a wanted extension isn't found.
+- [x] `New-MarkdigPipeline`: `[TextWriter]`/`[File]` + `using namespace System.IO` (module-level); `-DebugParser -LogPath`
+      no longer throws; **`$context.Properties.Keys.Count` in a `Write-Debug` still references an undefined `$context`**
+      (prints empty; see [still-open](#still-open)).
+- [x] `PSMarkdig.psm1` loader: suffix dot-sourced once; `$prefixFile`; `OnRemove` `$name`; accelerator-exists check;
+      `$private:__save_pref` saved first + restored. (No `prefix.ps1` shipped; `Test-Path`-guarded.)
+- [x] `Import-Markdown -Content @(...)` uses `$collect.AddRange(@($Content))`.
+- [ ] **P1-2 `Encoding` — partially applied; corrected.** `$result.Encoding` set from `Get-FileEncoding`;
+      `Get-FileEncoding` **never `$null`** (UTF-8-no-BOM/ASCII/BOM detection); `Export-Markdown` writes original
+      `Encoding`. **But reading is `[File]::ReadAllText($File)`, NOT `ReadAllText($File, $encoding)`; no `$encoding`
+      reset per file; no explicit UTF-8 fallback in `Import-Markdown`.** UTF-16 test passes only via .NET BOM
+      auto-detection; UTF-16 without BOM would misread. See [correction](#correction-p1-2-encoding-is-not-fully-done).
+- [x] `ConvertFrom-MarkdownYamlFrontMatterBlock -Ordered`: `ConvertFrom-Yaml` has no `-Ordered`, returns `[ordered]`.
+      `-Ordered` returns `[ordered]` vs `[PSCustomObject]`; `-Options['Ordered']` filtered (no-op); `-AsHashtable`.
+      `PSTypeName='PSMarkdig.YamlFrontMatter'`.
+- [x] `Update-MarkdownYamlFrontMatterBlock` line ending uses `Get-MarkdownLineEnding`, not hard-coded LF (CRLF preserved).
+- [x] `Write-MarkdownElement -AsVT100Encoded` removed. The real **VT100 extension** remains open (below).
 
 ### VT100 / terminal output (extension)
 
-- [ ] **Add a Markdig extension for VT100 / terminal output.** Currently `Write-MarkdownElement -AsVT100Encoded`
-      (broken: PowerShell's `Microsoft.PowerShell.MarkdownRender.VT100Renderer` is `Markdig.Signed`-based and
-      can't consume unsigned `Markdig 1.6.0` objects; `ObjectRenderers` element type mismatch) has been
-      **removed from `Write-MarkdownElement`.** Plan a proper **Markdig `IMarkdownExtension` + renderer**
-      (`VT100Renderer`, styled/ANSI output) OR a `-AsVT100Encoded` built on `Markdig.Signed`, keeping
-      `Write-MarkdownElement` round-trip-only. PowerShell `Show-Markdown` remains for console display.
-      Relates to custom extensions + write-back.
+- [ ] **Markdig `IMarkdownExtension` + renderer for VT100 / styled/ANSI output.** Removed broken
+      `Write-MarkdownElement -AsVT100Encoded` (PowerShell `Microsoft.PowerShell.MarkdownRender.VT100Renderer` is
+      `Markdig.Signed`-based; `ObjectRenderers` element mismatch with unsigned Markdig 1.6.0). Keep `Write-MarkdownElement`
+      round-trip-only; PowerShell `Show-Markdown` for console. See [ADR-0009](adr/0009-remove-vt100-plan-extension.md).
 
-### Write-back (next milestone)
+### Write-back
 
-- [ ] Add `Export-Markdown` (or `Write-Markdown` to match the README) that writes a `[MarkdigDocument]` to
-      `$Document.Path` (or `-Path`) using the original `Encoding` and `LineEnding`
-- [ ] Add end-to-end round trip tests: import, modify, export, re-import, compare
+**`Export-Markdown` is implemented** (PR #28; `public/Output/Export-Markdown.ps1`; `Export-*`, not `Write-Markdown`).
+
+- [x] `Export-Markdown` writes `[MarkdigDocument]` to `-Path` or `$Document.Path`; original `Encoding` (incl. BOM) or
+      `-Encoding`; **line endings via Markdig `NewLine`/trivia + `Get-MarkdownLineEnding`** (no re-normalization);
+      `-RenderLinkReferences`; `SupportsShouldProcess` `-WhatIf`/`-Confirm`; `-PassThru`; creates output dir.
+- [x] End-to-end round trip tests `Import → Export → Import`, CRLF, YAML front matter, encoding, `-WhatIf`, `-PassThru`.
+- [ ] `ConvertTo-Markdown*` converters for elements (not just front matter). 
+- [ ] **`Export-Markdown` write-back relies on read fidelity; full "modify → compare" round trip** (see above P1-2 note).
+- [x] **Corrected:** roadmap said original `LineEnding`; **`LineEnding` no longer exists.** 
 
 ### Manifest and dependencies
 
-- [ ] Set `PowerShellVersion = '7.6'` and `CompatiblePSEditions = @('Core')`; the `net10.0` Markdig build
-      requires the .NET 10 runtime that PowerShell 7.6 is built on
-- [ ] Evaluate a lower Markdig target framework to support earlier PowerShell 7.x releases
-- [ ] Declare `RequiredModules` for the YAML functions (`ConvertFrom-Yaml`, `ConvertTo-Yaml`,
-      `Update-Object`, `Add-YamlFormat`)
-- [ ] Load Markdig once: either `RequiredAssemblies` in the manifest or `Import-DependentLibrary` in
-      `suffix.ps1`, not both
+- [x] `PowerShellVersion='7.6'`; `CompatiblePSEditions=@('Core')`. 
+- [x] `RequiredModules`: `Configuration 1.6.0`, `Metadata 1.5.7`, `Yayaml 0.8.0`. 
+- [x] Load Markdig once: `RequiredAssemblies=@('bin/Markdig.dll')`; no `Import-DependentLibrary` call. 
+      (Private `Import-DependentLibrary.ps1` + tests remain, unused; remove or keep undecided.) 
+- [x] `ModuleVersion='0.1.0'` placeholder; build-time version from git tag; `Prerelease`; Conventional Commits → SemVer. 
+- [x] `CopyPaths=@('bin')` + `bin/Markdig.dll` + `Directory.build.props` + `net10.0`. 
+- [x] `build.psd1` (ModuleBuilder) + `.build.ps1` `Package`/`generateBuildConfig`; explicit public-only exports in built output. 
+      **Caveat:** on-disk `stage/`/`out/` artifact may be stale; rebuild. 
+- [ ] **Evaluate lower Markdig target framework** for earlier PowerShell 7.x (currently `net10.0` + 7.6). 
+- [ ] Remove or keep unused private `Import-DependentLibrary`. 
+- [ ] **Rebuild built artifact** so explicit `FunctionsToExport` includes `Export-Markdown`. 
 
-### Design and refactoring
+### Design and refactoring — still open
 
-- [ ] Make `-Document` optional on node-level functions (`Set-MarkdownHeading`, `Remove-MarkdownHeading`,
-      etc.). Register the wrapper on the AST root with `$ast.SetData('PSMarkdig.Document', $this)` in the
-      `MarkdigDocument` constructors, then resolve it by walking `Parent` to the root and calling
-      `GetData('PSMarkdig.Document')`. Inlines reach their block via `ContainerInline.ParentBlock`.
-- [ ] Replace the duplicated "unwrap `[MarkdigDocument]` / validate `[MarkdownDocument]`" block in each
-      `Select-*` function with an `ArgumentTransformationAttribute` class
-- [ ] Add a private `New-PSMarkdigErrorRecord` helper for the repeated error-record wrapping
-- [ ] Consolidate the begin/end `Write-Debug` banners into a helper
-- [ ] Cache the `Get-MarkdigType` reflection scan. `Select-MarkdigDescendant` re-scans the assembly on every
-      short-name lookup, and a short name that matches more than one type breaks the `-as [Type]` cast.
-- [ ] `Set-MarkdownHeading`: when setting level 3 or higher on a Setext heading, convert it to ATX
-      (`IsSetext = $false`, set `HeaderChar` and `HeaderCharCount`)
-- [ ] Decide whether `Write-MarkdownElement` should drop link reference definitions by default (it does unless
-      `-RenderLinkReferences` is given); a plain round trip may lose `[ref]: url` lines
-- [ ] Add a shared selection helper so every `Select-*` function supports `-First`, `-Last`, `-Skip`,
-      `-SkipLast`, `-Index`, and `-SkipIndex` (currently only `Select-FencedCodeBlock` does)
+- [ ] **(P1-4) `Set-MarkdownHeading`:** `-Document` currently **mandatory but unused**; comment says "mark dirty" though
+      `Modified`/`MarkModified` removed; **Setext→ATX not implemented** for level ≥3 (`IsSetext`, `HeaderChar`,
+      `HeaderCharCount`); README example omits `-Document`. 
+- [ ] **(P1-4) Make `-Document` optional** on node-level functions; `$ast.SetData('PSMarkdig.Document',$this)` +
+      `GetData`, walk `Parent`; inlines via `ContainerInline.ParentBlock`. 
+- [ ] Replace duplicated `[MarkdigDocument]`/`[MarkdownDocument]` unwrap+validate with `ArgumentTransformationAttribute`. 
+- [ ] Private `New-PSMarkdigErrorRecord`. 
+- [ ] Consolidate begin/end `Write-Debug` banners. 
+- [ ] Cache `Get-MarkdigType` reflection scan; short-name collisions. (`Get-MarkdigType` now private.) 
+- [ ] `New-MarkdigPipeline`: **`$context` undefined** (`$context.Properties.Keys.Count`); `using namespace System.IO`. 
+- [ ] `Write-MarkdownElement` link-reference-definition default (currently dropped unless `-RenderLinkReferences`). 
+- [ ] Shared selection helper `-First/-Last/-Skip/-SkipLast/-Index/-SkipIndex` (only `Select-FencedCodeBlock` today). 
+- [ ] `Set-MarkdownHeading` vs `Update-MarkdownHeading` naming vs verb table. 
 
 ### Consistency and docs
 
-Canonical naming convention: **approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; one function per
-`.ps1`, file name = function name; shortening aliases allowed; no `*-Markdig*` in `public/`; keep Markdig
-plumbing private + explicit `FunctionsToExport`.** See `AGENTS.md` → Conventions.
+**Canonical naming (implemented in `AGENTS.md`):** approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; one fn/file;
+shortening aliases; no `*-Markdig*` in `public/`; Markdig plumbing private; explicit `FunctionsToExport`. See
+[ADR-0007](adr/0007-verb-and-naming-conventions.md).
 
-- [ ] Rename functions that do not follow `<Verb>-Markdown<MarkdigObjectName>`: `Select-FencedCodeBlock`,
-      `Format-HeadingText`, `Convert-LineEndings`, `Get-FileEncoding`, `Test-WindowsLineEnding`, …
-- [ ] Pick one name for the front matter functions (`...YamlFrontMatterBlock` vs `...YamlFrontMatter`;
-      canonical `<Verb>-MarkdownYamlFrontMatterBlock`)
-- [ ] Move `*-Markdig*` plumbing out of `public/` (`Select-MarkdigDescendant`, `Get-MarkdigType`,
-      `Get-MarkdigExtension`, `Get-MarkdigAttribute`) to `private/`, or rename `<Verb>-Markdown*`; export
-      an explicit list, not `'*'`
-- [ ] Fix the README examples:
-  - [ ] `README.md | Import-Markdown` runs `README.md` as a command; use `Get-Item` or `-Path`
-  - [ ] `Write-Markdown` does not exist yet (see [Write-back](#write-back-next-milestone))
-  - [ ] `Set-MarkdownHeading` requires `-Document` (until it is made optional, above)
-  - [ ] `-Extension` parameter name does not match `-Extensions`
-- [ ] Fix the `Import-Markdown` help example: `Select-MarkdigYamlFrontMatter` does not exist
-- [x] Add the `build.psd1` (ModuleBuilder) file (`source/PSMarkdig/build.psd1`) + `.build.ps1` `Package`/`generateBuildConfig`; built module has explicit public-only exports
-- [ ] Generate platyPS help markdown in `docs/`
+- [x] `*-Markdig*` plumbing moved to `private/`; built explicit public-only exports. 
+- [x] Front matter canonical `<Verb>-MarkdownYamlFrontMatterBlock`; aliases `Update-MarkdownFrontMatter`, `Update-FrontMatter`. 
+- [ ] Rename remaining non-conforming names: `Select-FencedCodeBlock`, `Format-HeadingText`, `Convert-LineEndings`,
+      `Get-FileEncoding`, `Test-WindowsLineEnding`. (`Get-MarkdownLineEnding` added; `Convert-LineEndings` etc. are private.) 
+- [ ] **README fixes:** `README.md | Import-Markdown` → `Get-Item`/`-Path`; **`Write-Markdown` → `Export-Markdown` /
+      `Write-MarkdownElement`**; `Set-MarkdownHeading` add `-Document`; `-Extension` → `-Extensions`. 
+- [ ] **`Import-Markdown` help:** `.LINK ConvertTo-MarkdigObject` → public; `.DESCRIPTION` says "line-ending metadata"
+      (removed); no `Select-MarkdigYamlFrontMatter` (use `Select-MarkdownYamlFrontMatterBlock`). 
+- [x] `build.psd1`. 
+- [ ] Generate platyPS help markdown in `docs/`. (`docs/PSMarkdig/` empty.) 
+- [ ] Architecture Decision Records — **started** `docs/adr/`. (see below)
 
 ### Tests
 
-- [ ] Add tests for `Update-MarkdownYamlFrontMatterBlock` and `Remove-MarkdownYamlFrontMatterBlock`
-- [ ] Add tests for `Get-FileEncoding`, `Convert-LineEndings`, and `Test-WindowsLineEnding`
-- [ ] Add tests for the `MarkdigDocument` class
-- [ ] Move existing tests to the BDD structure
-      (`Context 'GIVEN ...'` > `Context 'WHEN ...'` > `It 'THEN ...'`)
-- [ ] Build a data-driven element runner with one `tests/data/<Element>.TestData.psd1` per element type
+- [x] `Update-MarkdownYamlFrontMatterBlock` + `Remove-MarkdownYamlFrontMatterBlock` tests. 
+- [x] `Get-MarkdownLineEnding` (indirect), `Encoding`/P1-2 (partial), `Export-Markdown`, `Set-MarkdownYamlFrontMatterBlock`. 
+- [ ] Tests for `Get-FileEncoding`, `Convert-LineEndings`, `Test-WindowsLineEnding`. 
+- [ ] Dedicated `MarkdigDocument` class tests. 
+- [ ] Move existing tests to BDD `GIVEN/WHEN/THEN`. 
+- [ ] Data-driven element runner `tests/data/<Element>.TestData.psd1`. 
+- [ ] End-to-end `Import → modify → Export → re-import → compare`. 
+
+## Still open
+
+- `docs/TURNOVER.md` predates PR #25–#28. 
+- `MarkdownExtensionInfo`, `Import-DependentLibrary`, `Convert-LineEndings`, `Get-FileEncoding`, `Test-WindowsLineEnding`
+  remain present; see caveats above. 
+
+## Architecture Decision Records
+
+Durable design decisions (done + planned) live in **[docs/adr/](adr/README.md)**. Convention: `NNNN-title.md`,
+Michael-Nygard format (`Context` / `Decision` / `Consequences`), `Status: Proposed|Accepted|Deprecated|Superseded`.
+
+## Correction: P1-2 `Encoding` is not fully done
+
+Earlier narrative (commit `72892da` message + checkpoint) said `[File]::ReadAllText($File, $encoding)`, per-file reset,
+UTF-8 fallback, "P1-2 done". **Verified against source this is not the case.** `git show 72892da --stat` shows
+`Import-Markdown.ps1` was **not** modified. On disk + committed:
+
+- `Content = [File]::ReadAllText($File)` (relies on .NET BOM auto-detect, not `Get-FileEncoding`); 
+- no `$encoding = $null` reset per file; no `if ($null -eq $encoding) { UTF8 }` fallback in `Import-Markdown`; 
+- `$result.Encoding = $encoding`; `Get-FileEncoding` never returns `$null`. 
+
+`AGENTS.md` saying `[File]::ReadAllText($File,$enc)` is **not** matched by the code. Roadmap P1-2 stays `[ ]`. 
+(Not changed here — roadmap-only sync.) 
 
 ## Markdown Elements
 
@@ -159,33 +208,36 @@ of
 | Update      | Modify the object in-place                  |                   |
 | Remove      | Delete or detatch the element               |                   |
 
+> **Naming note:** canonical `<Verb>-Markdown<MarkdigObjectName>`. `Set-*` **overwrites**; `Update-*` **modifies in
+> place**. `Set-MarkdownHeading` currently modifies in place; `Set-MarkdownYamlFrontMatterBlock` overwrites.
+> `Set-MarkdownYamlFrontMatterBlock` **requires existing front matter**; no `Add-MarkdownYamlFrontMatterBlock` yet.
+
 The following Elements are scheduled to be added to PSMarkdig
 
-- [ ] MarkdownYamlFrontMatterBlock
+- [ ] MarkdownYamlFrontMatterBlock  *(canonical `MarkdownYamlFrontMatterBlock`)*
   - [x] Select (`Select-MarkdownYamlFrontMatterBlock`)
   - [x] ConvertFrom (`ConvertFrom-MarkdownYamlFrontMatterBlock`)
-  - [ ] ConvertTo
-  - [ ] Add
-  - [x] Update (`Update-MarkdownYamlFrontMatterBlock`)
-  - [x] Remove (`Remove-MarkdownYamlFrontMatterBlock`)
-- [ ] MarkdownHeadingBlock
+  - [ ] ConvertTo (`ConvertTo-MarkdownYamlFrontMatterBlock`; `Set-*` is not `ConvertTo-*`)
+  - [ ] Add (`Add-MarkdownYamlFrontMatterBlock`; `Set-*` currently requires existing)
+  - [x] Update (`Update-MarkdownYamlFrontMatterBlock`; `Set-MarkdownYamlFrontMatterBlock` also exists)
+  - [x] Remove (`Remove-MarkdownYamlFrontMatterBlock`, `SupportsShouldProcess`)
+- [ ] MarkdownHeadingBlock  *(Markdig type `HeadingBlock`; functions `*-MarkdownHeading`)*
   - [x] Select (`Select-MarkdownHeading`)
-  - [ ] ConvertFrom (`Format-HeadingText` covers the text only)
+  - [ ] ConvertFrom (`Format-HeadingText` covers the text only; not `ConvertFrom-MarkdownHeadingBlock`)
   - [ ] ConvertTo
   - [x] Add (`Add-MarkdownHeading`)
-  - [x] Update (`Set-MarkdownHeading`; rename to `Update-` per the verb table, or keep `Set-` and update the
-        table)
+  - [x] Update (`Set-MarkdownHeading`; see P1-4; rename `Update-` vs keep `Set-` undecided)
   - [x] Remove (`Remove-MarkdownHeading`)
 - [ ] MarkdownParagraphBlock
 
 The following Elements are in the backlog
 
-- [ ] MarkdownDocument
+- [ ] MarkdownDocument (wrapper exists as `MarkdigDocument`; element-level ops backlog)
 - [ ] MarkdownBlankLineBlock
 - [ ] MarkdownBlock
 - [ ] MarkdownCodeBlock
 - [ ] MarkdownFencedCodeBlock
-  - [x] Select (`Select-FencedCodeBlock`)
+  - [x] Select (`Select-FencedCodeBlock`; naming rename pending)
 - [ ] MarkdownHtmlAttributes
 - [ ] MarkdownContainerBlock
 - [ ] MarkdownHtmlBlock
@@ -194,10 +246,12 @@ The following Elements are in the backlog
 - [ ] MarkdownLinkReferenceDefinitionGroup
 - [ ] MarkdownListBlock
 - [ ] MarkdownListItemBlock
+  - `Add-MarkdownListItem` named in `AGENTS.md` conventions; not implemented
 - [ ] MarkdownEmptyBlock
 - [ ] MarkdownQuoteBlock
 - [ ] MarkdownAlertBlock
 - [ ] MarkdownThematicBreakBlock
+  - `Remove-MarkdownThematicBreakBlock` named in `AGENTS.md` conventions; not implemented
 - [ ] MarkdownAutolinkInline
 - [ ] MarkdownCodeInline
 - [ ] MarkdownContainerInline
