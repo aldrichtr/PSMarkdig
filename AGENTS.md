@@ -86,7 +86,7 @@ requests only**.) `main` is protected trunk; no direct commits; `main` is always
 ### Verb semantics
 
 - **`Set-*` overwrites.** Replace the target (or a named property) wholesale.
-- **`Update-*` modifies in place.** Partial merge/apply; call `MarkModified()`.
+- **`Update-*` modifies in place.** Partial merge/apply.
 - `Select-*` returns raw Markdig objects; `ConvertFrom-*` / `ConvertTo-*` handle conversion.
 - `Add-*` inserts; `Remove-*` deletes; `Export-*` writes to a file (pipeline string output is
   `Write-MarkdownElement`); `Out-*`/`Write-Host` go to the host.

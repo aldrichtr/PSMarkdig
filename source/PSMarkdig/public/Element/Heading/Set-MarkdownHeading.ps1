@@ -69,7 +69,6 @@ function Set-MarkdownHeading {
         $Heading.Inline = $container
       }
 
-      $Document.MarkModified()
     }
 
     if ($PassThru) {

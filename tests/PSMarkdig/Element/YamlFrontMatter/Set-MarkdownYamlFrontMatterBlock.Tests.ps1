@@ -14,7 +14,6 @@ Describe 'Set-MarkdownYamlFrontMatterBlock' -Tags @('unit', 'YamlFrontMatter') {
       ($fm.PSObject.Properties.Name -notcontains 'version') | Should-BeTrue
     }
 
-    It 'calls MarkModified' { $d.Modified | Should-BeTrue }
   }
 
   Context 'When document has no front matter' {

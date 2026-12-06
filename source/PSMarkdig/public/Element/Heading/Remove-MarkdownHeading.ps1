@@ -40,7 +40,6 @@ function Remove-MarkdownHeading {
       Write-Debug "Removing heading: $description"
       # Markdig's Block.Remove() handles parent/child cleanup
       $Heading.Remove()
-      $Document.MarkModified()
     }
   }
   end {

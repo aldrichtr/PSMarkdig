@@ -149,9 +149,6 @@ function ConvertTo-MarkdigObject {
       Write-Debug "Creating MarkdigDocument"
       $result = [MarkdigDocument]::new($document, $Pipeline, $Context)
 
-      # Record which extensions were active (shortcodes for easy inspection)
-      $result.Extensions = $Pipeline.Extensions
-
       $result
       # !SECTION
     } else {

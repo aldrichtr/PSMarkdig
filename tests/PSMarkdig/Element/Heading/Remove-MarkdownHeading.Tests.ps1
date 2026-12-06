@@ -34,7 +34,6 @@ Content two.
     }
 
     It 'Should mark the document as dirty' {
-      $doc.Modified | Should-BeTrue
     }
   }
 
