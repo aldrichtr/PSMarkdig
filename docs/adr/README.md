@@ -26,4 +26,5 @@ we **will do**. Lightweight **Michael Nygard** format.
 | [0008](0008-yaml-front-matter.md) | YAML front matter: `...MarkdownYamlFrontMatterBlock`; Yayaml; `Set`/`Update`; `-Ordered`; `PSMarkdig.YamlFrontMatter` | Accepted |
 | [0009](0009-remove-vt100-plan-extension.md) | Remove broken `-AsVT100Encoded`; plan proper Markdig VT100 extension | Accepted (removal) / Proposed (extension) |
 | [0010](0010-modulebuilder-packaging-and-versioning.md) | ModuleBuilder; trunk-based PR-only merge-commit; Conventional Commits; SemVer from git tag; `RequiredModules`; `CopyPaths`; shipped-DLL fallback; `dotnet` optional locally | Accepted |
-| [0011](0011-setmarkdownheading-setext-and-document.md) | `Set-MarkdownHeading`: Setext→ATX; optional `-Document`; `SetData`/`GetData` | Proposed |
+| [0011](0011-setmarkdownheading-setext-and-document.md) | Set-MarkdownHeading: Setext→ATX; optional -Document; SetData/GetData | Proposed |
+| [0012](0012-agents-md-conventions.md) | AGENTS.md canonical project conventions; recorded as ADRs | Accepted |
