@@ -2,8 +2,22 @@
 out/
 stage/
 
-# Dependencies (restored via build)
-source/PSMarkdig/bin/
+# Dependencies: restored via dotnet restore / add_markdig_lib; ignore all bin output ...
+source/PSMarkdig/bin/*
+
+# ... EXCEPT the single shipped fallback DLL (Markdig 1.6.0 net10.0); re-include parents for git negation
+!source/PSMarkdig/bin/markdig/
+source/PSMarkdig/bin/markdig/*
+!source/PSMarkdig/bin/markdig/1.6.0/
+source/PSMarkdig/bin/markdig/1.6.0/*
+!source/PSMarkdig/bin/markdig/1.6.0/lib/
+source/PSMarkdig/bin/markdig/1.6.0/lib/*
+!source/PSMarkdig/bin/markdig/1.6.0/lib/net10.0/
+source/PSMarkdig/bin/markdig/1.6.0/lib/net10.0/*
+!source/PSMarkdig/bin/markdig/1.6.0/lib/net10.0/Markdig.dll
 
 # Scratch
 *.zip
+# .NET / devcontainer generated
+source/PSMarkdig/obj/
+.devcontainer/devcontainer-lock.json
