@@ -4,16 +4,18 @@ using namespace System.IO
 using namespace Markdig
 using namespace Markdig.Syntax
 using namespace Markdig.Renderers.Roundtrip
-using namespace Microsoft.PowerShell.MarkdownRender
 
 function Write-MarkdownElement {
   <#
   .SYNOPSIS
-    Render a Markdown element back to text using the roundtrip renderer or VT100.
+    Render a Markdown element back to text using the Markdig roundtrip renderer.
   .DESCRIPTION
     Accepts a [MarkdigDocument] wrapper, a raw [MarkdownObject], or individual AST elements
     and renders them back to markdown text. When a [MarkdigDocument] is provided, the pipeline
     that produced it is available for renderer configuration.
+
+    (VT100/terminal output was removed; see docs/ROADMAP.md - a Markdig VT100/terminal-output
+    extension is planned instead. Use PowerShell's `Show-Markdown` for console display.)
   #>
   [CmdletBinding()]
   param(
@@ -21,11 +23,6 @@ function Write-MarkdownElement {
       ValueFromPipeline
     )]
     [object]$Element,
-
-    # Use VT100Encoded strings (console display)
-    [Parameter(
-    )]
-    [switch]$AsVT100Encoded,
 
     # Output Link References at the end of the document
     [Parameter(
@@ -46,13 +43,7 @@ function Write-MarkdownElement {
     }
 
     $sw = [StringWriter]::new()
-
-    if ($AsVT100Encoded) {
-      $options = (Get-MarkdownOption)
-      $rr = [VT100Renderer]::new($sw, $options)
-    } else {
-      $rr = [RoundtripRenderer]::new($sw)
-    }
+    $rr = [RoundtripRenderer]::new($sw)
 
     # There is a bug in the YAML renderer... see
     # <https://github.com/xoofx/markdig/issues/579>
