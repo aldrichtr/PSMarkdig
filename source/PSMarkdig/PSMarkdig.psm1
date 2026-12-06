@@ -1,22 +1,22 @@
 using namespace System.Collections
-using namespace System.Io
-
+using namespace System.IO
+using namespace System.Management.Automation
 
 <#
 .SYNOPSIS
-  Generic Development-Mode PowerShell Script Module
+  Generic development-mode PowerShell script-module loader.
 .DESCRIPTION
-  This module file is intended to be used during development to load all of the
-  files in the directories in this module folder.
-  By default, The module will "dotsource" all .ps1 files, "use" all .psm1 files,
-  and "load" all .psd1 files in the source directories.
-  The order of loading is the alphabetical sort that comes from a call to *Get-ChildItem*,
-  unless a file named `LoadOrder.txt` is found in the same directory as this file.
+  Loads a module for testing WITHOUT a built artifact. Works for any project.
+  Dot-sources all `.ps1`, loads all `.psm1`, imports all `.psd1`, in the
+  `sourceDirectories`, in alphabetical order, then applies a `LoadOrder.txt`
+  override. Registers module-defined `class`/`enum` names as type accelerators
+  and removes them on module removal. Optional `prefix.ps1` (before) and
+  `suffix.ps1` (after). Optional `formats/` (`*.Formats.ps1xml`) and
+  `types/` (`*.Types.ps1xml`). Nothing project-specific; driven by `$PSScriptRoot`.
   ## LOAD ORDER
-  That file should list files, in the desired load order, blank lines and lines starting
-  with a '#' are ignored.  Files should be listed as relative to this module file.  Once
-  those files are loaded, the loading continues with any other files that were not already
-  listed.
+  If `LoadOrder.txt` exists in the module root, lines list files (relative to this
+  file) to load first, in order. Blank lines and `#`-comments are ignored. Remaining
+  files load afterward. Paths are `[Path]::GetRelativePath($PSScriptRoot, $file)`.
 #>
 # SECTION: Header
 $private:templateInfo = @{
@@ -27,21 +27,36 @@ $private:templateInfo = @{
 
 $private:modulePath = $PSCommandPath
 $private:moduleName = ($private:modulePath | Split-Path -Leaf)
-
 # !SECTION: Header
+
+function Register-SourceType {
+  # discover `class X` / `enum Y` declared in a source file; register names for accelerator creation
+  [CmdletBinding()] param([string]$Path, [ArrayList]$TypesToExport)
+  if (-not (Test-Path $Path)) { return }
+  $text = Get-Content -Raw -Path $Path
+  foreach ($m in [regex]::Matches($text, '(?im)^\s*(?:class|enum)\s+([A-Za-z_]\w*)')) {
+    $name = $m.Groups[1].Value
+    if ($name -and ($name -notin $TypesToExport)) { [void]$TypesToExport.Add($name) }
+  }
+  # .psm1 `NameSpace.ClassName` convention: also add leaf-base
+  if ($Path -match '\.psm1$') { $leaf = [IO.Path]::GetFileNameWithoutExtension($Path); if ($leaf -notin $TypesToExport) { [void]$TypesToExport.Add($leaf) } }
+}
 
 try {
   # SECTION Enable debug if set
+  # Save ALL preferences BEFORE changing any, ALWAYS (restored in `finally`).
+  $private:acceleratorsAdded = [ArrayList]::new()
+  $private:__save_pref = @{
+    Debug    = $DebugPreference
+    Verbose  = $VerbosePreference
+    Progress = $ProgressPreference
+  }
+
   if ($null -ne $env:__PSMODULE_DEBUG) {
-    if (($moduleName -like $env:__PSMODULE_DEBUG) -or
+    if (($private:moduleName -like $env:__PSMODULE_DEBUG) -or
       ($env:__PSMODULE_DEBUG -eq $true) -or
       ($env:__PSMODULE_DEBUG -like 'all')) {
       $DebugPreference = 'Continue' # "Switch on" Write-Debug messages
-      $private:__save_pref = @{
-        Debug    = $DebugPreference
-        Verbose  = $VerbosePreference
-        Progress = $ProgressPreference
-      }
     }
   }
 
@@ -51,47 +66,33 @@ try {
     @(
       ('=' * 80),
       '= Debugging on ',
-      "= Loading $private:moduleName from $private:modulePath"
-      ('=' * 80)
-      (@( '= -- Using',
-        $private:templateInfo.Name,
-        $private:templateInfo.Version,
-        $templateInfo.Modified
-      ) -join ' ')
+      "= Loading $private:moduleName from $private:modulePath",
+      ('=' * 80),
+      (@('= -- Using',
+          $private:templateInfo.Name,
+          $private:templateInfo.Version,
+          $private:templateInfo.Modified) -join ' '),
       ('=' * 80)
     ) | Write-Debug
   }
   # !SECTION
 
   # SECTION: Options
-
-  $private:sourceDirectories = @(
-    'enum',
-    'classes',
-    'private',
-    'public'
-  )
+  $private:sourceDirectories = @('enum', 'classes', 'private', 'public')
 
   $private:formatsOptions = @{
-    Path    = (Join-Path $PSScriptRoot 'formats')
-    Filter  = '*.Formats.ps1xml'
-    Recurse = $true
+    Path = (Join-Path $PSScriptRoot 'formats'); Filter = '*.Formats.ps1xml'; Recurse = $true
   }
-
   $private:typesOptions = @{
-    Path    = (Join-Path $PSScriptRoot 'types')
-    Filter  = '*.Types.ps1xml'
-    Recurse = $true
+    Path = (Join-Path $PSScriptRoot 'types'); Filter = '*.Types.ps1xml'; Recurse = $true
   }
 
   $private:prefixFile = (Join-Path $PSScriptRoot 'prefix.ps1')
   $private:suffixFile = (Join-Path $PSScriptRoot 'suffix.ps1')
+  $private:loadOrderFile = (Join-Path $PSScriptRoot 'LoadOrder.txt')
 
   $private:importOptions = @{
-    Path        = $PSScriptRoot
-    Filter      = '*.ps*1'
-    Recurse     = $true
-    ErrorAction = 'Stop'
+    Path = $PSScriptRoot; Filter = '*.ps*1'; Recurse = $true; ErrorAction = 'Stop'
   }
   # !SECTION: Options
 
@@ -100,148 +101,100 @@ try {
       Write-Debug "Looking for source files in $_"
       $private:importOptions.Path = (Join-Path $PSScriptRoot $_)
       Get-ChildItem @private:importOptions |
-        ForEach-Object { [Path]::GetRelativePath($PSScriptRoot, $_ ) }
-      }
+        ForEach-Object { [Path]::GetRelativePath($PSScriptRoot, $_) }
+    } |
+    Sort-Object -Unique
 
-  Write-Debug "$($sourceFiles.Count) Source files found"
+  Write-Debug "$($private:sourceFiles.Count) Source files found"
 
   # SECTION: Prefix file
-  if ($prefixFile | Test-Path) {
-    Write-Debug "Loading prefix file $prefixFile"
-    . $prefixFile
-    [void]$sourceFiles.Remove([Path]::GetRelativePath($PSScriptRoot, $_))
+  if ($private:prefixFile | Test-Path) {
+    Write-Debug "Loading prefix file $private:prefixFile"
+    . $private:prefixFile
+    [void]$private:sourceFiles.Remove([Path]::GetRelativePath($PSScriptRoot, $private:prefixFile))
   }
   # !SECTION: Prefix file
 
   # SECTION: Custom Load Order
-  if (Test-Path "$PSScriptRoot\LoadOrder.txt") {
+  if ($private:loadOrderFile | Test-Path) {
     Write-Debug 'Using custom load order'
     try {
-      foreach ($line in (Get-Content "$PSScriptRoot\LoadOrder.txt")) {
+      foreach ($line in (Get-Content $private:loadOrderFile)) {
         switch -Regex ($line) {
-          # blank line, skip
-          '^\s*$' { continue }
-          # Comment line, skip
-          '^\s*#$' { continue }
-          # load these
+          '^\s*$' { continue }                 # blank line, skip
+          '^\s*#' { continue }                 # comment line, skip (any leading ws, then '#')
           '\.ps1$' {
             $filePath = (Join-Path $PSScriptRoot $line)
-            if (Test-Path $filePath) {
-              Write-Debug "Sourcing file $line"
-              . $filePath
-              $sourceFiles.Remove($line)
-            }
-            # TODO: What should we do if the file doesn't exist?
-            continue
+            if (Test-Path $filePath) { Write-Debug "Sourcing file $line"; . $filePath }
+            [void]$private:sourceFiles.Remove($line); continue
           }
-          # modules get treated special
           '\.psm1$' {
             $filePath = (Join-Path $PSScriptRoot $line)
-            if (Test-Path $filePath) {
-              Write-Debug "Using the module $line"
-              $useBlock = [scriptblock]::Create("using module $filePath")
-              $useBlock.Invoke()
-            }
-            $sourceFiles.Remove($line)
-            continue
+            if (Test-Path $filePath) { Write-Debug "Using the module $line"; [scriptblock]::Create("using module $filePath").Invoke() }
+            [void]$private:sourceFiles.Remove($line); continue
           }
-          # manifest gets loaded
           '\.psd1$' {
             $filePath = (Join-Path $PSScriptRoot $line)
-            if (Test-Path $filePath) {
-              Write-Debug "Importing manifest $line"
-              Import-Module $filePath -Global -Force
-            }
-            $sourceFiles.Remove($line)
+            if (Test-Path $filePath) { Write-Debug "Importing manifest $line"; Import-Module $filePath -Global -Force }
+            [void]$private:sourceFiles.Remove($line); continue
           }
-          #unrecognized, skip
           default { continue }
-        } ## end switch
-      } ## end ForEach
-
-    } catch {
-      Write-Error "Custom load order $_"
-    }
+        }
+      }
+    } catch { Write-Error "Custom load order $_" }
   }
   # !SECTION: Custom Load Order
 
-  Write-Debug "$($sourceFiles.Count) Source files found"
-
-
-
-
+  Write-Debug "$($private:sourceFiles.Count) Source files found"
 
   # SECTION: Load files
-  $private:remainingFiles = $sourceFiles.Clone()
+  $private:typesToExport = [ArrayList]::new()
+  $private:remainingFiles = @($private:sourceFiles.Clone())
   try {
-    :file foreach ($private:file in $remainingFiles) {
-      $private:currentFile = (Join-Path $PSScriptRoot $file)
-      if ($currentFile -match '\.ps1$') {
-        Write-Debug "Sourcing file $file"
-        . $currentFile
-      } elseif ($file -match '\.psm1$') {
-        # NOTE: If you want to add the namespace, name the file `NameSpace.ClassName`
-        if ($null -eq $typesToExport) { $typesToExport = [ArrayList]::new() }
-        Write-Debug "Using the module $currentFile"
-        $typeName = $currentFile | Split-Path -LeafBase
-        Write-Debug "Sourcing file $file"
-        $sb = [scriptblock]::Create((Get-Content $currentFile -Raw))
-        . $sb
-        $null = $typesToExport.Add($typeName)
-      } elseif ($currentFile -match '\.psd1$') {
-        Write-Debug "Importing manifest $currentFile"
-        Import-Module $currentFile -Global -Force
+    :file foreach ($private:file in $private:remainingFiles) {
+      $private:currentFile = (Join-Path $PSScriptRoot $private:file)
+      if ($private:currentFile -match '\.ps1$') {
+        Write-Debug "Sourcing file $private:file"
+        . $private:currentFile
+        # register any classes/enums declared in this .ps1 (e.g. classes/*.ps1; needed for ModuleBuilder + accelerators)
+        Register-SourceType -Path $private:currentFile -TypesToExport $private:typesToExport
+      } elseif ($private:file -match '\.psm1$') {
+        Write-Debug "Using the module $private:currentFile"
+        [scriptblock]::Create((Get-Content $private:currentFile -Raw)).Invoke()   # was `using module`; dot-invoke merges class scope
+        Register-SourceType -Path $private:currentFile -TypesToExport $private:typesToExport
+      } elseif ($private:currentFile -match '\.psd1$') {
+        Write-Debug "Importing manifest $private:currentFile"
+        Import-Module $private:currentFile -Global -Force
       } else {
-        Write-Debug "Ignoring file $file"
+        Write-Debug "Ignoring file $private:file"
         continue file
       }
-      $null = $sourceFiles.Remove($file)
+      [void]$private:sourceFiles.Remove($private:file)
     }
   } catch {
-    throw "An error occurred during the processing of file '$file':`n$_"
+    throw "An error occurred during the processing of file '$private:file':`n$_"
   }
-  # register module-defined classes (.ps1 in classes/) as type accelerators
-  if ($null -eq $typesToExport) { $typesToExport = [ArrayList]::new() }
-  if ($null -ne ('MarkdigDocument' -as [System.Type])) { [void]$typesToExport.Add('MarkdigDocument') }
-
   # !SECTION: Load files
 
   # SECTION Add Type Accelerators
-  # Get the internal TypeAccelerators class to use its static methods.
-  if ($typesToExport.Count -gt 0) {
-    $typeAcceleratorsClass = [psobject].Assembly.GetType(
-      'System.Management.Automation.TypeAccelerators'
-    )
-    $existingTypeAccelerators = $typeAcceleratorsClass::Get
+  $private:typeAcceleratorsClass = [psobject].Assembly.GetType('System.Management.Automation.TypeAccelerators')
+  $private:existingTypeAccelerators = $private:typeAcceleratorsClass::Get
+  $private:acceleratorsAdded = [ArrayList]::new()
 
-    foreach ($typeToExport in  $typesToExport) {
-      $type = $typeToExport -as [System.Type]
-      if (-not $type) {
-        $Message = @(
-          "Unable to register type accelerator '$typeToExport'"
-          "Type '$typeToExport' not found."
-        ) -join ' - '
-
-        throw [System.Management.Automation.ErrorRecord]::new(
-          [System.InvalidOperationException]::new($Message),
-          'TypeAcceleratorTypeNotFound',
-          [System.Management.Automation.ErrorCategory]::InvalidOperation,
-          $typeToExport
-        )
-      } else {
-        if ($fullTypeToExport -in $existingTypeAccelerators.Keys) {
-          $Message = @(
-            "Overriding type accelerator '$($typeToExport)' with '$($type.FullName)'"
-            'Accelerator already exists.'
-          ) -join ' - '
-
-          Write-Warning -Message $Message
-        } else {
-          Write-Verbose -Message "Added type accelerator '$($typeToExport)' for '$($Type.FullName)'."
-        }
-        $null = $TypeAcceleratorsClass::Add($typeToExport, $type)
-      }
+  foreach ($private:typeToExport in @($private:typesToExport | Sort-Object -Unique)) {
+    $private:type = $private:typeToExport -as [System.Type]
+    if (-not $private:type) {
+      throw [System.Management.Automation.ErrorRecord]::new(
+        [System.InvalidOperationException]::new("Unable to register type accelerator '$private:typeToExport' - Type '$private:typeToExport' not found."),
+        'TypeAcceleratorTypeNotFound', [System.Management.Automation.ErrorCategory]::InvalidOperation, $private:typeToExport)
     }
+    if ($private:type.FullName -in $private:existingTypeAccelerators.Keys -or $private:typeToExport -in $private:existingTypeAccelerators.Keys) {
+      Write-Warning "Overriding type accelerator '$private:typeToExport' with '$($private:type.FullName)' - Accelerator already exists."
+    } else {
+      Write-Verbose "Added type accelerator '$private:typeToExport' for '$($private:type.FullName)'."
+    }
+    $null = $private:typeAcceleratorsClass::Add($private:typeToExport, $private:type)
+    [void]$private:acceleratorsAdded.Add($private:typeToExport)
   }
   # !SECTION
 
@@ -258,34 +211,31 @@ try {
   if ($private:typesOptions.Path | Test-Path) {
     foreach ($private:typeFile in (Get-ChildItem @private:typesOptions)) {
       Write-Debug "Adding types from $($private:typeFile.Name)"
-      Update-TypeData -AppendPath $private:typeFile
+      Update-TypeData -AppendPath $private:typeFile.FullName
     }
   }
   # !SECTION: Type files
 
-  # SECTION: Suffix file
+  # SECTION: Suffix file (dot-source EXACTLY ONCE)
   if ($private:suffixFile | Test-Path) {
     Write-Debug "Loading suffix file $private:suffixFile"
     . $private:suffixFile
-    Write-Debug "Loading prefix file $suffixFile"
-    . $suffixFile
-    [void]$sourceFiles.Remove([Path]::GetRelativePath($PSScriptRoot, $suffixFile))
+    [void]$private:sourceFiles.Remove([Path]::GetRelativePath($PSScriptRoot, $private:suffixFile))
   }
   # !SECTION: Suffix file
-
 }
-
 finally {
-  # Remove type accelerators when the module is removed.
-  if ($typesToExport.Count -gt 0) {
-    $MyInvocation.MyCommand.ScriptBlock.Module.OnRemove = {
-      foreach ($private:typeName in $typesToExport) {
-        $null = $TypeAcceleratorsClass::Remove($typeToExport)
-      }
-    }.GetNewClosure()
+  # Remove any type accelerators we added, when the module is removed. (capture locals for closure)
+  $accelNames = @($private:acceleratorsAdded | Where-Object { $_ })
+  $accelClass = $private:typeAcceleratorsClass
+  if ($null -ne $accelClass -and @($accelNames).Count -gt 0) {
+    $onRemove = { foreach ($name in $accelNames) { $null = $accelClass::Remove($name) } }.GetNewClosure()
+    $MyInvocation.MyCommand.ScriptBlock.Module.OnRemove = $onRemove
   }
 
-  $DebugPreference = $private:__save_pref.Debug
-  $VerbosePreference = $private:__save_pref.Verbose
+  # Restore preferences saved at start (never $null them out).
+  $DebugPreference    = $private:__save_pref.Debug
+  $VerbosePreference  = $private:__save_pref.Verbose
   $ProgressPreference = $private:__save_pref.Progress
 }
+
