@@ -68,9 +68,7 @@ Get-Process | Select-Object Name
 
   Context 'When parsing with a custom pipeline' {
     BeforeAll {
-      $pipeline = New-MarkdigPipeline -Extensions (
-        Get-MarkdigExtension | Where-Object Name -eq 'PipeTables'
-      )
+      $pipeline = New-MarkdigPipeline -Extensions 'pipetables'
       $result = ConvertTo-MarkdigObject -Content '| A | B |' -Pipeline $pipeline
     }
 

@@ -31,8 +31,7 @@ Describe 'New-MarkdigPipeline' -Tags @('unit') {
 
   Context 'When called with custom extensions' {
     BeforeAll {
-      $ext = Get-MarkdigExtension | Where-Object Name -eq 'PipeTables'
-      $pipeline = New-MarkdigPipeline -Extensions $ext
+      $pipeline = New-MarkdigPipeline -Extensions 'pipetables'
     }
 
     It 'Should build a pipeline with the specified extensions' {
@@ -43,5 +42,26 @@ Describe 'New-MarkdigPipeline' -Tags @('unit') {
       $defaultPipeline = New-MarkdigPipeline
       $pipeline.Extensions.Count | Should-BeLessThan $defaultPipeline.Extensions.Count
     }
+  }
+}
+
+Describe 'New-MarkdigPipeline -Extensions shortcodes' -Tags @('unit') {
+  It 'accepts string shortcodes' {
+    $pipeline = New-MarkdigPipeline -Extensions 'pipetables','yaml'
+    $pipeline.Extensions | Should-NotBeNull
+    @($pipeline.Extensions).Count | Should-BeGreaterThan 0
+  }
+
+  It 'accepts +'+'-joined shortcodes' {
+    { New-MarkdigPipeline -Extensions 'advanced+yaml' } | Should -Not -Throw
+  }
+
+  It 'does NOT require PSMarkdig.MarkdownExtensionInfo objects' {
+    { New-MarkdigPipeline -Extensions 'pipetables' } | Should -Not -Throw
+  }
+
+  It 'enables Mathematics (not Mathmatics)' {
+    $pipeline = New-MarkdigPipeline
+    @($pipeline.Extensions | Where-Object { $_.GetType().Name -eq 'MathExtension' }).Count | Should-BeGreaterThan 0
   }
 }

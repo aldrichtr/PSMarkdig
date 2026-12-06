@@ -28,8 +28,7 @@ function ConvertTo-MarkdigObject {
 
     # Provide a custom list of extensions
     [Parameter()]
-    [PSTypeName('PSMarkdig.MarkdownExtensionInfo')]
-    [Object[]]$Extensions,
+    [string[]]$Extensions,
 
     # Use an existing pipeline
     [Parameter(

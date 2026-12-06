@@ -42,7 +42,7 @@ heading, update the metadata in the frontmatter, or rearrange the content? That 
 where `PSMarkdig` comes in.
 
 ```powershell
-$doc = README.md | Import-Markdown -Extension 'advanced+yaml'
+$doc = README.md | Import-Markdown -Extensions 'advanced+yaml'
 $mainHeadings = $doc | Select-MarkdownHeading -Level 2
 # Change the second heading to a sub-heading of the first
 $mainHeadings
