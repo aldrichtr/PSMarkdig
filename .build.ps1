@@ -1,11 +1,10 @@
 #-------------------------------------------------------------------------------
 # Invoke-Build script for PSMarkdig (ModuleBuilder packaging)
-# Mirrors the ../PowerGit `PowerGit.build.ps1` ModuleBuilder workflow,
-# adapted: PSMarkdig is pure PowerShell (no `dotnet publish`), `dotnet-gitversion`
-# is replaced with `git describe`, PSDepend is optional, `dotnet` is optional.
+# Mirrors ../PowerGit `PowerGit.build.ps1` ModuleBuilder workflow, adapted:
+# PSMarkdig is pure PowerShell (no `dotnet publish`); `dotnet-gitversion` -> `git describe`;
+# PSDepend optional; `dotnet` optional (shipped Markdig + tracked DLL fallback).
 #-------------------------------------------------------------------------------
 
-$private:n = (Get-Item $BuildRoot).Name
 $script:Project = @{
   Name      = 'PSMarkdig'
   Artifacts = (Join-Path $PSScriptRoot 'out')
@@ -17,59 +16,27 @@ $script:Project = @{
   Module    = 'PSMarkdig.psm1'
   Markdig   = 'bin/markdig/1.6.0/lib/net10.0/Markdig.dll'
 }
-Remove-Variable 'n' -ErrorAction 'SilentlyContinue'
 
-# --- optional PSDepend bootstrap (PowerGit does this; PSMarkdig does not require it) ---
 function Resolve-SemVer {
-  # Prefer GitVersion (matches ../PowerGit `dotnet-gitversion`) when `dotnet` + GitVersion are present;
-  # otherwise PSMarkdig has no hard `dotnet` requirement -> git tag + commits-since + short SHA (AGENTS.md).
+  # Prefer GitVersion (matches ../PowerGit `dotnet-gitversion`) when present; otherwise
+  # `dotnet` is not required -> git tag + commits-since + short SHA (AGENTS.md). git optional; null-safe.
   if (Get-Command 'dotnet-gitversion' -ErrorAction SilentlyContinue) {
-    try {
-      $gv = dotnet-gitversion | ConvertFrom-Json
-      if ($gv.SemVer) { return $gv.SemVer }
-    } catch { }
+    try { $gv = dotnet-gitversion | ConvertFrom-Json; if ($gv.SemVer) { return $gv.SemVer } } catch { }
   }
-
-  $sha  = ''
-  $desc = ''
+  $sha = ''; $desc = ''
   if (Get-Command 'git' -ErrorAction SilentlyContinue) {
-    # git is optional; a repo without tags / a safe.directory issue must not hard-fail versioning.
     $desc = git -C $PSScriptRoot describe --tags --match 'v*' --long 2>$null
-    if ($LASTEXITCODE -eq 0 -and $desc) {
-      return ("$desc".Trim() -replace '^v', '')
-    }
+    if ($LASTEXITCODE -eq 0 -and $desc) { return ("$desc".Trim() -replace '^v', '') }
     $raw = git -C $PSScriptRoot rev-parse --short HEAD 2>$null
     if ($raw) { $sha = "$raw".Trim() }
   }
-
-  if ($sha) { return "0.1.0-$sha" }
-  return '0.1.0'
-}
-# --- optional PSDepend bootstrap (PowerGit does this; PSMarkdig does not require it) ---
-function Resolve-SemVer {
-  # Prefer GitVersion (matches ../PowerGit `dotnet-gitversion`) when `dotnet` + GitVersion are present;
-  # otherwise PSMarkdig has no hard `dotnet` requirement -> git tag + commits-since + short SHA (AGENTS.md).
-  if (Get-Command 'dotnet-gitversion' -ErrorAction SilentlyContinue) {
-    try {
-      $gv = dotnet-gitversion | ConvertFrom-Json
-      if ($gv.SemVer) { return $gv.SemVer }
-    } catch { }
-  }
-  # Version = git tag + commits-since + short SHA  (per AGENTS.md)
-  $desc = git -C $PSScriptRoot describe --tags --match 'v*' --long 2>$null
-  if ($LASTEXITCODE -eq 0 -and $desc) {
-    # v1.2.3-4-gdeadbee -> 1.2.3-4-gdeadbee
-    return ($desc.Trim() -replace '^v', '')
-  }
-  $sha = (git -C $PSScriptRoot rev-parse --short HEAD 2>$null).Trim()
   if ($sha) { return "0.1.0-$sha" }
   return '0.1.0'
 }
 
 task Validate {
-  # Ensure ModuleBuilder is available (PowerGit would `Install-PSResource PSDepend` + PSDepend).
   if (-not (Get-Module -ListAvailable ModuleBuilder)) {
-    throw 'ModuleBuilder is required. Install-PSResource ModuleBuilder  (or run `Invoke-PSDepend requirements.psd1`).'
+    throw 'ModuleBuilder is required. Install-PSResource ModuleBuilder (or `Invoke-PSDepend ./requirements.psd1`).'
   }
   foreach ($dir in @('Artifacts', 'Stage')) {
     $dirPath = $Project[$dir]
@@ -81,7 +48,6 @@ task Validate {
 task Compile -Before Test { }
 
 task Test -Before Package {
-  # Pester must run against an imported module (runTests.ps1 does the same for source/dev).
   Import-Module (Join-Path $Project.ModuleDir $Project.Manifest) -Force
   Invoke-Pester -Path $Project.Tests -Output Normal
 }
@@ -89,78 +55,48 @@ task Test -Before Package {
 task generateBuildConfig -Before Package {
   $modBuilderConfigPath = (Join-Path $Project.ModuleDir 'build.psd1')
   $generatedFileWarning = (@(
-    ('#' * 80),
-    '## ModuleBuilder Configuration File',
-    ('#' * 80),
-    '## Do not make changes to this file, it will be overwritten by the build'
-    ('#' * 80),
+    ('#' * 80), '## ModuleBuilder Configuration File', ('#' * 80),
+    '## Do not make changes to this file, it will be overwritten by the build', ('#' * 80),
     "## Generated at $(Get-Date -Format 'yyyy.MM.dd HH:mm')"
   ) -join "`n")
-  $modBuilderConfig = @{
-    OutputDirectory            = '..\..\stage'
-    UnversionedOutputDirectory = $false
-    CopyPaths                  = @('bin')
-    Target                     = 'CleanBuild'
-    SemVer                     = Resolve-SemVer
-    # PowerShellVersion = '7.6'; CompatiblePSEditions='Core' come from source psd1
-    PublicFilter = '*.ps1'
-    Suffix       = 'suffix.ps1'
-    # IgnoreAlias=$false; Encoding='UTF8'; Prefix; ZeroPadLegacy; Generators; Passthru
-  }
+  $semver = Resolve-SemVer
   $generatedFileWarning | Set-Content $modBuilderConfigPath
-  # Serialize the simple known-shape config manually (no external ConvertTo-Psd dependency).
-  $psd = @(
+  @(
     '@{',
-    "    OutputDirectory = '$($modBuilderConfig.OutputDirectory)'",
-    "    UnversionedOutputDirectory = `$$($modBuilderConfig.UnversionedOutputDirectory)",
+    "    OutputDirectory = '..\..\stage'",
+    '    UnversionedOutputDirectory = $false',
     "    CopyPaths = @('bin')",
-    "    Target = '$($modBuilderConfig.Target)'",
-    "    SemVer = '$($modBuilderConfig.SemVer)'",
-    "    PublicFilter = '$($modBuilderConfig.PublicFilter)'",
-    "    Suffix = '$($modBuilderConfig.Suffix)'",
+    "    Target = 'CleanBuild'",
+    "    SourceDirectories = @('public', 'private', 'classes', 'enum')",
+    "    SemVer = '$semver'",
+    "    PublicFilter = '*.ps1'",
+    "    Suffix = 'suffix.ps1'",
     '}'
-  ) -join "`n"
-  $psd | Add-Content $modBuilderConfigPath
+  ) -join "`n" | Add-Content $modBuilderConfigPath
 }
 
 task Package -Before Verify {
-  # Honor a committed static build.psd1; otherwise rely on generateBuildConfig output.
   $semver = Resolve-SemVer
 
   # Prefer `dotnet restore` for NuGet assembly deps (PSMarkdig.csproj) when dotnet is available;
-  # otherwise fall back to the shipped bin/markdig/1.6.0 + RequiredAssemblies + CopyPaths.
+  # otherwise fall back to shipped/tracked bin/markdig/1.6.0 + RequiredAssemblies + CopyPaths.
   $dotnet = Get-Command 'dotnet' -ErrorAction SilentlyContinue
   $csproj = Join-Path $Project.ModuleDir 'PSMarkdig.csproj'
-  if ($dotnet -and (Test-Path $csproj)) {
-    dotnet restore $csproj
-  } else {
-    Write-Host 'dotnet not available; using shipped Markdig + shipped bin (no restore).'
-  }
+  if ($dotnet -and (Test-Path $csproj)) { dotnet restore $csproj }
+  else { Write-Host 'dotnet not available; using shipped Markdig + shipped bin (no restore).' }
 
-  try {
-    $result = Build-Module -SourcePath $Project.ModuleDir -SemVer $semver -Passthru
-  } catch {
-    throw $_
-  }
+  $result = Build-Module -SourcePath $Project.ModuleDir -SemVer $semver -Passthru
   $manifest = $result.Path
   $moduleBase = $result.ModuleBase
 
-  # RequiredAssemblies: ship Markdig.dll. (PowerGit ships every bin/*.dll; PSMarkdig pins the one.)
+  # RequiredAssemblies: ship Markdig.dll. CopyPaths='bin' preserves bin/markdig/1.6.0; pin 1.6.0 (not any 1.1.2).
   $markdigDll = Join-Path $moduleBase $Project.Markdig
-  if (-not (Test-Path $markdigDll)) {
-    # ModuleBuilder copies CopyPaths='bin'; fall back to source path check
-    $markdigDll = Join-Path $Project.ModuleDir $Project.Markdig
-  }
-  # RequiredAssemblies: ship Markdig.dll (PowerGit ships every bin/*.dll; PSMarkdig pins the one).
+  if (-not (Test-Path $markdigDll)) { $markdigDll = Join-Path $Project.ModuleDir $Project.Markdig }
   $requiredAssemblies = @()
-  if (Test-Path $markdigDll) {
-    $requiredAssemblies = @([System.IO.Path]::GetRelativePath($moduleBase, (Resolve-Path $markdigDll).Path))
-  } else {
-    Write-Warning "Markdig.dll not found at $markdigDll; leaving RequiredAssemblies from source psd1"
-  }
+  if (Test-Path $markdigDll) { $requiredAssemblies = @([System.IO.Path]::GetRelativePath($moduleBase, (Resolve-Path $markdigDll).Path)) }
+  else { Write-Warning "Markdig.dll not found at $markdigDll; leaving RequiredAssemblies from source psd1" }
 
-  # Private plumbing stays private in the built module:
-  # reset exports to an explicit PUBLIC-only list (source psd1 is '*' for source/dev testing).
+  # Private plumbing stays private in the built module: explicit PUBLIC-only exports.
   $publicDir = Join-Path $Project.ModuleDir 'public'
   $publicFns = @(Get-ChildItem $publicDir -Recurse -Filter *.ps1 | ForEach-Object { $_.BaseName } | Sort-Object)
   $knownAliases = @('Update-MarkdownFrontMatter', 'Update-FrontMatter')
@@ -170,9 +106,7 @@ task Package -Before Verify {
       -AliasesToExport $knownAliases `
       -CmdletsToExport @() `
       -RequiredAssemblies $requiredAssemblies
-  } catch {
-    throw "Could not finalize manifest`n$_"
-  }
+  } catch { throw "Could not finalize manifest`n$_" }
 }
 
 task Verify -Before @('Install', 'Deploy') { }
@@ -180,24 +114,17 @@ task Install { }
 task Deploy { }
 
 task add_markdig_lib {
-  # Fetch pinned Markdig into source/PSMarkdig/bin.
-  # `dotnet` is OPTIONAL: if absent, use the shipped bin/markdig/1.6.0 (RequiredAssemblies + CopyPaths).
+  # Fetch pinned Markdig into source/PSMarkdig/bin. `dotnet` optional: shipped bin/markdig/1.6.0 fallback.
   $dotnet = Get-Command 'dotnet' -ErrorAction SilentlyContinue
-  if (-not $dotnet) {
-    Write-Warning 'dotnet not installed; using shipped source/PSMarkdig/bin/markdig/1.6.0'
-    return
-  }
+  if (-not $dotnet) { Write-Warning 'dotnet not installed; using shipped source/PSMarkdig/bin/markdig/1.6.0'; return }
   $dst = Join-Path $Project.ModuleDir 'bin'
   $csproj = Join-Path $Project.ModuleDir 'PSMarkdig.csproj'
   if (Test-Path $csproj) {
-    # Preferred: restore pinned <PackageReference> from PSMarkdig.csproj.
     dotnet restore $csproj
     $target = Join-Path $dst 'markdig/1.6.0/lib/net10.0'
     $null = New-Item -ItemType Directory -Path $target -Force
-    # Publish just to land Markdig.dll in the shipped layout. (netstandard2.0 build also available.)
     dotnet publish $csproj -o $target --no-restore
   } else {
-    # Fallback: dotnet package download + manual unpack.
     dotnet package download Markdig --version 1.6.0 --output $dst
   }
 }
@@ -205,7 +132,7 @@ task add_markdig_lib {
 task Clean {
   $cleanDirs = @($Project.Stage, $Project.Artifacts) | ForEach-Object { "$_\*" }
   $cleanFiles = @((Join-Path $Project.ModuleDir 'build.psd1'))
-  foreach ($t in ($cleanDirs + $cleanFiles)) { remove $t }
+  foreach ($t in ($cleanDirs + $cleanFiles)) { remove $t -ErrorAction SilentlyContinue }
 }
 task PreClean -Before Clean { }
 task PostClean -After Clean { }

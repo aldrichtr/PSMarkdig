@@ -66,9 +66,9 @@ affect. This is only for organizing the files, so that the function directory is
 files. The "component" folders do not translate to the built module.
 
 Each file represents one function, and is named after it: `<Verb>-Markdown<MarkdigObjectName>.ps1`, matching
-the function name inside. Classes and enums are stored in module files (.psm1) so that they can be
-imported/`using` individually for testing purposes, the remaining types are all stored in PowerShell script
-files (.ps1). The manifest and module in the source directory is referred to as "the source module", for
+the function name inside. Classes and enums are stored in module/class files; classes use `.ps1` so **ModuleBuilder** merges them
+into the built module (a `.psm1` class file is *not* merged) - e.g. `classes/MarkdigDocument.ps1`. The source
+loader registers them as type accelerators; everything else is PowerShell script (.ps1). The manifest and module in the source directory is referred to as "the source module", for
 example "Importing the source module". See [Conventions](../../AGENTS.md#conventions) in `AGENTS.md`.
 
 ### Staging Directory (stage/)
