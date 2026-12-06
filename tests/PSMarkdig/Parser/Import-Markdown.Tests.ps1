@@ -153,3 +153,16 @@ Context 'When -Content is an array (AddRange)' {
     (Write-MarkdownElement $arr).Trim() | Should-Be (Write-MarkdownElement $piped).Trim()
   }
 }
+
+Context 'Encoding (P1-2)' {
+  It 'detects UTF-16 and uses it to read (not just stores it)' {
+    $dir = Join-Path ([IO.Path]::GetTempPath()) "psm_enc_$([guid]::NewGuid().ToString('N'))"; New-Item -ItemType Directory $dir -Force | Out-Null
+    $u16 = Join-Path $dir 'u16.md'
+    [IO.File]::WriteAllText($u16, "# Hello`n`nworld", [System.Text.Encoding]::Unicode)
+    $r = Import-Markdown -Path $u16
+    $r.Encoding.WebName | Should-Be 'utf-16'
+    $r.Ast.Count | Should-BeGreaterThan 0
+    (Write-MarkdownElement $r) | Should-MatchString 'Hello'
+    Remove-Item $dir -Recurse -Force
+  }
+}
