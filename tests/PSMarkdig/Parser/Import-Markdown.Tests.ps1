@@ -135,3 +135,21 @@ Paragraph text.
     }
   }
 }
+
+Context 'When -Content is an array (AddRange)' {
+  BeforeAll { $arr = Import-Markdown -Content @('# h','','text') }
+
+  It 'does not collapse the array into one element; blank line preserved' {
+    (Write-MarkdownElement $arr) | Should-MatchString '# h\s+text'
+  }
+
+  It 'matches the string form' {
+    $str = Import-Markdown -Content "# h`n`ntext"
+    (Write-MarkdownElement $arr).Trim() | Should-Be (Write-MarkdownElement $str).Trim()
+  }
+
+  It 'matches piped form' {
+    $piped = @('# h','','text') | Import-Markdown
+    (Write-MarkdownElement $arr).Trim() | Should-Be (Write-MarkdownElement $piped).Trim()
+  }
+}
