@@ -37,9 +37,9 @@ Describe 'Update-MarkdownYamlFrontMatterBlock' -Tags @('unit', 'YamlFrontMatter'
       $script:rendered = Write-MarkdownElement $d
     }
 
-    It 'detects CRLF' { $d.LineEnding.ToString() | Should-Be 'CarriageReturnLineFeed' }
+    It 'detects CRLF' { (Get-MarkdownLineEnding $d).ToString() | Should-Be 'CarriageReturnLineFeed' }
 
-    It 'joins inserted front matter with $Document.LineEnding (CRLF), not hard-coded LF' {
+    It 'joins inserted front matter with Get-MarkdownLineEnding (CRLF), not hard-coded LF' {
       # front-matter block itself should use CRLF
       ($rendered -split '# c')[0] -match "`r`n" | Should-BeTrue
     }
