@@ -52,7 +52,7 @@ Describe 'New-MarkdigPipeline -Extensions shortcodes' -Tags @('unit') {
     @($pipeline.Extensions).Count | Should-BeGreaterThan 0
   }
 
-  It 'accepts +'+'-joined shortcodes' {
+  It 'accepts plus-joined shortcodes' {
     { New-MarkdigPipeline -Extensions 'advanced+yaml' } | Should -Not -Throw
   }
 
