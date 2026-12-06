@@ -11,15 +11,12 @@ Describe 'Remove-MarkdownYamlFrontMatterBlock' -Tags @('unit', 'YamlFrontMatter'
     It 'keeps body content' {
       (Write-MarkdownElement $d) | Should-MatchString '# Content'
     }
-
-    It 'calls MarkModified' { $d.Modified | Should-BeTrue }
   }
 
   Context 'When document has no front matter' {
     BeforeAll { $d = Import-Markdown -Content "# no fm`n`ntext" }
-    It 'is a no-op and does not mark modified' {
+    It 'is a no-op (does not throw)' {
       { $d | Remove-MarkdownYamlFrontMatterBlock } | Should -Not -Throw
-      $d.Modified | Should-BeFalse
     }
   }
 

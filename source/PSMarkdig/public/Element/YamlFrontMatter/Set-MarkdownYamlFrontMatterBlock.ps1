@@ -99,7 +99,6 @@ function Set-MarkdownYamlFrontMatterBlock {
             $null = $newDoc.Ast.Remove($newFM)
             $null = $Document.Ast.Remove($fmblock)
             $null = $Document.Ast.Insert(0, $newFm)
-            $Document.MarkModified()
           }
         } catch {
           $PSCmdlet.ThrowTerminatingError($PSItem)

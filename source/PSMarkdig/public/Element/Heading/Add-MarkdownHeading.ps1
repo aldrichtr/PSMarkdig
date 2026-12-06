@@ -91,7 +91,6 @@ function Add-MarkdownHeading {
     }
 
     # Mark the document as modified
-    $Document.MarkModified()
 
     Write-Debug "Added H$Level heading '$Text' at position $(if ($Position -lt 0) { 'end' } else { $Position })"
 

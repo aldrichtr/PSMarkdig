@@ -19,7 +19,6 @@ Describe 'Update-MarkdownYamlFrontMatterBlock' -Tags @('unit', 'YamlFrontMatter'
       ($d | Select-MarkdownYamlFrontMatterBlock | ConvertFrom-MarkdownYamlFrontMatterBlock).version | Should-Be 1
     }
 
-    It 'calls MarkModified' { $d.Modified | Should-BeTrue }
   }
 
   Context 'When the document has no front matter' {

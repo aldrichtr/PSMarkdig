@@ -20,7 +20,6 @@ function Remove-MarkdownYamlFrontMatterBlock {
       try {
         $success = $Document.Ast.Remove($fm)
         if ($success) {
-          $Document.MarkModified()
           Write-Verbose 'Removed Frontmatter from document'
         }
       } catch {
