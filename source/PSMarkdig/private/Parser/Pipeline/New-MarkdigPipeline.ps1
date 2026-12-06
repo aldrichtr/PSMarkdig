@@ -12,8 +12,7 @@ function New-MarkdigPipeline {
   param(
     # Provide a custom list of extensions
     [Parameter()]
-    [PSTypeName('PSMarkdig.MarkdownExtensionInfo')]
-    [Object[]]$Extensions,
+    [string[]]$Extensions,
 
     # Ignore trivia (whitespace, extra heading characters, unescaped strings, etc)
     [Parameter(
@@ -101,7 +100,7 @@ function New-MarkdigPipeline {
         <# -- Advanced -- #>
         'AlertBlocks', 'Abbreviations', 'AutoIdentifiers', 'Citations', 'CustomContainers',
         'DefinitionLists', 'EmphasisExtras', 'Figures', 'Footers', 'FootNotes', 'GridTables',
-        'Mathmatics', 'MediaLinks', 'PipeTables', 'ListExtras', 'TaskLists', 'Diagrams',
+        'Mathematics', 'MediaLinks', 'PipeTables', 'ListExtras', 'TaskLists', 'Diagrams',
         'AutoLinks',
         <# -- Additional -- #>
         'EmojiAndSmiley', 'SmartyPants', 'Bootstrap', 'YamlFrontMatter',
@@ -114,30 +113,32 @@ function New-MarkdigPipeline {
       foreach ($w in $wanted) {
         $ext = $allExtensions | Where-Object Name -Like $w
         if ($null -ne $ext) {
-          $null = $extList.Add($ext)
+          if ([string]::IsNullOrEmpty($ext.ShortCode)) {
+            Write-Warning "$($ext.Name) Extension has no shortcode. It was not added to the parser"
+          } else {
+            $null = $extList.Add($ext.ShortCode)
+          }
+        } else {
+          Write-Warning "Wanted extension '$w' not found. It was not added to the parser"
         }
       }
     } else {
+      # -Extensions: string[] of Markdig shortcodes; '+'-joined allowed; no PSTypeName requirement.
       $extList = $Extensions
     }
 
+    # Build a '+'-separated shortcode list for [Markdig.MarkdownExtensions]::Configure
     $mdExt = [StringBuilder]::new()
-    $counter = 0
     foreach ($e in $extList) {
-      $counter++
-      $code = $e.ShortCode
-      if (-not ([string]::IsNullorEmpty($code))) {
-        if ($counter -gt 1) {
-          $null = $mdExt.Append('+')
+      foreach ($code in ("$e" -split '\+')) {
+        $code = $code.Trim()
+        if (-not [string]::IsNullOrEmpty($code)) {
+          if ($mdExt.Length -gt 0) { $null = $mdExt.Append('+') }
+          $null = $mdExt.Append($code)
+          Write-Debug "Adding Extension $code"
         }
-        $null = $mdExt.Append($code)
-      } else {
-        Write-Warning "$($e.Name) Extension has no shortcode. It was not added to the parser"
       }
-      Write-Debug "Adding Extension $($e.Name)"
     }
-
-
     # -- Add the extensions to the builder
     $builder = [MarkdownExtensions]::Configure($builder, $mdExt.ToString())
     # !SECTION
