@@ -165,4 +165,18 @@ Context 'Encoding (P1-2)' {
     (Write-MarkdownElement $r) | Should-MatchString 'Hello'
     Remove-Item $dir -Recurse -Force
   }
+
+  It 'reads with detected encoding; multi-file does not reuse previous file encoding' {
+    $dir = Join-Path ([IO.Path]::GetTempPath()) "psm_enc_$([guid]::NewGuid().ToString('N'))"; New-Item -ItemType Directory $dir -Force | Out-Null
+    $u16 = Join-Path $dir 'a.md'; [IO.File]::WriteAllText($u16, "# Alpha`n`nx", [System.Text.Encoding]::Unicode)   # UTF-16 LE BOM
+    $u8  = Join-Path $dir 'b.md'; [IO.File]::WriteAllText($u8, "# Bravo`n`ny", [System.Text.UTF8Encoding]::new($false))  # plain UTF-8
+    $r = Import-Markdown -Path $u16, $u8
+    @($r).Count | Should-Be 2
+    $r[0].Encoding.WebName | Should-Be 'utf-16'
+    (Write-MarkdownElement $r[0]) | Should-MatchString 'Alpha'
+    $r[1].Encoding.WebName | Should-NotBe 'utf-16'        # not carried over from previous file; reset per file
+    $r[1].Encoding.WebName | Should-MatchString 'utf-8|us-ascii'
+    (Write-MarkdownElement $r[1]) | Should-MatchString 'Bravo'
+    Remove-Item $dir -Recurse -Force
+  }
 }

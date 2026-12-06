@@ -15,7 +15,7 @@ function Import-Markdown {
     .DESCRIPTION
       Accepts markdown content as text or a file path, parses it using the Markdig library,
       and returns a [MarkdigDocument] object that carries the AST, pipeline, context, source
-      path, encoding, and line-ending metadata together.
+      path, and encoding together. (Line endings are tracked by Markdig; see Get-MarkdownLineEnding.)
     .INPUTS
       - [System.String[]]
     .NOTES
@@ -93,6 +93,7 @@ function Import-Markdown {
       'AsPath' {
         foreach ($File in $Path) {
           if (Test-Path $File) {
+            $encoding = $null                                  # reset per file; don't reuse a previous file's encoding
             try {
               Write-Debug "Received Path to $File"
               $File = $File | Convert-Path
@@ -101,9 +102,10 @@ function Import-Markdown {
             } catch {
               Write-Warning "Could not determine the file encoding for '$File'"
             }
+            if ($null -eq $encoding) { $encoding = [Text.Encoding]::UTF8 }   # safe fallback; never read with $null
 
             $options = @{
-              Content = [File]::ReadAllText($File)
+              Content = [File]::ReadAllText($File, $encoding)  # use detected encoding (BOM still wins); not bare ReadAllText
             }
             foreach ($p in $parserParameters) {
               if ($PSBoundParameters.ContainsKey($p)) {
@@ -112,7 +114,7 @@ function Import-Markdown {
             }
 
             try {
-              Write-Debug "Parsing '$"
+              Write-Debug "Parsing '$File'"
               $result = ConvertTo-MarkdigObject @options
               $result.Path = $File
               $result.Encoding = $encoding

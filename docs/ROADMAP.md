@@ -80,11 +80,12 @@ Add functionality for managing each type of markdown element that the markdig li
 - [x] `PSMarkdig.psm1` loader: suffix dot-sourced once; `$prefixFile`; `OnRemove` `$name`; accelerator-exists check;
       `$private:__save_pref` saved first + restored. (No `prefix.ps1` shipped; `Test-Path`-guarded.)
 - [x] `Import-Markdown -Content @(...)` uses `$collect.AddRange(@($Content))`.
-- [ ] **P1-2 `Encoding` — partially applied; corrected.** `$result.Encoding` set from `Get-FileEncoding`;
-      `Get-FileEncoding` **never `$null`** (UTF-8-no-BOM/ASCII/BOM detection); `Export-Markdown` writes original
-      `Encoding`. **But reading is `[File]::ReadAllText($File)`, NOT `ReadAllText($File, $encoding)`; no `$encoding`
-      reset per file; no explicit UTF-8 fallback in `Import-Markdown`.** UTF-16 test passes only via .NET BOM
-      auto-detection; UTF-16 without BOM would misread. See [correction](#correction-p1-2-encoding-is-not-fully-done).
+- [x] **P1-2 `Encoding`.** `$result.Encoding` = `Get-FileEncoding`; `Get-FileEncoding` **never `$null`**
+      (UTF-8-no-BOM/ASCII/BOM detection); `Export-Markdown` writes original `Encoding`. **Reading uses
+      `[File]::ReadAllText($File, $encoding)`**; **`$encoding` reset `$null` per file**; **`UTF8` fallback** if
+      `$null`. `Import-Markdown` `using namespace System.IO`. `AGENTS.md` `[File]::ReadAllText($File,$enc)` matches.
+      (`ReadAllText(path, enc)` still honors BOM; `Get-FileEncoding` detects BOM. UTF-16 **no-BOM** is heuristic.)
+      See [correction](#correction-p1-2-encoding-now-applied).
 - [x] `ConvertFrom-MarkdownYamlFrontMatterBlock -Ordered`: `ConvertFrom-Yaml` has no `-Ordered`, returns `[ordered]`.
       `-Ordered` returns `[ordered]` vs `[PSCustomObject]`; `-Options['Ordered']` filtered (no-op); `-AsHashtable`.
       `PSTypeName='PSMarkdig.YamlFrontMatter'`.
@@ -179,18 +180,23 @@ shortening aliases; no `*-Markdig*` in `public/`; Markdig plumbing private; expl
 Durable design decisions (done + planned) live in **[docs/adr/](adr/README.md)**. Convention: `NNNN-title.md`,
 Michael-Nygard format (`Context` / `Decision` / `Consequences`), `Status: Proposed|Accepted|Deprecated|Superseded`.
 
-## Correction: P1-2 `Encoding` is not fully done
+## Correction: P1-2 `Encoding` now applied
 
-Earlier narrative (commit `72892da` message + checkpoint) said `[File]::ReadAllText($File, $encoding)`, per-file reset,
-UTF-8 fallback, "P1-2 done". **Verified against source this is not the case.** `git show 72892da --stat` shows
-`Import-Markdown.ps1` was **not** modified. On disk + committed:
+Earlier narrative (commit `72892da` message + checkpoint + a prior roadmap sync) claimed P1-2 reading was done, then a
+review found it **wasn't** (`git show 72892da --stat`: `Import-Markdown.ps1` unmodified; `[File]::ReadAllText($File)`;
+no reset; no fallback). **Fixed on `fix/p1-2-encoding-read`.** `Import-Markdown` `AsPath` loop now:
 
-- `Content = [File]::ReadAllText($File)` (relies on .NET BOM auto-detect, not `Get-FileEncoding`); 
-- no `$encoding = $null` reset per file; no `if ($null -eq $encoding) { UTF8 }` fallback in `Import-Markdown`; 
-- `$result.Encoding = $encoding`; `Get-FileEncoding` never returns `$null`. 
+- **`$encoding = $null` reset per file**; 
+- detect `$encoding = $File | Get-FileEncoding` (never `$null`); 
+- **`if ($null -eq $encoding) { $encoding = [Text.Encoding]::UTF8 }`** fallback; 
+- **`Content = [File]::ReadAllText($File, $encoding)`.** 
 
-`AGENTS.md` saying `[File]::ReadAllText($File,$enc)` is **not** matched by the code. Roadmap P1-2 stays `[ ]`. 
-(Not changed here — roadmap-only sync.) 
+`$result.Encoding = $encoding`. `AGENTS.md` `[File]::ReadAllText($File,$enc)` matches. 
+**.NET `ReadAllText(path, enc)` still detects BOM;** `Get-FileEncoding` independently detects BOM. **`Get-FileEncoding`
+`-Path`** (not `-FilePath`, despite `.PARAMETER FilePath`). 
+Tests **175/0/1** incl. UTF-16(BOM) + multi-file no-carryover. Stale `Write-Debug "Parsing '$"`. fixed. 
+`.DESCRIPTION` "line-ending metadata" removed. **Remaining caveat:** UTF-16 **no-BOM** + non-UTF8 no-BOM rely on
+`Get-FileEncoding` heuristics. 
 
 ## Markdown Elements
 
