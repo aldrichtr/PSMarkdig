@@ -59,7 +59,7 @@ function Set-MarkdownYamlFrontMatterBlock {
     }
 
     try {
-      $nl = switch ($Document.LineEnding) {
+      $nl = switch ((Get-MarkdownLineEnding $Document)) {
         ([Markdig.Helpers.NewLine]::CarriageReturnLineFeed) { "`r`n" }
         ([Markdig.Helpers.NewLine]::CarriageReturn)         { "`r" }
         default                                             { "`n" }

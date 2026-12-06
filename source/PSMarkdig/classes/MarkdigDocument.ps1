@@ -26,8 +26,6 @@ class MarkdigDocument {
     Source file path ($null when parsed from a string)
   .PARAMETER Encoding
     Original file encoding (for faithful write-back)
-  .PARAMETER LineEnding
-    The line-ending style detected in the source
   .PARAMETER Extensions
     The extension shortcodes that were active during parsing
   .PARAMETER Modified
@@ -44,7 +42,6 @@ class MarkdigDocument {
   [MarkdownParserContext]$Context
   [string]$Path
   [Encoding]$Encoding = [Encoding]::UTF8
-  [NewLine]$LineEnding = [NewLine]::None
   [OrderedList[IMarkdownExtension]]$Extensions = [OrderedList[IMarkdownExtension]]::new()
   [bool]$Modified = $false
   [hashtable]$Metadata = @{}

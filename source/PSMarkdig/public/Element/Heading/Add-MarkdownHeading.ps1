@@ -69,7 +69,7 @@ function Add-MarkdownHeading {
     # - NewLine = the line ending at the end of this block
     # - LinesBefore / LinesAfter = blank lines surrounding the heading
     $heading.TriviaAfterAtxHeaderChar = [StringSlice]::new(' ')
-    $heading.NewLine = $Document.LineEnding
+    $heading.NewLine = (Get-MarkdownLineEnding $Document)
 
     # Add a blank line before the heading (unless it's at position 0)
     if ($Position -ne 0 -and $Document.Ast.Count -gt 0) {

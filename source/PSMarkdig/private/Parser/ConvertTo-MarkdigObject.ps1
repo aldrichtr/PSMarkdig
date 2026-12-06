@@ -149,42 +149,6 @@ function ConvertTo-MarkdigObject {
       Write-Debug "Creating MarkdigDocument"
       $result = [MarkdigDocument]::new($document, $Pipeline, $Context)
 
-      # SECTION Detect the source line ending
-      # MarkdownDocument is the outermost container Block and has no "last
-      # newline" of its own, so $document.NewLine is always None (0). The
-      # detected line ending lives on the child blocks -- see Markdig
-      # Roundtrip.md ("Newlines": the Block class defines
-      # 'public NewLine NewLine { get; set; }' as "the last newline of this
-      # block"). NewLine is only populated when TrackTrivia is enabled, which
-      # New-MarkdigPipeline does by default (-not $IgnoreTrivia).
-      #
-      # Scan the child blocks for the first one carrying a real newline. If no
-      # block records one (trivia-only or empty input), fall back to sniffing
-      # the raw parsed text.
-      $detected = [NewLine]::None
-      foreach ($block in $document) {
-        if ($block.NewLine -ne [NewLine]::None) {
-          $detected = $block.NewLine
-          break
-        }
-      }
-
-      if ($detected -eq [NewLine]::None) {
-        # Fallback: derive from the raw text handed to the parser. Order
-        # matters -- test for CRLF before the bare CR/LF cases.
-        $text = [string]$Content
-        if ($text -match "`r`n") {
-          $detected = [NewLine]::CarriageReturnLineFeed
-        } elseif ($text -match "`r") {
-          $detected = [NewLine]::CarriageReturn
-        } elseif ($text -match "`n") {
-          $detected = [NewLine]::LineFeed
-        }
-      }
-      $result.LineEnding = $detected
-      Write-Debug "Detected line ending: $detected"
-      # !SECTION
-
       # Record which extensions were active (shortcodes for easy inspection)
       $result.Extensions = $Pipeline.Extensions
 

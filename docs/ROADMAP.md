@@ -62,7 +62,7 @@ element types.
   - [ ] `ConvertFrom-MarkdownYamlFrontMatterBlock -Ordered` does not pass `-Ordered` to `ConvertFrom-Yaml`
         (verify the default return type; the comment says it is ordered by default)
   - [ ] `Update-MarkdownYamlFrontMatterBlock` never calls `MarkModified()`
-  - [ ] `Update-MarkdownYamlFrontMatterBlock` joins with a hard-coded LF instead of `$Document.LineEnding`
+  - [ ] `Update-MarkdownYamlFrontMatterBlock` joins with a hard-coded LF instead of `Get-MarkdownLineEnding`
 - [ ] Verify `Write-MarkdownElement -AsVT100Encoded`. `VT100Renderer` is compiled against the Markdig that
       ships with PowerShell, not the 1.1.2 assembly this module loads, so `Write()` will likely fail on a type
       mismatch. Also check for ambiguous `Markdig.Syntax.*` type names when both assemblies are loaded (for

@@ -72,12 +72,12 @@ Paragraph text.
   Context 'When detecting line endings' {
     It 'Should detect CRLF' {
       $result = Import-Markdown -Path $crlfPath
-      ($result.LineEnding).ToString() | Should-Be ([Markdig.Helpers.Newline]::CarriageReturnLineFeed).ToString()
+      (Get-MarkdownLineEnding $result).ToString() | Should-Be ([Markdig.Helpers.Newline]::CarriageReturnLineFeed).ToString()
     }
 
     It 'Should detect LF' {
       $result = Import-Markdown -Path $lfPath
-      ($result.LineEnding).ToString() | Should-Be ([Markdig.Helpers.Newline]::LineFeed).ToString()
+      (Get-MarkdownLineEnding $result).ToString() | Should-Be ([Markdig.Helpers.Newline]::LineFeed).ToString()
     }
   }
 
