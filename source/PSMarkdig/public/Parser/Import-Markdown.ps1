@@ -87,7 +87,8 @@ function Import-Markdown {
     switch ($PSCmdlet.ParameterSetName) {
       'AsText' {
         Write-Debug 'Received text content'
-        $null = $collect.Add($Content)
+        # Add every element, not the whole array as one item (preserves line structure)
+        $null = $collect.AddRange(@($Content))
       }
       'AsPath' {
         foreach ($File in $Path) {
