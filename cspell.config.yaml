@@ -7,7 +7,7 @@ dictionaries:
   - "project-dictionary"
 dictionaryDefinitions:
   - name: "project-dictionary"
-    path: ".cspell/project-dictionary.txt"
+    path: ".config/cspell/project-dictionary.txt"
 words: []
 ignoreWords: []
 import: []

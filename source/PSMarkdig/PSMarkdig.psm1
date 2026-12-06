@@ -53,7 +53,11 @@ try {
       '= Debugging on ',
       "= Loading $private:moduleName from $private:modulePath"
       ('=' * 80)
-      "= -- Using $($private:templateInfo.Name) $($private:templateInfo.Version) ($($templateInfo.Modified))"
+      (@( '= -- Using',
+        $private:templateInfo.Name,
+        $private:templateInfo.Version,
+        $templateInfo.Modified
+      ) -join ' ')
       ('=' * 80)
     ) | Write-Debug
   }

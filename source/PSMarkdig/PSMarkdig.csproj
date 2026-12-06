@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- PowerShell 7.6 / .NET 10. Use netstandard2.0 for broader runtime reach. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Emit dependency DLLs next to the project output for ModuleBuilder CopyPaths + RequiredAssemblies. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <!-- PSMarkdig itself is pure PowerShell; this project only restores/publishes NuGet assemblies. -->
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Pinned NuGet assembly dependency (matches shipped bin/markdig/1.6.0 + RequiredAssemblies). -->
+    <PackageReference Include="Markdig" Version="1.6.0" />
+  </ItemGroup>
+
+</Project>
