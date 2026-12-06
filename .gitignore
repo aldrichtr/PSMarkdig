@@ -2,8 +2,12 @@
 out/
 stage/
 
-# Dependencies (restored via build)
-source/PSMarkdig/bin/
+# Dependencies: restored via dotnet restore / add_markdig_lib; ignore bin output ...
+source/PSMarkdig/bin/*
+!source/PSMarkdig/bin/Markdig.dll
 
 # Scratch
 *.zip
+# .NET / devcontainer generated
+source/PSMarkdig/obj/
+.devcontainer/devcontainer-lock.json

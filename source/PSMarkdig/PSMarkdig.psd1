@@ -27,6 +27,7 @@
     #---------------------------------------------------------------------------
     #region Public Interface
 
+    # Source/dev module exports everything for testing.
     CmdletsToExport = '*'
     FunctionsToExport = '*'
     VariablesToExport = '*'
@@ -40,12 +41,17 @@
     #---------------------------------------------------------------------------
     #region Requirements
 
-    # CompatiblePSEditions = @()
-    # PowerShellVersion = ''
+    CompatiblePSEditions = @('Core')
+    PowerShellVersion = '7.6'
     # PowershellHostName = ''
     # PowershellHostVersion = ''
-    # RequiredModules = ''
-    RequiredAssemblies = @("bin/markdig/1.1.2/lib/net10.0/markdig.dll")
+    RequiredModules = @(
+        # YAML + configuration helpers used by the front-matter functions and extension list
+        @{ ModuleName = 'Configuration'; RequiredVersion = '1.6.0' }
+        @{ ModuleName = 'Metadata';     RequiredVersion = '1.5.7' }
+        @{ ModuleName = 'Yayaml';       RequiredVersion = '0.8.0' }
+    )
+    RequiredAssemblies = @("bin/Markdig.dll")
     # ProcessorArchitecture = ''
     # DotNetFrameworkVersion = ''
     # CLRVersion = ''

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # git describe --tags needs tag history for SemVer
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'   # .NET 10 / PowerShell 7.6; Markdig net10.0
+
+      - name: Setup PowerShell
+        shell: pwsh
+        run: |
+          Install-PSResource InvokeBuild -Repository PSGallery -TrustRepository -Scope CurrentUser
+          Install-PSResource ModuleBuilder -Repository PSGallery -TrustRepository -Scope CurrentUser
+          Install-PSResource Pester -Repository PSGallery -TrustRepository -Scope CurrentUser
+          Install-PSResource PSDepend -Repository PSGallery -TrustRepository -Scope CurrentUser
+
+      - name: Restore PowerShell requirements (optional)
+        shell: pwsh
+        run: Invoke-PSDepend ./requirements.psd1 -Force
+
+      - name: Restore NuGet packages
+        run: dotnet restore source/PSMarkdig/PSMarkdig.csproj
+
+      - name: Build, test & package (ModuleBuilder)
+        shell: pwsh
+        run: Invoke-Build . -File ./.build.ps1
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PSMarkdig
+          path: stage/PSMarkdig/**
+
+# NOTE: `Invoke-Build .` runs Validate -> Compile -> Test -> Package -> Verify.
+# `Test` runs Pester; Pester's own exit/throw governs gating. `Package` uses `git describe` SemVer.

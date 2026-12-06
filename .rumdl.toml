@@ -1,0 +1,17 @@
+[global]
+respect_gitignore = true
+flavor = "gfm"
+line_length = 108
+cache = true
+
+[MD001]
+front-matter-title = true
+
+
+[MD055]
+enabled = true
+style = "leading-and-trailing"
+
+[MD058]
+minimum-before = 1
+minimum-after = 1

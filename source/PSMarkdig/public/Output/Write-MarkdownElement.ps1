@@ -16,7 +16,6 @@ function Write-MarkdownElement {
     that produced it is available for renderer configuration.
   #>
   [CmdletBinding()]
-  [Alias('ConvertFrom-MarkdigObject')]
   param(
     [Parameter(
       ValueFromPipeline

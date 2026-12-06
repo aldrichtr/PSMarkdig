@@ -1,24 +1,31 @@
 
-Describe 'Import-DependentLibrary' -Tags @('unit', 'module') {
+Describe 'Markdig assembly loading' -Tags @('unit', 'module') {
   Context 'When loading Markdig' {
     BeforeAll {
-      $asm = [System.AppDomain]::CurrentDomain.GetAssemblies() | Where-Object {
-        ($_.GetName().Name -eq 'Markdig') -and
-        ($_.Location -like '*PSMarkdig\bin*')
-      }
+      $markdigAssemblies = @(
+        [System.AppDomain]::CurrentDomain.GetAssemblies() | Where-Object {
+          ($_.GetName().Name -eq 'Markdig')
+        }
+      )
+      $asm = $markdigAssemblies | Where-Object { $_.Location -like '*PSMarkdig\bin*' } | Select-Object -First 1
     }
-    It 'Should not throw when loading Markdig 1.1.2 for net10.0' {
-      # The suffix.ps1 already calls this, so if we got here the module loaded
-      # This test validates the function is callable and the assembly is present
+
+    It 'Should load Markdig from the module bin' {
       $asm | Should-NotBeNull
     }
 
-    It 'Should load the correct version' {
-      $asm.GetName().Version.ToString() | Should-MatchString '^1\.1'
+    It 'Should load exactly one (unsigned) Markdig assembly' {
+      # Single-Markdig loading: RequiredAssemblies, no second Import-DependentLibrary call.
+      # PowerShell's own Markdig.Signed is a separate name and is excluded.
+      $markdigAssemblies.Count | Should-Be 1
+    }
+
+    It 'Should load the pinned version (1.6.0)' {
+      $asm.GetName().Version.ToString() | Should-MatchString '^1\.6'
     }
   }
 
-  Context 'Error handling' {
+  Context 'Import-DependentLibrary error handling' {
     It 'Should throw for a non-existent library name' {
       { Import-DependentLibrary -Name 'FakeLibrary' -DotNetVersion '10.0' -LibraryVersion '1.0.0' } | Should-Throw
     }

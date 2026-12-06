@@ -14,7 +14,6 @@ function Select-MarkdigDescendant {
     <https://github.com/xoofx/markdig/blob/main/src/Markdig/Syntax/MarkdownObjectExtensions.cs>
   #>
   [CmdletBinding()]
-  [Alias('Select-MarkdigElement')]
   param(
     [Parameter(
       Mandatory,

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Mirrors ../PowerGit `Directory.build.props`. Applies to source/PSMarkdig/PSMarkdig.csproj.
+  Project directories + output locations.
+-->
+<Project>
+  <PropertyGroup Label="Project directories">
+    <RootDirectory>$([MSBuild]::NormalizeDirectory($(MSBuildThisFileDirectory)))</RootDirectory>
+    <SourceDirectory>$([MSBuild]::NormalizeDirectory($(RootDirectory)source/$(MSBuildProjectName)))</SourceDirectory>
+    <ArtifactDirectory>$([MSBuild]::NormalizeDirectory($(RootDirectory)out/$(MSBuildProjectName)))</ArtifactDirectory>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Output Locations">
+    <!-- move dotnet intermediates (obj/) OUT of source/ into out/ -->
+    <BaseIntermediateOutputPath>$(ArtifactDirectory)</BaseIntermediateOutputPath>
+    <!-- publish output -> source/<Name>/bin (flat bin/*.dll; mirrors PowerGit) -->
+    <OutDir>$([MSBuild]::NormalizeDirectory($(SourceDirectory)bin))</OutDir>
+    <PublishDir>$(OutDir)</PublishDir>
+  </PropertyGroup>
+</Project>

@@ -53,7 +53,11 @@ try {
       '= Debugging on ',
       "= Loading $private:moduleName from $private:modulePath"
       ('=' * 80)
-      "= -- Using $($private:templateInfo.Name) $($private:templateInfo.Version) ($($templateInfo.Modified))"
+      (@( '= -- Using',
+        $private:templateInfo.Name,
+        $private:templateInfo.Version,
+        $templateInfo.Modified
+      ) -join ' ')
       ('=' * 80)
     ) | Write-Debug
   }
@@ -196,6 +200,10 @@ try {
   } catch {
     throw "An error occurred during the processing of file '$file':`n$_"
   }
+  # register module-defined classes (.ps1 in classes/) as type accelerators
+  if ($null -eq $typesToExport) { $typesToExport = [ArrayList]::new() }
+  if ($null -ne ('MarkdigDocument' -as [System.Type])) { [void]$typesToExport.Add('MarkdigDocument') }
+
   # !SECTION: Load files
 
   # SECTION Add Type Accelerators
