@@ -50,7 +50,7 @@ nested:
     }
 
     It 'Should return a hashtable' {
-      Should-HaveType -Actual $result -Expected ([ordered])
+      Should-HaveType -Actual $result -Expected ([hashtable])
     }
 
     It 'Should contain the title key' {

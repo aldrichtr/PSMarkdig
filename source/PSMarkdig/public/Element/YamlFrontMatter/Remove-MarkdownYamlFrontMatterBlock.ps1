@@ -4,7 +4,7 @@ function Remove-MarkdownYamlFrontMatterBlock {
   .SYNOPSIS
     Delete the YAML frontmatter block from the document
   #>
-  [CmdletBinding()]
+  [CmdletBinding(SupportsShouldProcess)]
   param(
     # The Document to remove frontmatter from
     [Parameter(
@@ -16,14 +16,16 @@ function Remove-MarkdownYamlFrontMatterBlock {
   process {
     $fm = $Document | Select-MarkdownYamlFrontMatterBlock
     if ($null -ne $fm) {
+      if ($PSCmdlet.ShouldProcess("YAML front matter block", "Remove")) {
       try {
         $success = $Document.Ast.Remove($fm)
         if ($success) {
-          $Document.Modified = $true
+          $Document.MarkModified()
           Write-Verbose 'Removed Frontmatter from document'
         }
       } catch {
         $PSCmdlet.ThrowTerminatingError($PSItem)
+      }
       }
     }
   }

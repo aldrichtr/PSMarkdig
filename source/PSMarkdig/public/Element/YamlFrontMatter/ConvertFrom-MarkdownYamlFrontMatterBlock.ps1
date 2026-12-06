@@ -38,10 +38,10 @@ function ConvertFrom-MarkdownYamlFrontMatterBlock {
     )]
     [switch]$Ordered,
 
-    # Options to be passed to the Yaml parser:
-    # - **AllDocuments**:  `$true`|`$false`
-    # - **MergingParser**: `$true`|`$false`
-    # - **Ordered**:       `$true`|`$false`
+    # Options to be passed to the YAML parser (Yayaml ConvertFrom-Yaml):
+    # - **Schema**: `$true`|`$false`|string (YAML schema)
+    # - **NoEnumerate**: `$true`|`$false`
+    # (Unknown keys are filtered; `Ordered` is a no-op - Yayaml always returns `[ordered]`.)
     [Parameter()]
     [hashtable]$Options
   )
@@ -84,7 +84,13 @@ function ConvertFrom-MarkdownYamlFrontMatterBlock {
     # Now we can be reasonably sure that we have some frontmatter to convert
     try {
       if ($PSBoundParameters.ContainsKey('Options')) {
-        $fm = $Block.Lines.ToString() | ConvertFrom-Yaml @Options
+        # Yayaml `ConvertFrom-Yaml` accepts only InputObject/NoEnumerate/Schema (+common) and returns
+        # `[ordered]`. Filter out keys it doesn't support (e.g. `Ordered`, which is a no-op here).
+        $yamlOptions = @{}
+        foreach ($k in $Options.Keys) {
+          if ($k -notin @('Ordered')) { $yamlOptions[$k] = $Options[$k] }
+        }
+        $fm = $Block.Lines.ToString() | ConvertFrom-Yaml @yamlOptions
       } else {
         $fm = $Block.Lines.ToString() | ConvertFrom-Yaml
       }
@@ -98,7 +104,7 @@ function ConvertFrom-MarkdownYamlFrontMatterBlock {
       } elseif ($Ordered) {
         $fm # ConvertFrom-Yaml returns an [ordered] by default
       } else {
-        $fm['PSTypeName'] = 'PSMarkdig.YamlFrontMatterBlock'
+        $fm['PSTypeName'] = 'PSMarkdig.YamlFrontMatter'
         [PSCustomObject]$fm
       }
     }

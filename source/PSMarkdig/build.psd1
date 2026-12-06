@@ -3,14 +3,14 @@
 ################################################################################
 ## Do not make changes to this file, it will be overwritten by the build
 ################################################################################
-## Generated at 2026.12.06 13:35
+## Generated at 2026.12.06 13:59
 @{
     OutputDirectory = '..\..\stage'
     UnversionedOutputDirectory = $false
     CopyPaths = @('bin')
     Target = 'CleanBuild'
     SourceDirectories = @('public', 'private', 'classes', 'enum')
-    SemVer = '0.1.0-c7bfc1a'
+    SemVer = '0.1.0-d0d02e7'
     PublicFilter = '*.ps1'
     Suffix = 'suffix.ps1'
 }

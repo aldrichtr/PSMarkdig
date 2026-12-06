@@ -1,4 +1,3 @@
-
 Describe 'Select-MarkdownYamlFrontMatterBlock' -Tags @('unit') {
   BeforeAll {
     $markdownWithFm = @"
@@ -23,10 +22,15 @@ Just a regular document.
     $docWithoutFm = Import-Markdown -Content $markdownWithoutFm
   }
 
-  Context 'When document has YAML front matter' {
+  Context 'Select returns a raw Markdig object; ConvertFrom converts' {
     It 'Should return front matter when piped a MarkdigDocument' {
       $fm = $docWithFm | Select-MarkdownYamlFrontMatterBlock
       $fm | Should-NotBeNull
+    }
+
+    It 'Should return a Markdig.Extensions.Yaml.YamlFrontMatterBlock (not a converted object)' {
+      $fm = $docWithFm | Select-MarkdownYamlFrontMatterBlock
+      $fm.GetType().FullName | Should-Be 'Markdig.Extensions.Yaml.YamlFrontMatterBlock'
     }
 
     It 'Should return front matter when passed as argument' {
@@ -34,23 +38,23 @@ Just a regular document.
       $fm | Should-NotBeNull
     }
 
-    It 'Should parse the title field' {
-      $fm = $docWithFm | Select-MarkdownYamlFrontMatterBlock
+    It 'Should parse the title field (via ConvertFrom-MarkdownYamlFrontMatterBlock)' {
+      $fm = $docWithFm | Select-MarkdownYamlFrontMatterBlock | ConvertFrom-MarkdownYamlFrontMatterBlock
       $fm.title | Should-Be 'My Document'
     }
 
-    It 'Should parse the author field' {
-      $fm = $docWithFm | Select-MarkdownYamlFrontMatterBlock
+    It 'Should parse the author field (via ConvertFrom-MarkdownYamlFrontMatterBlock)' {
+      $fm = $docWithFm | Select-MarkdownYamlFrontMatterBlock | ConvertFrom-MarkdownYamlFrontMatterBlock
       $fm.author | Should-Be 'Tim Aldrich'
     }
 
-    It 'Should parse array fields' {
-      $fm = $docWithFm | Select-MarkdownYamlFrontMatterBlock
+    It 'Should parse array fields (via ConvertFrom-MarkdownYamlFrontMatterBlock)' {
+      $fm = $docWithFm | Select-MarkdownYamlFrontMatterBlock | ConvertFrom-MarkdownYamlFrontMatterBlock
       $fm.tags | Should-BeCollection @('powershell', 'markdig')
     }
 
-    It 'Should have PSTypeName PSMarkdig.YamlFrontMatter' {
-      $fm = $docWithFm | Select-MarkdownYamlFrontMatterBlock
+    It 'Should have PSTypeName PSMarkdig.YamlFrontMatter (from ConvertFrom-MarkdownYamlFrontMatterBlock)' {
+      $fm = $docWithFm | Select-MarkdownYamlFrontMatterBlock | ConvertFrom-MarkdownYamlFrontMatterBlock
       $fm.PSTypeNames | Should-Any { $_ -eq 'PSMarkdig.YamlFrontMatter' }
     }
   }
@@ -64,7 +68,7 @@ Just a regular document.
 
   Context 'Backward compatibility with raw MarkdownDocument' {
     It 'Should accept a raw MarkdownDocument as argument' {
-      $fm = Select-MarkdownYamlFrontMatterBlock $docWithFm.Ast
+      $fm = Select-MarkdownYamlFrontMatterBlock $docWithFm.Ast | ConvertFrom-MarkdownYamlFrontMatterBlock
       $fm | Should-NotBeNull
       $fm.title | Should-Be 'My Document'
     }
