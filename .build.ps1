@@ -29,6 +29,32 @@ function Resolve-SemVer {
       if ($gv.SemVer) { return $gv.SemVer }
     } catch { }
   }
+
+  $sha  = ''
+  $desc = ''
+  if (Get-Command 'git' -ErrorAction SilentlyContinue) {
+    # git is optional; a repo without tags / a safe.directory issue must not hard-fail versioning.
+    $desc = git -C $PSScriptRoot describe --tags --match 'v*' --long 2>$null
+    if ($LASTEXITCODE -eq 0 -and $desc) {
+      return ("$desc".Trim() -replace '^v', '')
+    }
+    $raw = git -C $PSScriptRoot rev-parse --short HEAD 2>$null
+    if ($raw) { $sha = "$raw".Trim() }
+  }
+
+  if ($sha) { return "0.1.0-$sha" }
+  return '0.1.0'
+}
+# --- optional PSDepend bootstrap (PowerGit does this; PSMarkdig does not require it) ---
+function Resolve-SemVer {
+  # Prefer GitVersion (matches ../PowerGit `dotnet-gitversion`) when `dotnet` + GitVersion are present;
+  # otherwise PSMarkdig has no hard `dotnet` requirement -> git tag + commits-since + short SHA (AGENTS.md).
+  if (Get-Command 'dotnet-gitversion' -ErrorAction SilentlyContinue) {
+    try {
+      $gv = dotnet-gitversion | ConvertFrom-Json
+      if ($gv.SemVer) { return $gv.SemVer }
+    } catch { }
+  }
   # Version = git tag + commits-since + short SHA  (per AGENTS.md)
   $desc = git -C $PSScriptRoot describe --tags --match 'v*' --long 2>$null
   if ($LASTEXITCODE -eq 0 -and $desc) {
@@ -82,7 +108,19 @@ task generateBuildConfig -Before Package {
     # IgnoreAlias=$false; Encoding='UTF8'; Prefix; ZeroPadLegacy; Generators; Passthru
   }
   $generatedFileWarning | Set-Content $modBuilderConfigPath
-  $modBuilderConfig | ConvertTo-Psd | Add-Content $modBuilderConfigPath
+  # Serialize the simple known-shape config manually (no external ConvertTo-Psd dependency).
+  $psd = @(
+    '@{',
+    "    OutputDirectory = '$($modBuilderConfig.OutputDirectory)'",
+    "    UnversionedOutputDirectory = `$$($modBuilderConfig.UnversionedOutputDirectory)",
+    "    CopyPaths = @('bin')",
+    "    Target = '$($modBuilderConfig.Target)'",
+    "    SemVer = '$($modBuilderConfig.SemVer)'",
+    "    PublicFilter = '$($modBuilderConfig.PublicFilter)'",
+    "    Suffix = '$($modBuilderConfig.Suffix)'",
+    '}'
+  ) -join "`n"
+  $psd | Add-Content $modBuilderConfigPath
 }
 
 task Package -Before Verify {

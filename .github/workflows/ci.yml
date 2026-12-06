@@ -23,6 +23,7 @@ jobs:
       - name: Setup PowerShell
         shell: pwsh
         run: |
+          Install-PSResource InvokeBuild -Repository PSGallery -TrustRepository -Scope CurrentUser
           Install-PSResource ModuleBuilder -Repository PSGallery -TrustRepository -Scope CurrentUser
           Install-PSResource Pester -Repository PSGallery -TrustRepository -Scope CurrentUser
           Install-PSResource PSDepend -Repository PSGallery -TrustRepository -Scope CurrentUser

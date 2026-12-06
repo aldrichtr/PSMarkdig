@@ -6,6 +6,10 @@
     }
 
     # Build-time
+    InvokeBuild = @{
+        Version = 'latest'
+        tags    = @('dev')
+    }
     ModuleBuilder = @{
         Version = 'latest'
         tags    = @('dev')

@@ -4,8 +4,12 @@ $ErrorActionPreference = 'Stop'
 
 Write-Host '== PSMarkdig devcontainer setup =='
 
+# git inside a bind-mounted workspace may flag 'dubious ownership'; trust it.
+if (Get-Command git -ErrorAction SilentlyContinue) { git config --global --add safe.directory '*' }
+
 # --- PowerShell build/test modules (matches ../PowerGit `requirements.psd1`, but no PSDepend needed) ---
 $modules = @(
+  @{ Name = 'InvokeBuild';   Version = 'latest' }
   @{ Name = 'ModuleBuilder'; Version = 'latest' }
   @{ Name = 'Pester';        Version = 'latest' }
   @{ Name = 'PSDepend';      Version = 'latest' }
@@ -16,7 +20,9 @@ $modules = @(
 foreach ($m in $modules) {
   if (-not (Get-Module -ListAvailable -Name $m.Name)) {
     Write-Host "Installing $($m.Name)..."
-    Install-PSResource -Name $m.Name -Repository PSGallery -Scope CurrentUser -TrustRepository
+    $splat = @{ Name = $m.Name; Repository = 'PSGallery'; Scope = 'CurrentUser'; TrustRepository = $true }
+    if ($m.Version -and $m.Version -ne 'latest') { $splat.Version = $m.Version }
+    Install-PSResource @splat
   }
 }
 
