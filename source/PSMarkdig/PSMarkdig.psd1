@@ -51,7 +51,7 @@
         @{ ModuleName = 'Metadata';     RequiredVersion = '1.5.7' }
         @{ ModuleName = 'Yayaml';       RequiredVersion = '0.8.0' }
     )
-    RequiredAssemblies = @("bin/markdig/1.6.0/lib/net10.0/Markdig.dll")
+    RequiredAssemblies = @("bin/Markdig.dll")
     # ProcessorArchitecture = ''
     # DotNetFrameworkVersion = ''
     # CLRVersion = ''

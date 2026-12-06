@@ -12,6 +12,18 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
 
+  <!-- Mirror ../PowerGit output controls so `dotnet publish` lands a flat bin/*.dll -->
+  <PropertyGroup Label="Output Control">
+    <Configuration>Release</Configuration>
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- Pinned NuGet assembly dependency (matches shipped bin/markdig/1.6.0 + RequiredAssemblies). -->
     <PackageReference Include="Markdig" Version="1.6.0" />

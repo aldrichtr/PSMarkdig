@@ -14,7 +14,7 @@ $script:Project = @{
   Tests     = (Join-Path $PSScriptRoot 'tests')
   Manifest  = 'PSMarkdig.psd1'
   Module    = 'PSMarkdig.psm1'
-  Markdig   = 'bin/markdig/1.6.0/lib/net10.0/Markdig.dll'
+  Markdig   = 'bin/Markdig.dll'
 }
 
 function Resolve-SemVer {
@@ -89,13 +89,24 @@ task Package -Before Verify {
   $manifest = $result.Path
   $moduleBase = $result.ModuleBase
 
-  # RequiredAssemblies: ship Markdig.dll. CopyPaths='bin' preserves bin/markdig/1.6.0; pin 1.6.0 (not any 1.1.2).
+  # RequiredAssemblies: ship Markdig.dll. Mirror ../PowerGit:
+  #   $assemblyDir = <moduleBase>/bin ; Get-ChildItem bin/*.dll | Resolve-Path -Relative
+  # (CopyPaths='bin'; root bin/Markdig.dll.)
+  $assemblyDir = Join-Path $moduleBase 'bin'
   $markdigDll = Join-Path $moduleBase $Project.Markdig
   if (-not (Test-Path $markdigDll)) { $markdigDll = Join-Path $Project.ModuleDir $Project.Markdig }
-  $requiredAssemblies = @()
-  if (Test-Path $markdigDll) { $requiredAssemblies = @([System.IO.Path]::GetRelativePath($moduleBase, (Resolve-Path $markdigDll).Path)) }
-  else { Write-Warning "Markdig.dll not found at $markdigDll; leaving RequiredAssemblies from source psd1" }
-
+  $copiedAssemblies = @()
+  if (Test-Path $assemblyDir) {
+    $copiedAssemblies = @(Get-ChildItem -Path (Join-Path $assemblyDir '*.dll') -Recurse |
+      Where-Object { $_.FullName -notmatch '1\.1\.2' } |
+      Resolve-Path -Relative -RelativeBasePath $moduleBase)
+  }
+  # RequiredAssemblies: prefer PowerGit-style full list if present; else pinned Markdig.
+  if ($copiedAssemblies.Count -gt 0 -and (Test-Path (Join-Path $assemblyDir 'Markdig.dll'))) {
+    $requiredAssemblies = $copiedAssemblies
+  } elseif (Test-Path $markdigDll) {
+    $requiredAssemblies = @([System.IO.Path]::GetRelativePath($moduleBase, (Resolve-Path $markdigDll).Path))
+  } else { $requiredAssemblies = @(); Write-Warning "Markdig.dll not found; leaving RequiredAssemblies from source psd1" }
   # Private plumbing stays private in the built module: explicit PUBLIC-only exports.
   $publicDir = Join-Path $Project.ModuleDir 'public'
   $publicFns = @(Get-ChildItem $publicDir -Recurse -Filter *.ps1 | ForEach-Object { $_.BaseName } | Sort-Object)
@@ -121,8 +132,8 @@ task add_markdig_lib {
   $csproj = Join-Path $Project.ModuleDir 'PSMarkdig.csproj'
   if (Test-Path $csproj) {
     dotnet restore $csproj
-    $target = Join-Path $dst 'markdig/1.6.0/lib/net10.0'
-    $null = New-Item -ItemType Directory -Path $target -Force
+    $target = $dst
+    $null = New-Item -ItemType Directory -Path $dst -Force
     dotnet publish $csproj -o $target --no-restore
   } else {
     dotnet package download Markdig --version 1.6.0 --output $dst
