@@ -1,4 +1,4 @@
-﻿
+
 using namespace System.Collections
 using namespace System.IO
 using namespace System.Management.Automation
@@ -23,7 +23,7 @@ function Import-Markdown {
       (which implements IEnumerable), so you can pipe naturally:
     .EXAMPLE
         $doc = Import-Markdown ./README.md
-        $doc | Select-MarkdigYamlFrontMatter
+        $doc | Select-MarkdownYamlFrontMatterBlock
 
     .EXAMPLE
       $doc = Get-ChildItem "Changelog.md" | Import-Markdown

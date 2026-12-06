@@ -1,7 +1,7 @@
 
 using namespace System.Management.Automation
 
-function Update-MarkdownYamlFrontMatter {
+function Update-MarkdownYamlFrontMatterBlock {
   <#
   .SYNOPSIS
     Update the values in the markdown frontmatter
@@ -63,11 +63,16 @@ function Update-MarkdownYamlFrontMatter {
       IndentSequence = $indentLists
     }
 
+    $nl = switch ($Document.LineEnding) {
+      ([Markdig.Helpers.NewLine]::CarriageReturnLineFeed) { "`r`n" }
+      ([Markdig.Helpers.NewLine]::CarriageReturn)         { "`r" }
+      default                                             { "`n" }
+    }
     $newDocSource = (@(
         '---',
         ($fm | Add-YamlFormat @formatOptions | ConvertTo-Yaml @convertOptions),
         '---'
-      ) -join "`n")
+      ) -join $nl)
     Remove-Variable @('formatOptions', 'convertOptions') -Force
 
     try {
@@ -95,6 +100,7 @@ function Update-MarkdownYamlFrontMatter {
             $null = $newDoc.Ast.Remove($newFM)
             $null = $Document.Ast.Remove($fmblock)
             $null = $Document.Ast.Insert(0, $newFm)
+            $Document.MarkModified()
           }
         } catch {
           $PSCmdlet.ThrowTerminatingError($PSItem)

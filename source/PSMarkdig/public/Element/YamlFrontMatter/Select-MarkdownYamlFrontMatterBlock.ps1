@@ -7,8 +7,9 @@ function Select-MarkdownYamlFrontMatterBlock {
   .SYNOPSIS
     Return an object representing the Yaml Frontmatter of the given markdown document
   .DESCRIPTION
-    Accepts a [MarkdigDocument] wrapper or raw [MarkdownDocument] and extracts the
-    YAML front matter block, converting it to a PowerShell object.
+    Accepts a [MarkdigDocument] wrapper or raw [MarkdownDocument] and returns the raw
+    Markdig.Extensions.Yaml.YamlFrontMatterBlock (a Markdig object).
+    Use ConvertFrom-MarkdownYamlFrontMatterBlock to convert it to a PowerShell object.
   #>
   [CmdletBinding()]
   param(

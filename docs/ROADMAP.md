@@ -61,8 +61,8 @@ element types.
 - [ ] YAML front matter:
   - [ ] `ConvertFrom-MarkdownYamlFrontMatterBlock -Ordered` does not pass `-Ordered` to `ConvertFrom-Yaml`
         (verify the default return type; the comment says it is ordered by default)
-  - [ ] `Update-MarkdownYamlFrontMatter` never calls `MarkModified()`
-  - [ ] `Update-MarkdownYamlFrontMatter` joins with a hard-coded LF instead of `$Document.LineEnding`
+  - [ ] `Update-MarkdownYamlFrontMatterBlock` never calls `MarkModified()`
+  - [ ] `Update-MarkdownYamlFrontMatterBlock` joins with a hard-coded LF instead of `$Document.LineEnding`
 - [ ] Verify `Write-MarkdownElement -AsVT100Encoded`. `VT100Renderer` is compiled against the Markdig that
       ships with PowerShell, not the 1.1.2 assembly this module loads, so `Write()` will likely fail on a type
       mismatch. Also check for ambiguous `Markdig.Syntax.*` type names when both assemblies are loaded (for
@@ -127,7 +127,7 @@ plumbing private + explicit `FunctionsToExport`.** See `AGENTS.md` → Conventio
 
 ### Tests
 
-- [ ] Add tests for `Update-MarkdownYamlFrontMatter` and `Remove-MarkdownYamlFrontMatterBlock`
+- [ ] Add tests for `Update-MarkdownYamlFrontMatterBlock` and `Remove-MarkdownYamlFrontMatterBlock`
 - [ ] Add tests for `Get-FileEncoding`, `Convert-LineEndings`, and `Test-WindowsLineEnding`
 - [ ] Add tests for the `MarkdigDocument` class
 - [ ] Move existing tests to the BDD structure
@@ -157,7 +157,7 @@ The following Elements are scheduled to be added to PSMarkdig
   - [x] ConvertFrom (`ConvertFrom-MarkdownYamlFrontMatterBlock`)
   - [ ] ConvertTo
   - [ ] Add
-  - [x] Update (`Update-MarkdownYamlFrontMatter`)
+  - [x] Update (`Update-MarkdownYamlFrontMatterBlock`)
   - [x] Remove (`Remove-MarkdownYamlFrontMatterBlock`)
 - [ ] MarkdownHeadingBlock
   - [x] Select (`Select-MarkdownHeading`)
