@@ -37,4 +37,4 @@ Need reproducible build, packaging, versioning, CI. Mirror `../PowerGit`.
 
 ## Notes
 
-`docs/Agents/project-structure.md`. `docs/ROADMAP`. `docs/TURNOVER`. 
+`docs/Agents/project-structure.md`. `docs/ROADMAP`. `docs/history/` (dated notes). 

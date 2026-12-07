@@ -51,7 +51,7 @@ records that **`AGENTS.md` is the live authority** and maps its conventions onto
 
 ### References
 - `AGENTS.md`. 
-- `docs/Agents/project-structure.md`. `docs/ROADMAP.md`. `docs/TURNOVER.md`. `docs/adr/`. `CHANGELOG.md`. 
+- `docs/Agents/project-structure.md`. `docs/ROADMAP.md`. `docs/history/`. `docs/adr/`. `CHANGELOG.md`. 
 - `.opencode/skills/assembly-inclusion`. `.devcontainer`. `.github/workflows/ci.yml`. `requirements.psd1`. 
 
 ## Consequences
