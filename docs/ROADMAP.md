@@ -5,8 +5,9 @@ id: b1cbdd81-4e77-4147-a0d8-334e5530f0e9
 
 > **Last reconciled:** 2026-12-06, on `main`, tests **174 passed / 0 failed / 1 skipped** (`runTests.ps1`).
 > This roadmap was reconciled against the source tree (not just commit messages). **Architecture decisions are
-> recorded as ADRs in [docs/adr/](adr/README.md).** Where the original "Review findings (2026-10-07)" said
-> something that is now true, it's marked `[x]`; where a stated detail is now wrong, it's corrected.
+> recorded as ADRs in [docs/adr/](adr/README.md).** **Dated research/correction/handoff notes live in
+> [docs/history/](history/README.md)**, linked from here, not pasted inline. Where the original "Review findings
+> (2026-10-07)" said something that is now true, it's marked `[x]`; where a stated detail is now wrong, it's corrected.
 
 ## Overview
 
@@ -30,6 +31,23 @@ Add functionality for managing each type of markdown element that the markdig li
 >
 > After the core elements are supported, add custom markdig extensions to support common markdown features
 > such as *wikilinks*, *tags*, etc.
+
+## Task vocabulary: Topic vs Group
+
+Every checkbox in this document is either a **Topic** or a **Group**, regardless of indentation depth:
+
+- **Topic** — a leaf checkbox with no child checkboxes under it. This is the atomic, actionable unit of
+  work: one branch, one PR, one roadmap tick. Example: `Add (Add-MarkdownYamlFrontMatterBlock)`.
+- **Group** — a checkbox (or heading) that has child checkboxes nested under it. Not directly actionable;
+  it exists to label a cluster of related Topics and is only `[x]` once every child Topic is `[x]`.
+  Example: `MarkdownYamlFrontMatterBlock` (the element line), whose children are the per-verb Topics.
+
+A Topic should name one function, one fix, or one tightly-scoped change — not a bundle of unrelated ones
+(e.g. "tests for A, B, and C" should be three sibling Topics under a Group, not one line).
+
+**Order is priority.** Within a section, Topics are worked top-to-bottom; the first unchecked Topic
+encountered (depth-first) is "next." Reordering a Topic's position reorders its priority — no separate
+backlog/priority field exists.
 
 ## Current state (2026-12-06)
 
@@ -64,7 +82,7 @@ Add functionality for managing each type of markdown element that the markdig li
   `Directory.build.props`; shipped-DLL fallback; `dotnet` optional locally, required in CI/release; `.devcontainer`;
   `CHANGELOG.md`; `stage/`,`out/`,`obj`,`bin` ignored. See [ADR-0010](adr/0010-modulebuilder-packaging-and-versioning.md).
 - **`assembly-inclusion`** OpenCode skill for adding NuGet assemblies. 
-- **Git.** `main`, PRs **#20–#28** merged; `docs/TURNOVER.md`; pre-existing `stash@{0}`.
+- **Git.** `main`, PRs **#20–#28** merged; pre-existing `stash@{0}`.
 
 ## Review findings — reconciled
 
@@ -85,7 +103,7 @@ Add functionality for managing each type of markdown element that the markdig li
       `[File]::ReadAllText($File, $encoding)`**; **`$encoding` reset `$null` per file**; **`UTF8` fallback** if
       `$null`. `Import-Markdown` `using namespace System.IO`. `AGENTS.md` `[File]::ReadAllText($File,$enc)` matches.
       (`ReadAllText(path, enc)` still honors BOM; `Get-FileEncoding` detects BOM. UTF-16 **no-BOM** is heuristic.)
-      See [correction](#correction-p1-2-encoding-now-applied).
+      See [docs/history/2026-12-06-p1-2-encoding-correction.md](history/2026-12-06-p1-2-encoding-correction.md).
 - [x] `ConvertFrom-MarkdownYamlFrontMatterBlock -Ordered`: `ConvertFrom-Yaml` has no `-Ordered`, returns `[ordered]`.
       `-Ordered` returns `[ordered]` vs `[PSCustomObject]`; `-Options['Ordered']` filtered (no-op); `-AsHashtable`.
       `PSTypeName='PSMarkdig.YamlFrontMatter'`.
@@ -108,7 +126,8 @@ Add functionality for managing each type of markdown element that the markdig li
       `-RenderLinkReferences`; `SupportsShouldProcess` `-WhatIf`/`-Confirm`; `-PassThru`; creates output dir.
 - [x] End-to-end round trip tests `Import → Export → Import`, CRLF, YAML front matter, encoding, `-WhatIf`, `-PassThru`.
 - [ ] `ConvertTo-Markdown*` converters for elements (not just front matter). 
-- [ ] **`Export-Markdown` write-back relies on read fidelity; full "modify → compare" round trip** (see above P1-2 note).
+- [ ] **`Export-Markdown` write-back relies on read fidelity; full "modify → compare" round trip** (see
+      [docs/history/2026-12-06-p1-2-encoding-correction.md](history/2026-12-06-p1-2-encoding-correction.md)).
 - [x] **Corrected:** roadmap said original `LineEnding`; **`LineEnding` no longer exists.** 
 
 ### Manifest and dependencies
@@ -149,8 +168,12 @@ shortening aliases; no `*-Markdig*` in `public/`; Markdig plumbing private; expl
 
 - [x] `*-Markdig*` plumbing moved to `private/`; built explicit public-only exports. 
 - [x] Front matter canonical `<Verb>-MarkdownYamlFrontMatterBlock`; aliases `Update-MarkdownFrontMatter`, `Update-FrontMatter`. 
-- [ ] Rename remaining non-conforming names: `Select-FencedCodeBlock`, `Format-HeadingText`, `Convert-LineEndings`,
-      `Get-FileEncoding`, `Test-WindowsLineEnding`. (`Get-MarkdownLineEnding` added; `Convert-LineEndings` etc. are private.) 
+- [ ] Rename remaining non-conforming names *(Group)*:
+  - [ ] `Select-FencedCodeBlock` → conforming name
+  - [ ] `Format-HeadingText` → conforming name
+  - [ ] `Convert-LineEndings` → conforming name (private; `Get-MarkdownLineEnding` added)
+  - [ ] `Get-FileEncoding` → conforming name
+  - [ ] `Test-WindowsLineEnding` → conforming name
 - [ ] **README fixes:** `README.md | Import-Markdown` → `Get-Item`/`-Path`; **`Write-Markdown` → `Export-Markdown` /
       `Write-MarkdownElement`**; `Set-MarkdownHeading` add `-Document`; `-Extension` → `-Extensions`. 
 - [ ] **`Import-Markdown` help:** `.LINK ConvertTo-MarkdigObject` → public; `.DESCRIPTION` says "line-ending metadata"
@@ -163,7 +186,10 @@ shortening aliases; no `*-Markdig*` in `public/`; Markdig plumbing private; expl
 
 - [x] `Update-MarkdownYamlFrontMatterBlock` + `Remove-MarkdownYamlFrontMatterBlock` tests. 
 - [x] `Get-MarkdownLineEnding` (indirect), `Encoding`/P1-2 (partial), `Export-Markdown`, `Set-MarkdownYamlFrontMatterBlock`. 
-- [ ] Tests for `Get-FileEncoding`, `Convert-LineEndings`, `Test-WindowsLineEnding`. 
+- [ ] Tests, per function *(Group)*:
+  - [ ] `Get-FileEncoding` tests
+  - [ ] `Convert-LineEndings` tests
+  - [ ] `Test-WindowsLineEnding` tests
 - [ ] Dedicated `MarkdigDocument` class tests. 
 - [ ] Move existing tests to BDD `GIVEN/WHEN/THEN`. 
 - [ ] Data-driven element runner `tests/data/<Element>.TestData.psd1`. 
@@ -171,7 +197,6 @@ shortening aliases; no `*-Markdig*` in `public/`; Markdig plumbing private; expl
 
 ## Still open
 
-- `docs/TURNOVER.md` predates PR #25–#28. 
 - `MarkdownExtensionInfo`, `Import-DependentLibrary`, `Convert-LineEndings`, `Get-FileEncoding`, `Test-WindowsLineEnding`
   remain present; see caveats above. 
 
@@ -179,24 +204,6 @@ shortening aliases; no `*-Markdig*` in `public/`; Markdig plumbing private; expl
 
 Durable design decisions (done + planned) live in **[docs/adr/](adr/README.md)**. Convention: `NNNN-title.md`,
 Michael-Nygard format (`Context` / `Decision` / `Consequences`), `Status: Proposed|Accepted|Deprecated|Superseded`.
-
-## Correction: P1-2 `Encoding` now applied
-
-Earlier narrative (commit `72892da` message + checkpoint + a prior roadmap sync) claimed P1-2 reading was done, then a
-review found it **wasn't** (`git show 72892da --stat`: `Import-Markdown.ps1` unmodified; `[File]::ReadAllText($File)`;
-no reset; no fallback). **Fixed on `fix/p1-2-encoding-read`.** `Import-Markdown` `AsPath` loop now:
-
-- **`$encoding = $null` reset per file**; 
-- detect `$encoding = $File | Get-FileEncoding` (never `$null`); 
-- **`if ($null -eq $encoding) { $encoding = [Text.Encoding]::UTF8 }`** fallback; 
-- **`Content = [File]::ReadAllText($File, $encoding)`.** 
-
-`$result.Encoding = $encoding`. `AGENTS.md` `[File]::ReadAllText($File,$enc)` matches. 
-**.NET `ReadAllText(path, enc)` still detects BOM;** `Get-FileEncoding` independently detects BOM. **`Get-FileEncoding`
-`-Path`** (not `-FilePath`, despite `.PARAMETER FilePath`). 
-Tests **175/0/1** incl. UTF-16(BOM) + multi-file no-carryover. Stale `Write-Debug "Parsing '$"`. fixed. 
-`.DESCRIPTION` "line-ending metadata" removed. **Remaining caveat:** UTF-16 **no-BOM** + non-UTF8 no-BOM rely on
-`Get-FileEncoding` heuristics. 
 
 ## Markdown Elements
 
