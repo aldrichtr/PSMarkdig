@@ -98,6 +98,19 @@ Add functionality for managing each type of markdown element that the markdig li
       `Write-MarkdownElement -AsVT100Encoded` (PowerShell `Microsoft.PowerShell.MarkdownRender.VT100Renderer` is
       `Markdig.Signed`-based; `ObjectRenderers` element mismatch with unsigned Markdig 1.6.0). Keep `Write-MarkdownElement`
       round-trip-only; PowerShell `Show-Markdown` for console. See [ADR-0009](adr/0009-remove-vt100-plan-extension.md).
+  - **Candidate reference (saved 2026-12-06; not scheduled; not implemented):**
+    <https://github.com/PowerShell/MarkdownRender>. Source repo for PowerShell's `Microsoft.PowerShell.MarkdownRender`.
+    **Confirmed `IsPackable`; repo README names NuGet package `Microsoft.PowerShell.MarkdownRender`.** **MIT.**
+    Source includes **`VT100Renderer`, `VT100ObjectRenderer`, `VT100EscapeSequences`.** 
+    `.csproj`: `netstandard2.0`; **`Markdig.Signed` `0.31.0`, `PrivateAssets=All`.** Renderer `TextRendererBase<VT100Renderer>`;
+    registers Header/Paragraph/Leaf/LineBreak/CodeInline/FencedCodeBlock/Emphasis/Link/List/ListItem/Quote; 
+    ctor `(TextWriter, PSMarkdownOptionInfo)`. 
+  - **Caveat:** package/source targets **`Markdig.Signed`, not unsigned `Markdig` 1.6.0**; `netstandard2.0`; 
+    **Markdig version + type conflicts + `PSMarkdownOptionInfo` + TFM + NuGet availability need verification.** 
+  - **Possible later paths:** (a) add **`Microsoft.PowerShell.MarkdownRender`** NuGet + use `VT100Renderer` *if* it can
+    run against our Markdig assemblies (or bring `Markdig.Signed`, keeping a separate render pass); or (b) **adapt source**
+    (`VT100Renderer`, `VT100ObjectRenderer`, `VT100EscapeSequences`, renderers) against **`Markdig 1.6.0`**. Use
+    [`assembly-inclusion`](../../.opencode/skills/assembly-inclusion/SKILL.md). 
 
 ### Write-back
 
