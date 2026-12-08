@@ -78,4 +78,11 @@ Some content here.
       Should-HaveType -Actual $result -Expected ([MarkdigDocument])
     }
   }
+
+  It 'honors -WhatIf' {
+    $doc = Import-Markdown -Content $markdown
+    $originalCount = $doc.Ast.Count
+    $doc | Add-MarkdownHeading -Text 'Nope' -Level 1 -WhatIf
+    $doc.Ast.Count | Should-Be $originalCount
+  }
 }

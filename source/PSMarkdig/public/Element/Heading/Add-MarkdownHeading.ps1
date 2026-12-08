@@ -23,7 +23,9 @@ function Add-MarkdownHeading {
     $doc | Add-MarkdownHeading -Text 'Introduction' -Level 1 -Position 0
     # Inserts an H1 at the very beginning
   #>
-  [CmdletBinding()]
+  [CmdletBinding(
+    SupportsShouldProcess
+  )]
   param(
     # The MarkdigDocument wrapper to modify
     [Parameter(
@@ -84,18 +86,21 @@ function Add-MarkdownHeading {
     $heading.Inline = $container
 
     # Insert into the document at the specified position
-    if ($Position -lt 0 -or $Position -ge $Document.Ast.Count) {
-      $Document.Ast.Add($heading)
-    } else {
-      $Document.Ast.Insert($Position, $heading)
-    }
+    $description = "H$Level heading '$Text' at position $(if ($Position -lt 0) { 'end' } else { $Position })"
+    if ($PSCmdlet.ShouldProcess($description, 'Add heading')) {
+      if ($Position -lt 0 -or $Position -ge $Document.Ast.Count) {
+        $Document.Ast.Add($heading)
+      } else {
+        $Document.Ast.Insert($Position, $heading)
+      }
 
-    # Mark the document as modified
+      # Mark the document as modified
 
-    Write-Debug "Added H$Level heading '$Text' at position $(if ($Position -lt 0) { 'end' } else { $Position })"
+      Write-Debug "Added H$Level heading '$Text' at position $(if ($Position -lt 0) { 'end' } else { $Position })"
 
-    if ($PassThru) {
-      $Document
+      if ($PassThru) {
+        $Document
+      }
     }
   }
   end {

@@ -243,7 +243,7 @@ of
 | Verb        | Functionality                               | Parameters           | ShouldProcess |
 | :---------- | :------------------------------------------ | :------------------- | ------------- |
 | Select      | Locate those elements in a collection       | First, Last, Skip    |               |
-| Add         | Insert an element into the AST              | Index, Before, After |               |
+| Add         | Insert an element into the AST              | Index, Before, After | Yes           |
 | Remove      | Delete or detach the element                |                      | Yes           |
 | Update      | Modify the object in-place                  |                      | Yes           |
 | Set         | Overwrite the object in-place               |                      | Yes           |
@@ -252,19 +252,21 @@ of
 
 > **Naming note:** canonical `<Verb>-Markdown<MarkdigObjectName>`. `Set-*` **overwrites**; `Update-*`
 > **modifies in place**. `Set-MarkdownHeading` currently modifies in place;
-> `Set-MarkdownYamlFrontMatterBlock` overwrites. `Set-MarkdownYamlFrontMatterBlock`
-> **requires existing front matter**; no `Add-MarkdownYamlFrontMatterBlock` yet.
+> `Set-MarkdownYamlFrontMatterBlock` overwrites. `Set-MarkdownYamlFrontMatterBlock` and
+> `Update-MarkdownYamlFrontMatterBlock` **require existing front matter**; use
+> `Add-MarkdownYamlFrontMatterBlock` when none exists. `Add` mutates the AST, so it carries
+> `SupportsShouldProcess` like `Remove`/`Update`/`Set`.
 
 The following Elements are scheduled to be added to PSMarkdig
 
-- [ ] MarkdownYamlFrontMatterBlock
+- [x] MarkdownYamlFrontMatterBlock
   - [x] Select-MarkdownYamlFrontMatterBlock
-  - [ ] Add-MarkdownYamlFrontMatterBlock
+  - [x] Add-MarkdownYamlFrontMatterBlock
   - [x] Remove-MarkdownYamlFrontMatterBlock
   - [x] Update-MarkdownYamlFrontMatterBlock
-  - [ ] Set-MarkdownYamlFrontMatterBlock
+  - [x] Set-MarkdownYamlFrontMatterBlock
   - [x] ConvertFrom-MarkdownYamlFrontMatterBlock
-  - [ ] ConvertTo-MarkdownYamlFrontMatterBlock
+  - [x] ConvertTo-MarkdownYamlFrontMatterBlock
 - [ ] MarkdownHeadingBlock *(Markdig type `HeadingBlock`; functions `*-MarkdownHeading`)*
   - [x] Select (`Select-MarkdownHeadingBlock`)
   - [ ] ConvertFrom (`Format-HeadingText` covers the text only; not `ConvertFrom-MarkdownHeadingBlock`)
