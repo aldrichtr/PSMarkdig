@@ -4,9 +4,46 @@ flavor = "gfm"
 line_length = 108
 cache = true
 
+extend-enable = [
+  "MD088"
+]
+
+
+
 [MD001]
 front-matter-title = true
 
+[MD013]
+abbreviations = []
+atomic-spans = true
+blockquotes = true
+code-blocks = true
+code-spans = true
+headings = true
+ignore-link-urls = true
+length-mode = "visual"
+line-length = 108
+math-blocks = true
+paragraphs = true
+reflow = true
+# Reflow mode:
+# - `default` :           Standard text wrapping that breaks lines at word boundaries to
+#                         fit within the configured line length.
+# - `normalize` :         Normalizes all paragraph text to consistently wrap at the configured line
+#                         length, removing irregular line breaks.
+# - `sentence-per-line` : Enforces one sentence per line, making diffs cleaner and easier to review,
+#                         among other advantages.
+# - `semantic-line-breaks` : Breaks lines at semantic boundaries using a cascading strategy
+reflow-mode = "normalize"
+reflow-length-exemptions = false
+require-sentence-capital = true
+stern = false
+strict = false
+tables = false
+# separate line-length cap for code blocks (unset = use line-length)
+# code-block-line-length =
+# separate line-length cap for headings (unset = use line-length)
+heading-line-length = 80
 
 [MD055]
 enabled = true
@@ -15,3 +52,22 @@ style = "leading-and-trailing"
 [MD058]
 minimum-before = 1
 minimum-after = 1
+
+
+[MD060]
+enabled = true
+style = "aligned"
+max-width = 0
+column-align = "auto"
+column-align-header = "auto"
+column-align-body = "auto"
+loose-last-column = false
+aligned-delimiter = true
+
+[MD088]
+normalize-quotes = true
+normalize-dashes = true
+normalize-spaces = true
+check-frontmatter = true
+code-blocks = false
+allow = []
