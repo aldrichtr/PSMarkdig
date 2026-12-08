@@ -21,6 +21,19 @@ with several directories that isolate project items:
 Additional project documentation and the markdown source files that are used by
 [platyPS](https://github.com/PowerShell/platyPS) to create updateable help.
 
+```text
+\---docs
+    +---adr        Architecture Decision Records (durable, Michael-Nygard format, superseded not edited)
+    +---Agents     Agent-facing reference docs (this file and similar)
+    +---history    Dated, append-only notes: research spikes, corrections, session handoffs
+    +---PSMarkdig  platyPS-generated help markdown (built, currently empty)
+    +---ROADMAP.md Living task list (`Topic`/`Group` checkboxes); single source for "what's next"
+```
+
+`docs/ROADMAP.md` stays a short checklist + current-state summary; dated investigative narrative belongs
+in `docs/history/` (linked, not pasted inline) and durable decisions in `docs/adr/`. See
+[docs/history/README.md](../history/README.md) and [docs/adr/README.md](../adr/README.md).
+
 ### Output Directory (out/)
 
 Artifacts from tools and processes write to this directory including logs, nuget packages, etc.

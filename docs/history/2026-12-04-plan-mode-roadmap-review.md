@@ -1,8 +1,9 @@
 # PSMarkdig — Turn-over / Context Handoff
 
 Generated during a Plan-mode review. Date context: Fri Dec 04 2026.
-**No project source was modified.** Turn-over doc. Location: `docs/TURNOVER.md`. A working copy also
-remains at `C:\Users\TimAldrich\.opencode\plan\PSMarkdig-turnover.md`.
+**No project source was modified.** Turn-over doc. Originally `docs/TURNOVER.md`; moved into
+`docs/history/` 2026-12-07 (see [docs/history/README.md](README.md)) — content below is unchanged/frozen.
+A working copy also remained at `C:\Users\TimAldrich\.opencode\plan\PSMarkdig-turnover.md`.
 
 ---
 

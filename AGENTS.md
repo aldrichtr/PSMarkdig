@@ -18,6 +18,11 @@ For additional details see the following documents:
 
 - [Project Structure](docs/Agents/project-structure.md) Provides more details on the project's directory
   structure and each directory's purpose
+- [Roadmap](docs/ROADMAP.md) Living task list (`Topic`/`Group` checkboxes); the single source for "what's
+  next"
+- [Architecture Decision Records](docs/adr/README.md) Durable design decisions
+- [History](docs/history/README.md) Dated, append-only research notes, corrections, and session handoffs —
+  not edited after the fact
 
 ## Branching Strategy
 
