@@ -58,9 +58,9 @@ Remove a heading from the document AST.
 
 Delete the YAML frontmatter block from the document
 
-### [Select-FencedCodeBlock](Select-FencedCodeBlock.md)
+### [Select-MarkdownFencedCodeBlock](Select-MarkdownFencedCodeBlock.md)
 
-Select the `Markdig.Syntax.FencedCodeBlock`s from the given object
+Get fenced code blocks from a parsed markdown document.
 
 ### [Select-MarkdownHeadingBlock](Select-MarkdownHeadingBlock.md)
 

@@ -6,34 +6,51 @@ Locale: en-US
 Module Name: PSMarkdig
 ms.date: 12-09-2026
 PlatyPS schema version: 2024-05-01
-title: Select-FencedCodeBlock
+title: Select-MarkdownFencedCodeBlock
 ---
 
-# Select-FencedCodeBlock
+# Select-MarkdownFencedCodeBlock
 
 ## SYNOPSIS
 
-Select the `Markdig.Syntax.FencedCodeBlock`s from the given object
+Get fenced code blocks from a parsed markdown document.
 
 ## SYNTAX
 
 ### __AllParameterSets
 
 ```
-Select-FencedCodeBlock [-Element] <Object> [-First <int>] [-Last <int>] [-Skip <int>]
- [-SkipLast <int>] [-Index <int[]>] [-SkipIndex <int[]>]
+Select-MarkdownFencedCodeBlock [-Element] <Object> [-Language <string[]>] [-First <int>]
+ [-Last <int>] [-Skip <int>] [-SkipLast <int>] [-Index <int[]>] [-SkipIndex <int[]>]
 ```
 
 ## ALIASES
 
-None
+Select-FencedCodeBlock
 
 ## DESCRIPTION
 
-Accepts a [MarkdigDocument] wrapper or raw [MarkdownDocument] and returns
-all fenced code blocks, with optional selection parameters.
+Returns FencedCodeBlock elements from the AST, optionally filtered by language (the
+fence's info string) and/or trimmed with selection parameters.
+Accepts a [MarkdigDocument]
+wrapper or raw [MarkdownDocument] on the pipeline.
 
 ## EXAMPLES
+
+### EXAMPLE 1
+
+$doc | Select-MarkdownFencedCodeBlock
+# Returns all fenced code blocks
+
+### EXAMPLE 2
+
+$doc | Select-MarkdownFencedCodeBlock -Language powershell
+# Returns only fenced code blocks whose info string is 'powershell'
+
+### EXAMPLE 3
+
+$doc | Select-MarkdownFencedCodeBlock -First 2
+# Returns the first two fenced code blocks
 
 ## PARAMETERS
 
@@ -60,7 +77,7 @@ HelpMessage: ''
 
 ### -First
 
-The number of objects to select from the beginning of the collection of codeblocks
+The number of objects to select from the beginning of the collection of code blocks
 
 ```yaml
 Type: System.Int32
@@ -81,7 +98,7 @@ HelpMessage: ''
 
 ### -Index
 
-Select codeblocks from the collection by their indexes
+Select code blocks from the collection by their indexes
 
 ```yaml
 Type: System.Int32[]
@@ -100,9 +117,30 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
+### -Language
+
+Filter by the fence's language (info string)
+
+```yaml
+Type: System.String[]
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
 ### -Last
 
-The number of objects to select from the end of the collection of codeblocks
+The number of objects to select from the end of the collection of code blocks
 
 ```yaml
 Type: System.Int32
@@ -144,7 +182,7 @@ HelpMessage: ''
 
 ### -SkipIndex
 
-Skip codeblocks from the collection by their indexes
+Skip code blocks from the collection by their indexes
 
 ```yaml
 Type: System.Int32[]
