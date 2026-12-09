@@ -3,21 +3,22 @@ using namespace Markdig.Helpers
 using namespace Markdig.Syntax
 using namespace Markdig.Syntax.Inlines
 
-function Set-MarkdownHeading {
+function Update-MarkdownHeadingBlock {
   <#
   .SYNOPSIS
     Modify an existing heading's level or text.
   .DESCRIPTION
-    Changes the level and/or text of an existing HeadingBlock in the AST.
-    Accepts a HeadingBlock from the pipeline (e.g., from Select-MarkdownHeading)
-    and a reference to the parent MarkdigDocument to mark dirty.
+    Changes the level and/or text of an existing HeadingBlock in the AST, leaving
+    anything not specified untouched. Accepts a HeadingBlock from the pipeline
+    (e.g., from Select-MarkdownHeadingBlock) and a reference to the parent
+    MarkdigDocument.
 
   .EXAMPLE
-    $doc | Select-MarkdownHeading -Level 2 | Select-Object -First 1 | Set-MarkdownHeading -Level 3 -Document $doc
+    $doc | Select-MarkdownHeadingBlock -Level 2 | Select-Object -First 1 | Update-MarkdownHeadingBlock -Level 3 -Document $doc
     # Demote the first H2 to an H3
 
   .EXAMPLE
-    $doc | Select-MarkdownHeading -Level 1 | Set-MarkdownHeading -Text 'New Title' -Document $doc
+    $doc | Select-MarkdownHeadingBlock -Level 1 | Update-MarkdownHeadingBlock -Text 'New Title' -Document $doc
     # Change the text of all H1 headings
   #>
   [CmdletBinding(SupportsShouldProcess)]
@@ -30,7 +31,7 @@ function Set-MarkdownHeading {
     )]
     [HeadingBlock]$Heading,
 
-    # The MarkdigDocument that contains this heading (needed to mark dirty)
+    # The MarkdigDocument that contains this heading
     [Parameter(Mandatory)]
     [MarkdigDocument]$Document,
 
