@@ -39,7 +39,7 @@ Content.
     }
 
     It 'Should change the inline text' {
-      $h1 | Format-HeadingText | Should-Be 'Updated Title'
+      $h1 | ConvertFrom-MarkdownHeadingBlock | Should-Be 'Updated Title'
     }
 
     It 'Should mark the document as dirty' {
@@ -55,7 +55,7 @@ Content.
 
     It 'Should update both level and text' {
       $heading.Level | Should-Be 4
-      $heading | Format-HeadingText | Should-Be 'New Text'
+      $heading | ConvertFrom-MarkdownHeadingBlock | Should-Be 'New Text'
     }
   }
 
