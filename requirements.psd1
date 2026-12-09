@@ -18,6 +18,10 @@
         Version = 'latest'
         tags    = @('dev')
     }
+    'Microsoft.PowerShell.PlatyPS' = @{
+        Version = 'latest'
+        tags    = @('dev')
+    }
 
     # Runtime (matches PSMarkdig.psd1 RequiredModules; pinned there)
     Configuration = @{ Version = '1.6.0';  tags = @('runtime') }
