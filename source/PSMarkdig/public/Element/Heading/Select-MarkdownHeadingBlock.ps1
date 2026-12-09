@@ -1,7 +1,7 @@
 
 using namespace Markdig.Syntax
 
-function Select-MarkdownHeading {
+function Select-MarkdownHeadingBlock {
   <#
   .SYNOPSIS
     Get heading blocks from a parsed markdown document.
@@ -9,17 +9,18 @@ function Select-MarkdownHeading {
     Returns HeadingBlock elements from the AST, optionally filtered by level.
     Accepts a [MarkdigDocument] wrapper on the pipeline.
   .EXAMPLE
-    $doc | Select-MarkdownHeading
+    $doc | Select-MarkdownHeadingBlock
     # Returns all headings
 
   .EXAMPLE
-    $doc | Select-MarkdownHeading -Level 2
+    $doc | Select-MarkdownHeadingBlock -Level 2
     # Returns only H2 headings
 
   .EXAMPLE
-    $doc | Select-MarkdownHeading -Level 1,2,3
+    $doc | Select-MarkdownHeadingBlock -Level 1,2,3
     # Returns H1, H2, and H3 headings
   #>
+  [Alias('Select-MarkdownHeading')]
   [CmdletBinding()]
   param(
     # The MarkdigDocument wrapper or raw MarkdownDocument
