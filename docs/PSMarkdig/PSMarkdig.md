@@ -18,6 +18,10 @@ Manage markdown content using the Markdig library. Provides pipeline-safe wrappe
 
 ## PSMarkdig
 
+### [Add-MarkdownFencedCodeBlock](Add-MarkdownFencedCodeBlock.md)
+
+Add a new fenced code block to a parsed markdown document.
+
 ### [Add-MarkdownHeadingBlock](Add-MarkdownHeadingBlock.md)
 
 Add a new heading to a parsed markdown document.
