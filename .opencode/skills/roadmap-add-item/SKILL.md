@@ -3,11 +3,11 @@ name: Roadmap Add Item
 description: |
  Add a new finding, idea, bug, or backlog entry to docs/ROADMAP.md as one or more properly-scoped
  Topic checkboxes, filed into the right section at the right priority position. Use whenever the user
- reports a bug, requests a new feature/element, or when work on another topic surfaces something new
+ reports a bug, requests a new feature, or when work on another topic surfaces something new
  that should be tracked rather than fixed immediately.
 ---
 
-# Roadmap Add Item (PSMarkdig)
+# Roadmap Add Item
 
 Adds new work to `docs/ROADMAP.md` using the same **Topic / Group** vocabulary the roadmap defines (see its
 "Task vocabulary" section near the top) so that `roadmap-topic` can pick it up correctly later. Order in the
@@ -18,30 +18,32 @@ does not itself implement anything.
 
 Get a one-line description of what should be tracked: a bug, a missing function, a design question, a doc
 gap, a test gap, etc. If the user hasn't said which, ask only if genuinely ambiguous - most requests are
-self-evident (e.g. "ConvertFrom-Yaml throws on empty front matter" is a bug).
+self-evident (e.g. "ConvertFrom-Widget throws on empty input" is a bug).
 
 ## 2. Split into atomic Topics
 
 A Topic names **one** function, one fix, or one tightly-scoped change. If the request bundles multiple
 independent changes (e.g. "add tests for X, Y, and Z", "rename A, B, and C"), split it into separate sibling
 Topic checkboxes. If there's a natural shared label for them, add one **Group** checkbox as the parent and
-nest the Topics under it (see the "Rename remaining non-conforming names" and "Tests, per function" entries
-in `docs/ROADMAP.md` for the pattern); otherwise add the Topics as plain siblings in the section.
+nest the Topics under it (see this project's `docs/ROADMAP.md` for existing examples of the pattern);
+otherwise add the Topics as plain siblings in the section.
 
 Don't bundle unrelated changes into one checkbox even if the user phrased them as one sentence.
 
 ## 3. Find the right section
 
-`docs/ROADMAP.md` has established sections: `Review findings` (Bugs, VT100/terminal, Write-back, Manifest
-and dependencies, Design and refactoring, Consistency and docs, Tests), `Still open`, and
-`Markdown Elements` (scheduled + backlog). Match the new item to the section it most resembles in kind:
+Match the new item to whichever existing top-level section in this project's `docs/ROADMAP.md` most
+resembles it in kind - common section shapes include a bugs/findings section, a tests section, a
+design/consistency section, a per-feature table (Groups with per-verb sub-checkboxes), and a
+manifest/packaging section. Use this project's actual section headings; don't invent new taxonomy:
 
-- A correctness/behavior bug -> `### Bugs`.
-- A missing or incomplete test -> `### Tests`.
-- A naming/structure/API consistency gap -> `### Consistency and docs` or `### Design and refactoring`.
-- A new Markdig element or verb -> the `## Markdown Elements` table (as a new element Group, or a new verb
-  Topic under an existing element Group if it already exists there).
-- Build/manifest/packaging -> `### Manifest and dependencies`.
+- A correctness/behavior bug -> whichever section already holds bugs/findings.
+- A missing or incomplete test -> the tests section.
+- A naming/structure/API consistency gap -> the consistency or design/refactoring section.
+- A new feature with its own table row (a multi-function component, e.g. a new element/widget/resource
+  type) -> the feature table, as a new Group or a new verb/aspect Topic under an existing Group if it
+  already exists there.
+- Build/manifest/packaging -> the manifest/dependencies section.
 - Anything that doesn't fit an existing section header -> ask the user before inventing a new section.
 
 ## 4. Place it: end of section = lowest priority in that section
@@ -52,11 +54,11 @@ within their topic area - order = priority, so don't insert in the middle or top
 says this is more urgent than existing items in that section, in which case place it there and say so back
 to the user.
 
-For the `Markdown Elements` table specifically: if the element row already exists, add the new verb as a
-sub-checkbox under it in the existing per-verb order (Select, ConvertFrom, ConvertTo, Add, Update, Remove).
-If the element doesn't exist yet, add a new element Group at the end of its table (`scheduled` vs `backlog`,
-matching what the user intends) with the standard six verb sub-checkboxes, checking off any that already
-happen to exist.
+For a **table-style section** (Groups with per-verb/per-aspect sub-checkboxes - a common pattern for a
+feature made of several related functions): if the row/Group already exists, add the new verb/aspect as a
+sub-checkbox under it in whatever order the table already uses for that project. If the Group doesn't exist
+yet, add a new Group at the end of its table (`scheduled` vs `backlog`, matching what the user intends) with
+the project's standard sub-checkbox set, checking off any that already happen to exist.
 
 ## 5. Write the checkbox(es)
 
@@ -70,10 +72,11 @@ pasted-in paragraph.
 
 ## 6. Lint and commit
 
-Run `rumdl fmt` on `docs/ROADMAP.md` (and any `docs/history/`/ADR file you touched) before committing, then
-skim the diff - `fmt` auto-fixes wrapping and `.rumdl.toml`-driven normalization; a leftover `rumdl check`
-finding is either a real fix-by-hand or a known false positive (e.g. an illustrative placeholder path) -
-don't chase the latter. See the `rumdl-linter` skill (outside this repo) for the full command reference.
+If this project lints markdown with `rumdl` (per its `.rumdl.toml`), run `rumdl fmt` on `docs/ROADMAP.md`
+(and any `docs/history/`/ADR file you touched) before committing, then skim the diff - `fmt` auto-fixes
+wrapping and `.rumdl.toml`-driven normalization; a leftover `rumdl check` finding is either a real
+fix-by-hand or a known false positive (e.g. an illustrative placeholder path) - don't chase the latter. See
+the `rumdl-linter` skill (outside this repo) for the full command reference if you need it.
 
 ```powershell
 rumdl fmt docs/ROADMAP.md
@@ -91,5 +94,5 @@ This is a docs-only change - it does **not** need its own `roadmap-topic` branch
 ## 7. Confirm
 
 Tell the user exactly what was added, to which section, and its position (e.g. "added as the last Topic
-under `### Tests`, right after `Test-WindowsLineEnding` tests"), so they can re-sequence it if the placement
+under the Tests section, right after the previous entry"), so they can re-sequence it if the placement
 doesn't match their intended priority.
