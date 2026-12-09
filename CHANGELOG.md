@@ -22,6 +22,11 @@ tag + commits-since + short SHA (see `AGENTS.md`).
 - `SupportsShouldProcess` on `Add-MarkdownHeading` and `Add-MarkdownYamlFrontMatterBlock`, matching
   `Remove`/`Update`/`Set`; `Add` is now documented as `ShouldProcess = Yes` in the Markdown Elements verb
   table.
+- Module documentation workflow with `Microsoft.PowerShell.PlatyPS`: comment-based help exported to
+  `docs/PSMarkdig/*.md` plus a `PSMarkdig.md` module page, a `buildPlatyPSDocs` Invoke-Build task that
+  compiles that markdown into MAML updatable help and installs it into the staged module's `en-US` folder
+  (wired into the default build chain), and a Pester test validating the generated markdown with
+  `Test-MarkdownCommandHelp`.
 - Project conventions in `AGENTS.md` (naming, verb semantics, branching, versioning).
 - ModuleBuilder packaging: `source/PSMarkdig/build.psd1`, `.build.ps1` (`Package`, `generateBuildConfig`,
   `Validate`, `Compile`, `Test`, `Clean`, `add_markdig_lib`), `requirements.psd1`, `CHANGELOG.md`.
