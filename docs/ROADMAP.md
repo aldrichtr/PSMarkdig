@@ -276,16 +276,29 @@ The following Elements are scheduled to be added to PSMarkdig
         changed, see [ADR-0011](adr/0011-setmarkdownheading-setext-and-document.md))
   - [x] Set (`Set-MarkdownHeadingBlock`; new, true overwrite semantics - mandatory `-Level`/`-Text`)
   - [x] Remove (`Remove-MarkdownHeadingBlock`; alias `Remove-MarkdownHeading`)
-- [ ] MarkdownParagraphBlock
+- [ ] Enable module documentation workflow with `Microsoft.PowerShell.platyPS`
+  - [ ] Export existing comment-based help to markdown files in `docs/PSMarkdig`
+  - [ ] Generate a MarkdownModule File
+  - [ ] Add a `buildPlatyPSDocs` Invoke-Build task to the project that compiles existing markdown
+        documentation files into MAML updateable help
+  - [ ] Configure the `buildPlatyPSDocs` to run during the Build phase
+  - [ ] Add a test using `PlatyPS\Test-MarkdownCommandHelp`
+- [ ] MarkdownFencedCodeBlock
+  - [ ] Select-MarkdownFencedCodeBlock (Rename `Select-FencedCodeBlock` and validate functionality)
+  - [ ] Add-MarkdownFencedCodeBlock
+  - [ ] Remove-MarkdownFencedCodeBlock
+  - [ ] Update-MarkdownFencedCodeBlock
+  - [ ] Set-MarkdownFencedCodeBlock
+  - [ ] ConvertFrom-MarkdownFencedCodeBlock
+  - [ ] ConvertTo-MarkdownFencedCodeBlock
 
 The following Elements are in the backlog
 
 - [ ] MarkdownDocument (wrapper exists as `MarkdigDocument`; element-level ops backlog)
+- [ ] MarkdownParagraphBlock
 - [ ] MarkdownBlankLineBlock
 - [ ] MarkdownBlock
 - [ ] MarkdownCodeBlock
-- [ ] MarkdownFencedCodeBlock
-  - [x] Select (`Select-FencedCodeBlock`; naming rename pending)
 - [ ] MarkdownHtmlAttributes
 - [ ] MarkdownContainerBlock
 - [ ] MarkdownHtmlBlock
