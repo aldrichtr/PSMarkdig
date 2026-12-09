@@ -30,9 +30,26 @@ Follow `AGENTS.md` branching/versioning rules throughout in either mode. Don't s
 
 ## 0. Preconditions
 
-- `git status` on `main` is clean (or ask the user before starting if it isn't - never discard work).
-- `git switch main && git pull` so the branch point is current.
 - `gh auth status` succeeds (PRs/merges use `gh`, already configured in this repo).
+- Check `git status` on `main` **before** pulling:
+  - **Clean** - `git switch main && git pull`, then proceed normally.
+  - **Dirty, and the diff only touches `docs/ROADMAP.md`** (e.g. the user promoted a Group/Topic out of the
+    backlog, reordered priority, or otherwise staged what to work on next) - this is the expected hand-off
+    pattern in this repo: the user edits the roadmap on `main` and leaves it uncommitted, then names the
+    Group/Topic to work. Treat the edit as **organizing future work**, carry it forward, and fold it into
+    this run:
+    1. `git pull` first if the branch is behind (a roadmap-only dirty diff rebases/merges cleanly in the
+       normal case; if it doesn't, stop and ask rather than force it).
+    2. Branch as normal (step 2) - `git switch -c` from a dirty `main` carries the uncommitted edit onto the
+       new branch.
+    3. Make it the **first commit** on the branch, separate from implementation, e.g.
+       `docs(roadmap): promote MarkdownParagraphBlock from backlog to scheduled`.
+    4. Continue with step 1 (Pick the Topic/Group) using the roadmap as now edited.
+    - **Exception:** if the edit *contradicts* already-completed/checked-off work (e.g. it un-checks a
+      `[x]` Topic, rewrites a decision an Accepted ADR already recorded, or deletes history) - stop and ask
+      the user before branching. That's not "organizing future work," it's a conflict worth a quick check.
+  - **Dirty, and the diff touches anything else** (code, tests, other docs) - stop and ask the user before
+    starting; never discard work.
 
 ## 1. Pick the Topic (or Group)
 
@@ -85,6 +102,10 @@ git switch main
 git pull
 git switch -c feat/<short-topic-name>
 ```
+
+If step 0 found `main` dirty with a roadmap-only edit, `git pull` here is already done (or skipped per step
+0's guidance) - just `git switch -c feat/<short-topic-name>` from the dirty `main` so the uncommitted edit
+carries onto the new branch.
 
 ## 3. Implement
 
