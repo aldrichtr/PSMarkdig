@@ -291,6 +291,23 @@ The following Elements are scheduled to be added to PSMarkdig
   - [ ] Set-MarkdownFencedCodeBlock
   - [ ] ConvertFrom-MarkdownFencedCodeBlock
   - [ ] ConvertTo-MarkdownFencedCodeBlock
+- [ ] MarkdownListBlock
+  - [ ] Select-MarkdownListBlock
+  - [ ] Add-MarkdownListBlock
+  - [ ] Remove-MarkdownListBlock
+  - [ ] Update-MarkdownListBlock
+  - [ ] Set-MarkdownListBlock
+  - [ ] ConvertFrom-MarkdownListBlock
+  - [ ] ConvertTo-MarkdownListBlock
+- [ ] MarkdownListItemBlock
+  - `Add-MarkdownListItem` named in `AGENTS.md` conventions; not implemented
+  - [ ] Select-MarkdownListItemBlock
+  - [ ] Add-MarkdownListItemBlock
+  - [ ] Remove-MarkdownListItemBlock
+  - [ ] Update-MarkdownListItemBlock
+  - [ ] Set-MarkdownListItemBlock
+  - [ ] ConvertFrom-MarkdownListItemBlock
+  - [ ] ConvertTo-MarkdownListItemBlock
 
 The following Elements are in the backlog
 
@@ -305,9 +322,6 @@ The following Elements are in the backlog
 - [ ] MarkdownLeafBlock
 - [ ] MarkdownLinkReferenceDefinition
 - [ ] MarkdownLinkReferenceDefinitionGroup
-- [ ] MarkdownListBlock
-- [ ] MarkdownListItemBlock
-  - `Add-MarkdownListItem` named in `AGENTS.md` conventions; not implemented
 - [ ] MarkdownEmptyBlock
 - [ ] MarkdownQuoteBlock
 - [ ] MarkdownAlertBlock
