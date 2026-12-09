@@ -125,8 +125,7 @@ task Package -Before Verify {
 # installs it into the staged module's en-US folder, per the official platyPS Step-4 pattern:
 #   Measure-PlatyPSMarkdown | Where Filetype -match 'CommandHelp' | Import-MarkdownCommandHelp |
 #   Export-MamlCommandHelp -OutputFolder <dir>
-# Standalone task (not yet wired into the default build chain).
-task buildPlatyPSDocs {
+task buildPlatyPSDocs -After Package {
   if (-not (Get-Module -ListAvailable Microsoft.PowerShell.PlatyPS)) {
     throw 'Microsoft.PowerShell.PlatyPS is required. Install-PSResource Microsoft.PowerShell.PlatyPS (or `Invoke-PSDepend ./requirements.psd1`).'
   }
