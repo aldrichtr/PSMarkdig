@@ -78,6 +78,10 @@ Get heading blocks from a parsed markdown document.
 
 Return an object representing the Yaml Frontmatter of the given markdown document
 
+### [Set-MarkdownFencedCodeBlock](Set-MarkdownFencedCodeBlock.md)
+
+Overwrite an existing fenced code block's code content and language.
+
 ### [Set-MarkdownHeadingBlock](Set-MarkdownHeadingBlock.md)
 
 Overwrite an existing heading's level and text.
