@@ -4,25 +4,26 @@ using namespace Markdig.Parsers
 using namespace Markdig.Syntax
 using namespace Markdig.Syntax.Inlines
 
-function Add-MarkdownHeading {
+function Add-MarkdownHeadingBlock {
   <#
   .SYNOPSIS
     Add a new heading to a parsed markdown document.
   .DESCRIPTION
-    Creates a new HeadingBlock with the specified text and level, inserts it into
-    the document AST at the given position, and marks the document as dirty.
+    Creates a new HeadingBlock with the specified text and level, and inserts it into
+    the document AST at the given position.
 
     Trivia (whitespace after the # character, trailing newline) is set explicitly
     so the RoundtripRenderer produces well-formed output.
 
   .EXAMPLE
-    $doc | Add-MarkdownHeading -Text 'New Section' -Level 2
+    $doc | Add-MarkdownHeadingBlock -Text 'New Section' -Level 2
     # Appends an H2 at the end of the document
 
   .EXAMPLE
-    $doc | Add-MarkdownHeading -Text 'Introduction' -Level 1 -Position 0
+    $doc | Add-MarkdownHeadingBlock -Text 'Introduction' -Level 1 -Position 0
     # Inserts an H1 at the very beginning
   #>
+  [Alias('Add-MarkdownHeading')]
   [CmdletBinding(
     SupportsShouldProcess
   )]
@@ -93,8 +94,6 @@ function Add-MarkdownHeading {
       } else {
         $Document.Ast.Insert($Position, $heading)
       }
-
-      # Mark the document as modified
 
       Write-Debug "Added H$Level heading '$Text' at position $(if ($Position -lt 0) { 'end' } else { $Position })"
 
