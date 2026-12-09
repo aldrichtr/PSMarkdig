@@ -10,6 +10,13 @@ tag + commits-since + short SHA (see `AGENTS.md`).
 
 ### Added
 
+- Full `MarkdownHeadingBlock` element support: `Select-MarkdownHeadingBlock`, `Add-MarkdownHeadingBlock`,
+  `Update-MarkdownHeadingBlock`, `Set-MarkdownHeadingBlock`, `Remove-MarkdownHeadingBlock`,
+  `ConvertFrom-MarkdownHeadingBlock`, `ConvertTo-MarkdownHeadingBlock`. Renamed from the old
+  `*-MarkdownHeading`/`Format-HeadingText` names to the canonical `HeadingBlock` suffix (aliases kept for
+  pure renames); `Set-MarkdownHeading`'s in-place behavior became `Update-MarkdownHeadingBlock`, and a new
+  `Set-MarkdownHeadingBlock` adds true overwrite semantics. See
+  [ADR-0013](docs/adr/0013-headingblock-naming-and-set-update-split.md).
 - `Add-MarkdownYamlFrontMatterBlock` and `ConvertTo-MarkdownYamlFrontMatterBlock`, completing the
   `MarkdownYamlFrontMatterBlock` element (Select/Add/Remove/Update/Set/ConvertFrom/ConvertTo).
 - `SupportsShouldProcess` on `Add-MarkdownHeading` and `Add-MarkdownYamlFrontMatterBlock`, matching
@@ -29,5 +36,19 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   removed.
 - Built module emits explicit public-only `FunctionsToExport`.
 - Markdig loading via `RequiredAssemblies` (no second `Import-DependentLibrary`); dropped Markdig 1.1.2.
+
+### Fixed
+
+- `[ContainerInline]::AppendChild()`'s return value no longer leaks onto the pipeline from
+  `Add-MarkdownHeadingBlock`, `Update-MarkdownHeadingBlock`, and `Set-MarkdownHeadingBlock` when combined
+  with `-PassThru`.
+- `ConvertFrom-MarkdownHeadingBlock` (formerly `Format-HeadingText`) no longer accumulates text across
+  pipeline items, and `-NoLink` now appends instead of overwriting so surrounding text in a mixed heading
+  isn't dropped.
+
+### Breaking
+
+- `Set-MarkdownHeading` is removed (no alias); its in-place behavior moved to `Update-MarkdownHeadingBlock`.
+  Use `Set-MarkdownHeadingBlock` for overwrite semantics instead.
 
 ## [0.1.0] - Unreleased

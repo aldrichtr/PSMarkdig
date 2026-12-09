@@ -1,7 +1,7 @@
 
 using namespace Markdig.Syntax
 
-function Remove-MarkdownHeading {
+function Remove-MarkdownHeadingBlock {
   <#
   .SYNOPSIS
     Remove a heading from the document AST.
@@ -10,9 +10,10 @@ function Remove-MarkdownHeading {
     built-in Remove() helper, which handles parent/child ownership correctly.
 
   .EXAMPLE
-    $doc | Select-MarkdownHeading -Level 3 | Remove-MarkdownHeading -Document $doc
+    $doc | Select-MarkdownHeadingBlock -Level 3 | Remove-MarkdownHeadingBlock -Document $doc
     # Remove all H3 headings from the document
   #>
+  [Alias('Remove-MarkdownHeading')]
   [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
   param(
     # The HeadingBlock to remove

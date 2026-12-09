@@ -1,5 +1,5 @@
 
-Describe 'Add-MarkdownHeading' -Tags @('unit') {
+Describe 'Add-MarkdownHeadingBlock' -Tags @('unit') {
   BeforeAll {
     $markdown = @"
 # Existing Title
@@ -12,7 +12,7 @@ Some content here.
     BeforeAll {
       $doc = Import-Markdown -Content $markdown
       $originalCount = $doc.Ast.Count
-      $doc | Add-MarkdownHeading -Text 'New Section' -Level 2
+      $doc | Add-MarkdownHeadingBlock -Text 'New Section' -Level 2
     }
 
     It 'Should add a block to the document' {
@@ -41,7 +41,7 @@ Some content here.
   Context 'When inserting at a specific position' {
     BeforeAll {
       $doc = Import-Markdown -Content $markdown
-      $doc | Add-MarkdownHeading -Text 'Inserted' -Level 3 -Position 0
+      $doc | Add-MarkdownHeadingBlock -Text 'Inserted' -Level 3 -Position 0
     }
 
     It 'Should insert at position 0' {
@@ -58,7 +58,7 @@ Some content here.
   Context 'Roundtrip rendering after add' {
     BeforeAll {
       $doc = Import-Markdown -Content $markdown
-      $doc | Add-MarkdownHeading -Text 'Appended' -Level 2
+      $doc | Add-MarkdownHeadingBlock -Text 'Appended' -Level 2
       $rendered = $doc | Write-MarkdownElement
     }
 
@@ -72,9 +72,9 @@ Some content here.
   }
 
   Context 'When using -PassThru' {
-    It 'Should return the document' -Skip {
+    It 'Should return the document' {
       $doc = Import-Markdown -Content $markdown
-      $result = $doc | Add-MarkdownHeading -Text 'Test' -Level 1 -PassThru
+      $result = $doc | Add-MarkdownHeadingBlock -Text 'Test' -Level 1 -PassThru
       Should-HaveType -Actual $result -Expected ([MarkdigDocument])
     }
   }
@@ -82,7 +82,16 @@ Some content here.
   It 'honors -WhatIf' {
     $doc = Import-Markdown -Content $markdown
     $originalCount = $doc.Ast.Count
-    $doc | Add-MarkdownHeading -Text 'Nope' -Level 1 -WhatIf
+    $doc | Add-MarkdownHeadingBlock -Text 'Nope' -Level 1 -WhatIf
     $doc.Ast.Count | Should-Be $originalCount
+  }
+
+  Context 'When using the Add-MarkdownHeading alias' {
+    It 'Should behave the same as Add-MarkdownHeadingBlock' {
+      $doc = Import-Markdown -Content $markdown
+      $originalCount = $doc.Ast.Count
+      $doc | Add-MarkdownHeading -Text 'Via Alias' -Level 2
+      $doc.Ast.Count | Should-Be ($originalCount + 1)
+    }
   }
 }
