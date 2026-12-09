@@ -3,6 +3,10 @@ function Set-MarkdownYamlFrontMatterBlock {
   <#
   .SYNOPSIS
     Replace the YAML Frontmatter with the given object
+  .DESCRIPTION
+    Overwrites the document's existing YAML front matter block wholesale with the
+    values in -Frontmatter. The document must already have a front matter block;
+    use Add-MarkdownYamlFrontMatterBlock to insert one where none exists.
   #>
   [CmdletBinding(
     SupportsShouldProcess

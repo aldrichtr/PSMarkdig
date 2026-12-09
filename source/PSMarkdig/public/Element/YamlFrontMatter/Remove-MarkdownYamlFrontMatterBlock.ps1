@@ -3,6 +3,10 @@ function Remove-MarkdownYamlFrontMatterBlock {
   <#
   .SYNOPSIS
     Delete the YAML frontmatter block from the document
+  .DESCRIPTION
+    Finds the YAML front matter block in the given document and removes it from
+    the document's AST in place. If the document has no front matter block,
+    nothing happens.
   #>
   [CmdletBinding(SupportsShouldProcess)]
   param(
