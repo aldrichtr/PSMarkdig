@@ -66,7 +66,7 @@ function Update-MarkdownHeadingBlock {
         # Replace the inline content
         $literal = [LiteralInline]::new($Text)
         $container = [ContainerInline]::new()
-        $container.AppendChild($literal)
+        [void]$container.AppendChild($literal)
         $Heading.Inline = $container
       }
 

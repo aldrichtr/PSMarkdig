@@ -72,7 +72,7 @@ Some content here.
   }
 
   Context 'When using -PassThru' {
-    It 'Should return the document' -Skip {
+    It 'Should return the document' {
       $doc = Import-Markdown -Content $markdown
       $result = $doc | Add-MarkdownHeadingBlock -Text 'Test' -Level 1 -PassThru
       Should-HaveType -Actual $result -Expected ([MarkdigDocument])

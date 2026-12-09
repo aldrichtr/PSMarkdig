@@ -83,7 +83,7 @@ function Add-MarkdownHeadingBlock {
     # Create the inline content (the heading text)
     $literal = [LiteralInline]::new($Text)
     $container = [ContainerInline]::new()
-    $container.AppendChild($literal)
+    [void]$container.AppendChild($literal)
     $heading.Inline = $container
 
     # Insert into the document at the specified position
