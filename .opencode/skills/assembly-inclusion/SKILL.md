@@ -2,72 +2,78 @@
 name: Assembly Inclusion
 description: |
  Add or update a .NET assembly dependency (NuGet package) to a PowerShell module built with
- ModuleBuilder - PSMarkdig pattern mirroring ../PowerGit (e.g. Markdig). dotnet restore/publish,
- CopyPaths, RequiredAssemblies, Directory.build.props, shipped-DLL fallback.
+ ModuleBuilder, mirroring the pattern used across sibling projects such as PSMarkdig and PowerGit.
+ dotnet restore/publish, CopyPaths, RequiredAssemblies, Directory.build.props, shipped-DLL fallback.
 ---
 
-# Assembly Inclusion (PSMarkdig / ModuleBuilder + dotnet)
+# Assembly Inclusion (ModuleBuilder + dotnet)
 
-Use this when adding/updating a **.NET assembly dependency** to PSMarkdig (the current one is
-**Markdig 1.6.0**), or reproducing it in a sibling project. The module is **pure PowerShell**; `dotnet` is
-used **only at build time**, and is **optional** locally with a **shipped-DLL fallback**.
+Use this when adding/updating a **.NET assembly dependency** to a PowerShell module project, or
+reproducing this pattern in a sibling project. The module itself is typically **pure PowerShell**; `dotnet`
+is used **only at build time**, and can be made **optional locally** with a **shipped-DLL fallback**.
 
 ## Source of truth
 
-- **`<ModuleDir>/PSMarkdig.csproj`**: `<PackageReference Include="Markdig" Version="1.6.0" />`, `net10.0`,
-  `Release`, `CopyLocalLockFileAssemblies`, `EnableDefaultCompileItems=false`, `IsPackable=false`,
-  output-control props (`DebugSymbols=false`, `DebugType=none`, `GenerateDependencyFile=false`,
-  `AppendTargetFrameworkToOutputPath=false`, `AppendRuntimeIdentifierToOutputPath=false`,
-  `GenerateAssemblyInfo=false`, `GenerateTargetFrameworkAttribute=false`). PSMarkdig has no C#; the project
-  only **restores/publishes** NuGet assemblies.
-- **`Directory.build.props`** (repo root, mirrors `../PowerGit`): `RootDirectory`,
-  `SourceDirectory=source/<Name>`, `ArtifactDirectory=out/<Name>`,
-  **`BaseIntermediateOutputPath=out/<Name>` (moves `obj/` OUT of `source/`)**, `OutDir=source/<Name>/bin`,
-  `PublishDir=$(OutDir)`.
+- **`<ModuleDir>/<ModuleName>.csproj`**: `<PackageReference Include="<PackageName>" Version="<x.y.z>" />`,
+  target framework (e.g. `net10.0`), `Release`, `CopyLocalLockFileAssemblies`,
+  `EnableDefaultCompileItems=false`, `IsPackable=false`, output-control props (`DebugSymbols=false`,
+  `DebugType=none`, `GenerateDependencyFile=false`, `AppendTargetFrameworkToOutputPath=false`,
+  `AppendRuntimeIdentifierToOutputPath=false`, `GenerateAssemblyInfo=false`,
+  `GenerateTargetFrameworkAttribute=false`). If the module has no C# of its own, this `.csproj` exists only
+  to **restore/publish** NuGet assemblies, not to compile anything.
+- **`Directory.build.props`** (repo root, shared layout across sibling projects): `RootDirectory`,
+  `SourceDirectory=source/<ModuleName>`, `ArtifactDirectory=out/<ModuleName>`,
+  **`BaseIntermediateOutputPath=out/<ModuleName>` (moves `obj/` OUT of `source/`)**, `OutDir=source/
+  <ModuleName>/bin`, `PublishDir=$(OutDir)`.
 - **ModuleBuilder `build.psd1`**: `CopyPaths`, `SourceDirectories`, `Target=CleanBuild`, `SemVer`, `Suffix`,
   `PublicFilter`.
 
 ## Acquire the assembly (choose; dotnet optional)
 
-1. **Shipped/tracked (no-dotnet fallback):** keep `source/PSMarkdig/bin/Markdig.dll` committed;
+1. **Shipped/tracked (no-dotnet fallback):** keep `source/<ModuleName>/bin/<AssemblyName>.dll` committed;
    `RequiredAssemblies` points at it. Works for source testing + `Invoke-Build Package` without `dotnet`.
-2. **`dotnet restore`** `PSMarkdig.csproj`. `dotnet restore` does NOT itself produce `bin/Markdig.dll`.
-3. **`dotnet publish`** -> `source/PSMarkdig/bin`. `dotnet publish -o bin`.→flat `bin/*.dll`. (`PowerGit`
-   uses this.) `add_markdig_lib` (`.build.ps1`) does `dotnet restore` + `dotnet publish -o bin`, else
-   `dotnet package download Markdig --version 1.6.0`, else **ships already**. `dotnet`-guarded
-   (`Get-Command dotnet`).
-4. **`.build.ps1` `Package`** prefers `dotnet restore` when `dotnet` + `.csproj`, else shipped `bin`.
+2. **`dotnet restore`** the `.csproj`. `dotnet restore` does NOT itself produce
+   `bin/<AssemblyName>.dll`.
+3. **`dotnet publish`** -> `source/<ModuleName>/bin`. `dotnet publish -o bin` -> flat `bin/*.dll`. (Some
+   sibling projects, e.g. PowerGit, use this.) A build task like `add_<assembly>_lib` (in `.build.ps1`) can
+   do `dotnet restore` + `dotnet publish -o bin`, else `dotnet package download <PackageName> --version
+   <x.y.z>`, else **ship already**-committed DLLs. Guard any such step on `Get-Command dotnet`.
+4. **`.build.ps1` `Package`** should prefer `dotnet restore` when `dotnet` + `.csproj` are both present,
+   else fall back to the shipped `bin` directory.
 
 ## Wire into ModuleBuilder
 
-- **`CopyPaths`** -> copy the `bin` dir (or just the dll) into output. PSMarkdig uses
-  `CopyPaths = @('bin')`. (Copying `bin/<name>/<ver>` copies the *leaf*; and `Update-ModuleManifest`
-  *validates* `RequiredAssemblies`, so `CopyPaths` + `RequiredAssemblies` + source `RequiredAssemblies` must
-  agree.)
-- **`RequiredAssemblies`** in `PSMarkdig.psd1`: `@('bin/Markdig.dll')`. PowerShell does **NOT**
-  `dotnet restore` at runtime; the **built module ships `Markdig.dll`**.
-- **`Package` (mirror `../PowerGit.Package`)**: `Build-Module`, `$assemblyDir=<moduleBase>/bin`,
-  `Get-ChildItem bin/*.dll` `Resolve-Path -Relative -RelativeBasePath`,
-  `Update-ModuleManifest -RequiredAssemblies`. PSMarkdig resets explicit public-only `FunctionsToExport`,
-  `CmdletsToExport=@()`, `AliasesToExport`.
-- **Load once.** `RequiredAssemblies` only (don't also `Assembly::Load`); `Markdig.dll` casing; pinned
-  version; `PowerShellVersion=7.6`, `CompatiblePSEditions=@('Core')`, `net10.0`.
+- **`CopyPaths`** -> copy the `bin` dir (or just the dll) into output, e.g. `CopyPaths = @('bin')`.
+  (Copying `bin/<name>/<ver>` copies the *leaf*; and `Update-ModuleManifest` *validates*
+  `RequiredAssemblies`, so `CopyPaths` + `RequiredAssemblies` + source `RequiredAssemblies` must agree.)
+- **`RequiredAssemblies`** in `<ModuleName>.psd1`: `@('bin/<AssemblyName>.dll')`. PowerShell does **NOT**
+  `dotnet restore` at runtime; the **built module ships the DLL**.
+- **`Package` task** (mirror a sibling project's `.Package` task if one exists): `Build-Module`,
+  `$assemblyDir=<moduleBase>/bin`, `Get-ChildItem bin/*.dll` `Resolve-Path -Relative -RelativeBasePath`,
+  `Update-ModuleManifest -RequiredAssemblies`. Reset explicit public-only `FunctionsToExport`,
+  `CmdletsToExport=@()`, `AliasesToExport` here too if the module does that.
+- **Load once.** `RequiredAssemblies` only (don't also `Assembly::Load`); watch assembly-name casing; pin
+  the version; set `PowerShellVersion`/`CompatiblePSEditions`/target framework to match the rest of the
+  project's manifest.
 
-## Not PowerShell's bundled Markdig
+## Watch for competing/bundled versions
 
-PowerShell 7.6 ships **`Markdig.Signed 0.44.0`**. PSMarkdig needs **unsigned `Markdig 1.6.0`**. Beware .NET
-type identity: use short type names + `using namespace`, not fully-qualified `[Markdig.X]`;
-`[Markdig.Syntax.MarkdownObject]` may resolve to `Markdig.Signed`; `-is` can be `$false`.
+Check whether PowerShell itself, or another loaded module, already ships a different (e.g. signed vs.
+unsigned, or differently-versioned) build of the same assembly name. If so, beware .NET type identity: use
+short type names + `using namespace`, not fully-qualified type names; a fully-qualified type reference can
+silently resolve to the *other* loaded copy, and `-is` checks can come back `$false` unexpectedly.
 
 ## Generated output (ignore in git)
 
 `stage/`, `out/`, `obj/`, `source/*/bin/*`, `.devcontainer-lock.json`, `.nupkg`, etc.
-`Directory.build.props` moves `obj` to `out/`. `.gitignore`: ignore `bin/*` but track
-`source/PSMarkdig/bin/Markdig.dll`.
+`Directory.build.props` moves `obj` to `out/`. `.gitignore`: typically ignore `bin/*` but track the one
+committed fallback DLL (e.g. `source/<ModuleName>/bin/<AssemblyName>.dll`) if using the shipped-DLL
+fallback.
 
 ## Devcontainer / CI parity
 
-`.devcontainer` `dotnet:10.0` + `powershell`, `postCreateCommand` `setup.ps1`, `dotnet restore`; CI
-`actions/setup-dotnet` `10.0.x`, restore, `Invoke-Build`. `dotnet` optional locally via shipped
-`bin/Markdig.dll`. See `.build.ps1`, `source/PSMarkdig/PSMarkdig.csproj`, `Directory.build.props`,
-`.gitignore`.
+`.devcontainer` with the matching `dotnet` version + `powershell`, `postCreateCommand` running a setup
+script that does `dotnet restore`; CI using `actions/setup-dotnet` at the same version, then restore, then
+`Invoke-Build`. Keep `dotnet` optional locally via the shipped-DLL fallback described above. See
+`.build.ps1`, `source/<ModuleName>/<ModuleName>.csproj`, `Directory.build.props`, `.gitignore` for the
+concrete values in this project.

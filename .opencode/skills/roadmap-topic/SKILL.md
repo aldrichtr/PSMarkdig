@@ -1,29 +1,31 @@
 ---
 name: Roadmap Topic
 description: |
- Pick the next unchecked item from docs/ROADMAP.md and carry it through the full PSMarkdig trunk-based
+ Pick the next unchecked item from docs/ROADMAP.md and carry it through this project's trunk-based
  workflow - branch off main, implement with a commit per function+tests, push, open a PR, keep
  pushing/testing, then finalize, merge, sync main and delete the branch. Also handles a whole Group/feature
- (e.g. "implement the MarkdownHeadingBlock element") as one branch/one PR with one commit per child Topic.
+ (e.g. "implement the WidgetBlock feature") as one branch/one PR with one commit per child Topic.
  Use whenever the user says "work the next roadmap item", "pick up the next topic", "implement
- <element/feature>", or similar.
+ <feature>", or similar. Assumes a PowerShell module project laid out as main/ (trunk checkout) plus
+ sibling git worktrees per branch, with docs/ROADMAP.md using the Topic/Group vocabulary, AGENTS.md
+ branching rules, and ModuleBuilder packaging.
 ---
 
-# Roadmap Topic (PSMarkdig trunk-based lifecycle)
+# Roadmap Topic (trunk-based roadmap lifecycle)
 
 Carries work from `docs/ROADMAP.md` end-to-end: selection -> branch -> implementation -> PR -> merge ->
 cleanup. Uses the **Topic / Group** vocabulary defined in `docs/ROADMAP.md`'s "Task vocabulary" section: a
 **Topic** is a leaf checkbox (no children) - the atomic unit of implementation, always one commit; a
 **Group** is a checkbox with child checkboxes, labeling a cluster of Topics that together form one
-user-facing feature (e.g. `MarkdownHeadingBlock`'s six verb-Topics together mean "PSMarkdig now handles
-Headings" - select, add, remove, etc.). This skill runs in one of two modes:
+user-facing feature (e.g. a `WidgetBlock` Group's six verb-Topics together mean the module now fully
+supports Widgets - select, add, remove, etc.). This skill runs in one of two modes:
 
 - **Topic mode (default).** One Topic, one branch, one PR, one implementation commit. Triggered by "work the
   next roadmap item", "pick up the next topic", or similar - no specific Group/feature named.
 - **Group mode.** All remaining unchecked Topics under one named Group, one branch, one PR, one
   implementation commit *per child Topic*, Group ticked at the end alongside its children. Triggered when
-  the user names a Group/element/feature directly, e.g. "implement Markdown Element
-  MarkdownYamlFrontMatterBlock" or "add Heading support."
+  the user names a Group/feature directly, e.g. "implement the WidgetBlock feature" or "add Logging
+  support."
 
 Follow `AGENTS.md` branching/versioning rules throughout in either mode. Don't skip steps or reorder them
 (especially: PR only after first push, merge commit only, sync `main` before deleting the branch).
@@ -43,7 +45,7 @@ Follow `AGENTS.md` branching/versioning rules throughout in either mode. Don't s
     2. Branch as normal (step 2) - `git switch -c` from a dirty `main` carries the uncommitted edit onto the
        new branch.
     3. Make it the **first commit** on the branch, separate from implementation, e.g.
-       `docs(roadmap): promote MarkdownParagraphBlock from backlog to scheduled`.
+       `docs(roadmap): promote WidgetBlock from backlog to scheduled`.
     4. Continue with step 1 (Pick the Topic/Group) using the roadmap as now edited.
     - **Exception:** if the edit *contradicts* already-completed/checked-off work (e.g. it un-checks a
       `[x]` Topic, rewrites a decision an Accepted ADR already recorded, or deletes history) - stop and ask
@@ -55,27 +57,29 @@ Follow `AGENTS.md` branching/versioning rules throughout in either mode. Don't s
 
 **Topic mode.** Read `docs/ROADMAP.md` top to bottom and take the
 **first unchecked Topic (`- [ ]` with no unchecked children of its own)**, skipping anything already `[x]`.
-Scan in document order across all sections (Review findings -> Still open -> Markdown Elements table ->
-backlog) - whatever appears first wins, don't jump to a favorite section. If the first unchecked checkbox
-you hit is a **Group** (it has child checkboxes), descend into it and take its first unchecked child Topic
-instead; never branch on a Group itself in this mode.
+Scan in document order across all of the file's sections, whatever they're labeled in this project -
+whatever appears first wins, don't jump to a favorite section. If the first unchecked checkbox you hit is a
+**Group** (it has child checkboxes), descend into it and take its first unchecked child Topic instead; never
+branch on a Group itself in this mode.
 
-For the "Markdown Elements" table specifically: an element row is a Group with per-verb sub-checkboxes
-(Select/ConvertFrom/ConvertTo/Add/Update/Remove) as its Topics. Take the first unchecked verb Topic under
-the first Group with any unchecked verb (e.g. `ConvertTo-MarkdownYamlFrontMatterBlock`) - each verb is its
-own function and its own commit per step 3.
+If the roadmap organizes some section as a **table of Groups with per-verb (or per-aspect) sub-checkboxes**
+- a common pattern for a feature made of several related functions - treat each table row as a Group and
+each sub-checkbox as its own Topic. Take the first unchecked sub-checkbox under the first Group that has
+one, in whatever order the table defines for this project (e.g. Select/Add/Update/Remove/ConvertFrom/
+ConvertTo, if that's the project's standard verb set) - each sub-checkbox is its own function and its own
+commit per step 3.
 
 State the chosen Topic back to the user in one line before branching, e.g.:
-> Next roadmap Topic: `ConvertTo-MarkdownYamlFrontMatterBlock` (Group: Markdown Elements table).
+> Next roadmap Topic: `ConvertTo-WidgetBlock` (Group: Widgets table).
 
-**Group mode.** When the user names a Group/element/feature directly (e.g. "implement the
-MarkdownYamlFrontMatterBlock element", "add Heading support"), find that Group's line in `docs/ROADMAP.md`
-and collect **every unchecked child Topic underneath it**, in document order. The whole Group becomes the
-unit of work for this run - all its children, not just the first.
+**Group mode.** When the user names a Group/feature directly (e.g. "implement the WidgetBlock feature",
+"add Logging support"), find that Group's line in `docs/ROADMAP.md` and collect **every unchecked child
+Topic underneath it**, in document order. The whole Group becomes the unit of work for this run - all its
+children, not just the first.
 
 State the chosen Group and its remaining child Topics back to the user before branching, e.g.:
-> Next roadmap Group: `MarkdownYamlFrontMatterBlock` - remaining Topics: `Add-MarkdownYamlFrontMatterBlock`,
-> `Set-MarkdownYamlFrontMatterBlock`, `ConvertTo-MarkdownYamlFrontMatterBlock`.
+> Next roadmap Group: `WidgetBlock` - remaining Topics: `Add-WidgetBlock`, `Set-WidgetBlock`,
+> `ConvertTo-WidgetBlock`.
 
 If the Group is already fully `[x]`, say so instead of branching - there's nothing to do.
 
@@ -86,16 +90,14 @@ rules) before picking one, rather than branching on the whole bundle.
 ## 2. Branch
 
 **Topic mode:** derive `<short-topic-name>` as a kebab-case slug of the Topic's text (3-6 words, drop the
-leading verb article, keep it specific): e.g. "ConvertTo-MarkdownYamlFrontMatterBlock" ->
-`convertto-yaml-front-matter`; "`Select-FencedCodeBlock` → conforming name" ->
-`rename-select-fencedcodeblock`.
+leading verb article, keep it specific): e.g. "`ConvertTo-WidgetBlock`" -> `convertto-widget-block`;
+"`Select-LegacyThing` → conforming name" -> `rename-select-legacything`.
 
 **Group mode:** derive `<short-topic-name>` as a kebab-case slug of the Group's name/feature, not any one
-child verb: e.g. `MarkdownYamlFrontMatterBlock` -> `yaml-front-matter-block`; `MarkdownHeadingBlock` ->
-`heading-block`.
+child verb: e.g. `WidgetBlock` -> `widget-block`; `LoggingSupport` -> `logging-support`.
 
 Prefix by change type per `AGENTS.md` (`feat|fix|docs|chore|refactor|test`); default to `feat/` for new
-element verbs/Groups or roadmap features, `fix/` for bug-section Topics, `docs/` for docs-only Topics:
+feature verbs/Groups or roadmap features, `fix/` for bug-section Topics, `docs/` for docs-only Topics:
 
 ```powershell
 git switch main
@@ -110,8 +112,7 @@ carries onto the new branch.
 ## 3. Implement
 
 Work in small, reviewable commits, roughly **one commit per function + its Pester tests** (matches this
-repo's history, e.g. PR #28, #26). For a non-function Topic (docs/refactor/manifest), one commit per logical
-change is fine.
+repo's history). For a non-function Topic (docs/refactor/manifest), one commit per logical change is fine.
 
 **Topic mode:** run the loop below once, for the one chosen Topic.
 
@@ -121,16 +122,16 @@ branch/PR.
 
 For each (Topic or child Topic):
 
-1. Write/modify the `.ps1` (one function per file, `<Verb>-Markdown<MarkdigObjectName>.ps1`, correct
-   `public/`/`private/` placement per `AGENTS.md` naming conventions).
-2. Write/update its Pester test(s) under `tests/PSMarkdig/...` in the same commit.
+1. Write/modify the `.ps1` (one function per file, matching this project's `<Verb>-<Noun>.ps1` naming
+   convention and `public/`/`private/` placement per `AGENTS.md`).
+2. Write/update its Pester test(s) under `tests/<ModuleName>/...` in the same commit.
 3. Run tests locally (`./runTests.ps1` or `Invoke-Build Test -File ./.build.ps1`) and confirm they pass
    before committing - don't commit red tests.
 4. `git add` the function + its test file(s) together; commit with a **Conventional Commit** message, scoped
-   like existing history: `feat(element): Add-MarkdownListItem + tests`,
-   `fix(yaml): ConvertTo-MarkdownYamlFrontMatterBlock round-trip`.
+   like existing history: `feat(widgets): Add-WidgetBlock + tests`, `fix(widgets): ConvertTo-WidgetBlock
+   round-trip`.
 
-If a design decision is made along the way (naming, verb semantics, a tricky Markdig behavior), add an ADR
+If a design decision is made along the way (naming, verb semantics, a tricky library behavior), add an ADR
 under `docs/adr/` (copy `0000-template.md`, next number, update `docs/adr/README.md` index) in its own
 commit - don't bundle silently into a code commit. In Group mode this can happen more than once across the
 run; each gets its own ADR commit when it happens, not one retroactive summary at the end.
@@ -148,10 +149,10 @@ run; each gets its own ADR commit when it happens, not one retroactive summary a
     --body "<one-line summary of what/why, matching existing terse PR bodies>"
   ```
 
-  **Topic mode:** title summarizes the one function, e.g. `feat(yaml): Add-MarkdownYamlFrontMatterBlock`.
+  **Topic mode:** title summarizes the one function, e.g. `feat(widgets): Add-WidgetBlock`.
   **Group mode:** title summarizes the feature, e.g.
-  `feat(yaml): complete MarkdownYamlFrontMatterBlock element (Add/Set/ConvertTo)` - name the Group and,
-  briefly, which verbs it closes out.
+  `feat(widgets): complete WidgetBlock feature (Add/Set/ConvertTo)` - name the Group and, briefly, which
+  verbs it closes out.
 
   Match the terse one-line body style already used in this repo's PRs (not the full
   `.github/pull_request_template.md` checklist) unless the user asks for the fuller template.
@@ -182,14 +183,14 @@ Once everything is fully implemented and green, in the same branch/PR (not a fol
 
 3. Add an entry under `## [Unreleased]` in `CHANGELOG.md` (Added/Changed/Fixed per Keep a Changelog).
    **Group mode:** one entry for the completed feature reads better than one per verb, e.g. "Added: full
-   `MarkdownYamlFrontMatterBlock` element support (Select/Add/Remove/Update/Set/ConvertFrom/ConvertTo)."
+   `WidgetBlock` feature support (Select/Add/Remove/Update/Set/ConvertFrom/ConvertTo)."
 
 4. If implementing surfaced a new bug/gap worth tracking, file it now using `roadmap-add-item`'s rules (own
    Topic, correct section, end of section) in this same commit - don't lose it.
 
-5. **Lint the markdown you touched.** Run `rumdl fmt` on every `.md` file changed in this step (at least
-   `docs/ROADMAP.md`, `CHANGELOG.md`, and any new/updated ADR or `docs/history/` file) using this repo's
-   `.rumdl.toml`, then skim the diff before committing:
+5. **Lint the markdown you touched.** If this project lints markdown with `rumdl` (per its `.rumdl.toml`),
+   run `rumdl fmt` on every `.md` file changed in this step (at least `docs/ROADMAP.md`, `CHANGELOG.md`, and
+   any new/updated ADR or `docs/history/` file), then skim the diff before committing:
 
    ```powershell
    rumdl fmt docs/ROADMAP.md CHANGELOG.md

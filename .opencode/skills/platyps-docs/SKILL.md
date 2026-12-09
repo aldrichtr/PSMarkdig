@@ -1,35 +1,35 @@
 ---
 name: PlatyPS Docs
 description: |
- Regenerate PSMarkdig's platyPS command-help markdown (docs/PSMarkdig/*.md + PSMarkdig.md) from
- comment-based help, and/or compile it to MAML via the buildPlatyPSDocs Invoke-Build task.
- Microsoft.PowerShell.PlatyPS bug workarounds (missing .DESCRIPTION crash, alias CommandInfo failure,
- untyped CommandHelp, nested output folders). Use whenever a public function is added, renamed, removed,
- or has its comment-based help edited, or when docs/PSMarkdig is stale, or when diagnosing a
+ Regenerate a PowerShell module's platyPS command-help markdown (docs/<ModuleName>/*.md +
+ <ModuleName>.md) from comment-based help, and/or compile it to MAML via a buildPlatyPSDocs Invoke-Build
+ task. Microsoft.PowerShell.PlatyPS bug workarounds (missing .DESCRIPTION crash, alias CommandInfo
+ failure, untyped CommandHelp, nested output folders). Use whenever a public function is added, renamed,
+ removed, or has its comment-based help edited, or when docs/<ModuleName> is stale, or when diagnosing a
  New-MarkdownCommandHelp/Export-MarkdownCommandHelp/Export-MamlCommandHelp failure.
 ---
 
-# PlatyPS Docs (PSMarkdig)
+# PlatyPS Docs
 
-Regenerates `docs/PSMarkdig/*.md` (one file per public function + `PSMarkdig.md`, the module page) from
-comment-based help via `Microsoft.PowerShell.PlatyPS`. There is **no build task for this direction** (source
-help -> markdown) - it's a manual step done whenever the public function surface changes. The **other**
-direction (`docs/PSMarkdig/*.md` -> MAML updatable help) *is* automated: `.build.ps1`'s `buildPlatyPSDocs`
-task runs `-After Package` in the default chain.
+Regenerates `docs/<ModuleName>/*.md` (one file per public function + `<ModuleName>.md`, the module page)
+from comment-based help via `Microsoft.PowerShell.PlatyPS`. There is **no build task for this direction**
+(source help -> markdown) - it's a manual step done whenever the public function surface changes. The
+**other** direction (`docs/<ModuleName>/*.md` -> MAML updatable help) can be automated: a `buildPlatyPSDocs`
+Invoke-Build task running `-After Package` in the default chain, if this project has set one up.
 
 Run this after adding, renaming, or removing a public function, or editing any public function's
-comment-based help - otherwise `docs/PSMarkdig/*.md` silently goes stale (nothing fails CI; the
-`PlatyPSDocs.Tests.ps1` test only checks that what's *already there* is schema-valid, not that it's
-*current*).
+comment-based help - otherwise `docs/<ModuleName>/*.md` silently goes stale (nothing fails CI unless there's
+a staleness test; a schema-validation test like `PlatyPSDocs.Tests.ps1` only checks that what's *already
+there* is schema-valid, not that it's *current*).
 
 ## Prerequisites
 
 - `Microsoft.PowerShell.PlatyPS` installed (`Install-PSResource Microsoft.PowerShell.PlatyPS`).
 - A **staged** build of the module (`Invoke-Build -File .build.ps1 Package`, or the full default chain). Use
-  the **staged** module (`stage/PSMarkdig/<version>/PSMarkdig.psd1`), never the source/dev manifest
-  (`source/PSMarkdig/PSMarkdig.psd1`) - the source manifest uses `FunctionsToExport='*'` /
-  `AliasesToExport='*'`, which pulls in private Markdig plumbing and raw alias `CommandInfo` objects that
-  break generation (see Known pitfalls below). The staged manifest has the correct explicit
+  the **staged** module (`stage/<ModuleName>/<version>/<ModuleName>.psd1`), never the source/dev manifest
+  (`source/<ModuleName>/<ModuleName>.psd1`) if the source manifest uses `FunctionsToExport='*'` /
+  `AliasesToExport='*'` for dev testing - that pulls in private plumbing and raw alias `CommandInfo` objects
+  that break generation (see Known pitfalls below). The staged manifest should have the correct explicit
   public-functions-only export list.
 
 ## Known pitfalls (why this isn't a one-liner)
@@ -37,11 +37,11 @@ comment-based help - otherwise `docs/PSMarkdig/*.md` silently goes stale (nothin
 1. **Missing `.DESCRIPTION` crashes generation.** A function with `.SYNOPSIS` and/or `.EXAMPLE` in its
    comment-based help but **no `.DESCRIPTION`** block makes `New-MarkdownCommandHelp`/`New-CommandHelp`
    throw `The best overloaded method match for 'string.IsNullOrEmpty(string)' has some invalid arguments`
-   for *that one function* - a genuine PlatyPS bug, not a PSMarkdig problem. Fix: add any `.DESCRIPTION`
-   block (even one line) to the offending function(s). Find candidates with:
+   for *that one function* - a genuine PlatyPS bug, not a project-specific problem. Fix: add any
+   `.DESCRIPTION` block (even one line) to the offending function(s). Find candidates with:
 
    ```powershell
-   Get-ChildItem source/PSMarkdig/public -Recurse -Filter *.ps1 | Where-Object {
+   Get-ChildItem source/<ModuleName>/public -Recurse -Filter *.ps1 | Where-Object {
      (Get-Content $_.FullName -Raw) -notmatch '\.DESCRIPTION'
    }
    ```
@@ -78,31 +78,29 @@ comment-based help - otherwise `docs/PSMarkdig/*.md` silently goes stale (nothin
 
 5. **Nested output folders.** `Export-MarkdownCommandHelp -OutputFolder $dir` and
    `New-MarkdownModuleFile -OutputFolder $dir` both write into `$dir/<ModuleName>/...`, not flat into
-   `$dir`; `docs/PSMarkdig/*.md` is expected flat (per `docs/Agents/project-structure.md`), so flatten by
-   moving `*.md` out of the nested `<ModuleName>` subfolder and removing it.
+   `$dir`; if this project expects `docs/<ModuleName>/*.md` flat (check its project-structure doc), flatten
+   by moving `*.md` out of the nested `<ModuleName>` subfolder and removing it.
    `Export-MamlCommandHelp -OutputFolder $dir` (used by `buildPlatyPSDocs`, the *other* direction) does the
-   same nesting; `buildPlatyPSDocs` already handles that case.
+   same nesting; a working `buildPlatyPSDocs` task should already handle that case.
 
-## Regenerate docs/PSMarkdig/*.md
+## Regenerate docs/\<ModuleName\>/*.md
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 Import-Module Microsoft.PowerShell.PlatyPS -ErrorAction Stop
-Import-Module <repoRoot>\stage\PSMarkdig\<version>\PSMarkdig.psd1 -Force   # staged module, not source
+Import-Module <repoRoot>\stage\<ModuleName>\<version>\<ModuleName>.psd1 -Force   # staged module, not source
 
-$mod = Get-Module PSMarkdig
-$outDir = '<repoRoot>\docs\PSMarkdig'
+$mod = Get-Module <ModuleName>
+$outDir = '<repoRoot>\docs\<ModuleName>'
 
 Get-ChildItem $outDir -Filter '*.md' -ErrorAction SilentlyContinue | Remove-Item -Force
 
 # Function-level [Alias(...)] names, by function name - read from source (grep 'Alias(' under
-# source/PSMarkdig/public) and keep this map in sync when aliases change; PlatyPS can't resolve them itself.
+# source/<ModuleName>/public) and keep this map in sync when aliases change; PlatyPS can't resolve them
+# itself.
 $aliasMap = @{
-  'Add-MarkdownHeadingBlock'            = @('Add-MarkdownHeading')
-  'ConvertFrom-MarkdownHeadingBlock'    = @('Format-HeadingText')
-  'Remove-MarkdownHeadingBlock'         = @('Remove-MarkdownHeading')
-  'Select-MarkdownHeadingBlock'         = @('Select-MarkdownHeading')
-  'Update-MarkdownYamlFrontMatterBlock' = @('Update-MarkdownFrontMatter', 'Update-FrontMatter')
+  'Verb-NounOne' = @('Verb-Alias')
+  'Verb-NounTwo' = @('Verb-OtherAlias', 'Verb-AnotherAlias')
 }
 
 $help = foreach ($name in ($mod.ExportedFunctions.Keys | Sort-Object)) {
@@ -114,8 +112,8 @@ $help = foreach ($name in ($mod.ExportedFunctions.Keys | Sort-Object)) {
 
 $help | Export-MarkdownCommandHelp -OutputFolder $outDir -Force | Out-Null
 
-# Flatten the <outDir>/PSMarkdig nesting (pitfall 5).
-$nested = Join-Path $outDir 'PSMarkdig'
+# Flatten the <outDir>/<ModuleName> nesting (pitfall 5).
+$nested = Join-Path $outDir '<ModuleName>'
 if (Test-Path $nested) {
   Get-ChildItem $nested -Filter '*.md' | Move-Item -Destination $outDir -Force
   Remove-Item $nested -Recurse -Force
@@ -131,7 +129,7 @@ if (Test-Path $nested) {
 Then validate before committing:
 
 ```powershell
-Get-ChildItem docs/PSMarkdig/*.md | Where-Object Name -ne 'PSMarkdig.md' | ForEach-Object {
+Get-ChildItem docs/<ModuleName>/*.md | Where-Object Name -ne '<ModuleName>.md' | ForEach-Object {
   if (-not (Test-MarkdownCommandHelp -Path $_.FullName)) { Write-Warning "FAIL: $($_.Name)" }
 }
 ```
@@ -139,32 +137,33 @@ Get-ChildItem docs/PSMarkdig/*.md | Where-Object Name -ne 'PSMarkdig.md' | ForEa
 `Test-MarkdownCommandHelp` must be called **one file at a time** - passing a `string[]`/pipeline of many
 paths returns a single aggregated result, not a 1:1 per-file mapping.
 
-## Compile to MAML help (automated - don't do this by hand)
+## Compile to MAML help (automate this - don't do it by hand)
 
-This direction already has a build task: `Invoke-Build -File .build.ps1 buildPlatyPSDocs` (or just run the
-default chain; it fires `-After Package`). It follows platyPS's documented Step-4 pattern:
+If this project has a `buildPlatyPSDocs` Invoke-Build task, this direction is already automated:
+`Invoke-Build -File .build.ps1 buildPlatyPSDocs` (or just run the default chain; it should fire
+`-After Package`). It follows platyPS's documented Step-4 pattern:
 
 ```powershell
-Measure-PlatyPSMarkdown -Path docs/PSMarkdig/*.md |
+Measure-PlatyPSMarkdown -Path docs/<ModuleName>/*.md |
   Where-Object FileType -match 'CommandHelp' |
   ForEach-Object FilePath |
   Import-MarkdownCommandHelp |
   Export-MamlCommandHelp -OutputFolder <stagedModuleBase> -Force
 ```
 
-...then moves the generated `<stagedModuleBase>/PSMarkdig/PSMarkdig-Help.xml` into
-`<stagedModuleBase>/en-US/PSMarkdig-Help.xml` (the nesting from pitfall 5; `en-US` is the culture-code
+...then moves the generated `<stagedModuleBase>/<ModuleName>/<ModuleName>-Help.xml` into
+`<stagedModuleBase>/en-US/<ModuleName>-Help.xml` (the nesting from pitfall 5; `en-US` is the culture-code
 folder `Get-Help`/`Update-Help` expect). Only touch this step directly if you're changing the task itself or
 diagnosing a `buildPlatyPSDocs` failure - normal doc updates only need the regeneration step above.
 
 ## Don't
 
-- Don't run generation against `source/PSMarkdig/PSMarkdig.psd1` (dev manifest) - it exports private
-  plumbing and raw aliases, hitting pitfall 2 immediately.
+- Don't run generation against the source/dev manifest if it exports everything with `'*'` - it exports
+  private plumbing and raw aliases, hitting pitfall 2 immediately. Use the staged manifest.
 - Don't use `-ModuleInfo` bulk mode if you need working aliases or a clean `New-MarkdownModuleFile` input -
   use the per-command `New-CommandHelp -CommandInfo` loop above instead (pitfall 4).
-- Don't "fix" the generated `.md` files' `rumdl check` findings (MD013/MD025/MD040/etc.) - they follow
-  platyPS's own schema, not this repo's prose conventions; reformatting risks breaking
+- Don't "fix" the generated `.md` files' linter findings (e.g. `rumdl`'s MD013/MD025/MD040/etc.) - they
+  follow platyPS's own schema, not this repo's prose conventions; reformatting risks breaking
   `Test-MarkdownCommandHelp`. Only lint hand-authored docs (`ROADMAP.md`, `CHANGELOG.md`, ADRs).
 - Don't leave `{{Insert list of aliases}}`/`{{ Fill in the Description }}` placeholders if the real value is
   knowable (alias list, synopsis) - fix the source `.DESCRIPTION`/alias map instead of hand-editing the
@@ -172,6 +171,7 @@ diagnosing a `buildPlatyPSDocs` failure - normal doc updates only need the regen
 
 ## See also
 
-- `docs/Agents/project-structure.md` - `docs/PSMarkdig/` layout (flat, no module-name subfolder).
-- `.build.ps1` - `Package` (staged module), `buildPlatyPSDocs` (-After Package).
-- `tests/PSMarkdig/PlatyPSDocs.Tests.ps1` - schema validation, not staleness detection.
+- This project's project-structure doc (if any) - confirm whether `docs/<ModuleName>/` is expected flat
+  (no module-name subfolder).
+- `.build.ps1` - `Package` (staged module), `buildPlatyPSDocs` (-After Package), if present.
+- Any `PlatyPSDocs.Tests.ps1`-style test - schema validation, not staleness detection.
