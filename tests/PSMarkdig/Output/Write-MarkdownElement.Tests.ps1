@@ -56,6 +56,14 @@ Paragraph with **bold** and *italic*.
       $rendered | Should-MatchString '# Simple'
       $rendered | Should-MatchString 'Paragraph\.'
     }
+
+    It 'Should preserve a fenced code block info string and content' {
+      $codeMarkdown = "# Title`n`n``````powershell`nGet-Process`n``````"
+      $doc3 = Import-Markdown -Content $codeMarkdown
+      $rendered = $doc3 | Write-MarkdownElement
+      $rendered | Should-MatchString '```powershell'
+      $rendered | Should-MatchString 'Get-Process'
+    }
   }
 
   Context 'Backward compatibility' {

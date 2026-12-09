@@ -20,7 +20,12 @@ function New-MarkdigPipelineBuilder {
   )
 
   $builder = [MarkdownPipelineBuilder]::new()
-  $builder.TrackTrivia = [bool]$TrackTrivia
+  if ($TrackTrivia) {
+    # EnableTrackTrivia() both sets TrackTrivia and swaps the FencedCodeBlockParser's
+    # InfoParser to RoundtripInfoParser, which is required for fenced code block info
+    # strings and trivia to roundtrip correctly.
+    $null = [MarkdownExtensions]::EnableTrackTrivia($builder)
+  }
   $builder.PreciseSourceLocation = [bool]$PreciseSourceLocation
 
   return $builder
