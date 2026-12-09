@@ -12,6 +12,7 @@ $script:Project = @{
   ModuleDir = (Join-Path $PSScriptRoot 'source' 'PSMarkdig')
   Stage     = (Join-Path $PSScriptRoot 'stage')
   Tests     = (Join-Path $PSScriptRoot 'tests')
+  Docs      = (Join-Path $PSScriptRoot 'docs' 'PSMarkdig')
   Manifest  = 'PSMarkdig.psd1'
   Module    = 'PSMarkdig.psm1'
   Markdig   = 'bin/Markdig.dll'
@@ -118,6 +119,40 @@ task Package -Before Verify {
       -CmdletsToExport @() `
       -RequiredAssemblies $requiredAssemblies
   } catch { throw "Could not finalize manifest`n$_" }
+}
+
+# Compiles docs/PSMarkdig/*.md (platyPS CommandHelp markdown) into MAML updatable help and
+# installs it into the staged module's en-US folder, per the official platyPS Step-4 pattern:
+#   Measure-PlatyPSMarkdown | Where Filetype -match 'CommandHelp' | Import-MarkdownCommandHelp |
+#   Export-MamlCommandHelp -OutputFolder <dir>
+task buildPlatyPSDocs -After Package {
+  if (-not (Get-Module -ListAvailable Microsoft.PowerShell.PlatyPS)) {
+    throw 'Microsoft.PowerShell.PlatyPS is required. Install-PSResource Microsoft.PowerShell.PlatyPS (or `Invoke-PSDepend ./requirements.psd1`).'
+  }
+  Import-Module Microsoft.PowerShell.PlatyPS -ErrorAction Stop
+
+  $semver = Resolve-SemVer
+  $moduleBase = Join-Path $Project.Stage $Project.Name ($semver -replace '-.*$', '')
+  if (-not (Test-Path $moduleBase)) {
+    throw "Staged module not found at $moduleBase; run the Package task first."
+  }
+
+  $enUsDir = Join-Path $moduleBase 'en-US'
+  if (Test-Path $enUsDir) { Remove-Item $enUsDir -Recurse -Force }
+  $null = New-Item -ItemType Directory -Path $enUsDir -Force
+
+  Measure-PlatyPSMarkdown -Path (Join-Path $Project.Docs '*.md') |
+    Where-Object FileType -match 'CommandHelp' |
+    ForEach-Object FilePath |
+    Import-MarkdownCommandHelp |
+    Export-MamlCommandHelp -OutputFolder $moduleBase -Force |
+    Out-Null
+
+  # Export-MamlCommandHelp nests output as <OutputFolder>/<ModuleName>/<ModuleName>-Help.xml;
+  # Get-Help/Update-Help look under a culture-code (en-US) folder instead.
+  $generatedXml = Join-Path $moduleBase $Project.Name "$($Project.Name)-Help.xml"
+  Move-Item $generatedXml (Join-Path $enUsDir "$($Project.Name)-Help.xml") -Force
+  Remove-Item (Join-Path $moduleBase $Project.Name) -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 task Verify -Before @('Install', 'Deploy') { }

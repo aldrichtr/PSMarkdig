@@ -5,6 +5,10 @@ function Update-MarkdownYamlFrontMatterBlock {
   <#
   .SYNOPSIS
     Update the values in the markdown frontmatter
+  .DESCRIPTION
+    Merges -Frontmatter into the document's existing YAML front matter block,
+    adding or overwriting only the given keys and leaving the rest of the block
+    unchanged. The document must already have a front matter block.
   #>
   [Alias(
     'Update-MarkdownFrontMatter',

@@ -8,6 +8,11 @@ function ConvertFrom-MarkdownYamlFrontMatterBlock {
   <#
   .SYNOPSIS
     Convert a front matter block into an object
+  .DESCRIPTION
+    Reads the YAML front matter from a [MarkdigDocument] (via -Document) or a raw
+    [YamlFrontMatterBlock] (via -Block) and parses it into a PowerShell object using
+    Yayaml's ConvertFrom-Yaml. Returns a [PSCustomObject] by default; -AsHashtable or
+    -Ordered return a [hashtable]/[ordered] dictionary instead.
   .EXAMPLE
     PS> $fm = cat file.md | Import-Markdown | ConvertFrom-MarkdownYamlFrontMatterBlock
   #>
