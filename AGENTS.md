@@ -74,7 +74,7 @@ is `0.x`): breaking changes bump `MINOR`; `1.0.0` when `Import-Markdown` / `Sele
   PSScriptAnalyzer `PSUseApprovedVerbs` rule). Don't invent verbs; pick the closest approved one.
 - Noun pattern: **`<Verb>-Markdown<MarkdigObjectName>`** - the literal `Markdown`, then the Markdig object
   name. The Markdig assembly spells the noun `Markdig...`; this module exposes `Markdown...`. Examples:
-  `Select-MarkdownHeading`, `ConvertFrom-MarkdownYamlFrontMatterBlock`,
+  `Select-MarkdownHeadingBlock`, `ConvertFrom-MarkdownYamlFrontMatterBlock`,
   `Update-MarkdownYamlFrontMatterBlock`, `Set-MarkdownYamlFrontMatterBlock`, `Add-MarkdownListItem`,
   `Remove-MarkdownThematicBreakBlock`. (Not `Select-Markdig...`, not `Format-...`, not bare `Convert-...`.)
 - **One function per file; the `.ps1` file name matches the function name**

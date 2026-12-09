@@ -74,11 +74,12 @@ backlog/priority field exists.
   `-RenderLinkReferences`; **VT100 removed**) and **`Export-Markdown`** write-back. `Export-*`=file,
   `Write-*`=pipeline. See [ADR-0007](adr/0007-verb-and-naming-conventions.md),
   [ADR-0009](adr/0009-remove-vt100-plan-extension.md).
-- **Elements.** `Select-MarkdownHeading`, `Add-MarkdownHeading`, `Set-MarkdownHeading`,
-  `Remove-MarkdownHeading`, `Format-HeadingText`, `Select-FencedCodeBlock`,
-  `Select-MarkdownYamlFrontMatterBlock`, `ConvertFrom-MarkdownYamlFrontMatterBlock`,
-  `Set-MarkdownYamlFrontMatterBlock`, `Update-MarkdownYamlFrontMatterBlock`,
-  `Remove-MarkdownYamlFrontMatterBlock`, `Export-Markdown`, `Write-MarkdownElement`, `Import-Markdown`.
+- **Elements.** `Select-MarkdownHeadingBlock`, `Add-MarkdownHeadingBlock`, `Update-MarkdownHeadingBlock`,
+  `Set-MarkdownHeadingBlock`, `Remove-MarkdownHeadingBlock`, `ConvertFrom-MarkdownHeadingBlock`,
+  `ConvertTo-MarkdownHeadingBlock`, `Select-FencedCodeBlock`, `Select-MarkdownYamlFrontMatterBlock`,
+  `ConvertFrom-MarkdownYamlFrontMatterBlock`, `Set-MarkdownYamlFrontMatterBlock`,
+  `Update-MarkdownYamlFrontMatterBlock`, `Remove-MarkdownYamlFrontMatterBlock`, `Export-Markdown`,
+  `Write-MarkdownElement`, `Import-Markdown`.
 - **Conventions.** `AGENTS.md`: approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; one fn/file;
   shortening aliases; **no `*-Markdig*` in `public/`**; plumbing private; explicit public-only exports in
   built module; `Set-*` vs `Update-*`. See [ADR-0007](adr/0007-verb-and-naming-conventions.md).
@@ -163,9 +164,9 @@ backlog/priority field exists.
 
 ### Design and refactoring - still open
 
-- [ ] **(P1-4) `Set-MarkdownHeading`:** `-Document` currently **mandatory but unused**; comment says "mark
-      dirty" though `Modified`/`MarkModified` removed; **Setext→ATX not implemented** for level ≥3
-      (`IsSetext`, `HeaderChar`, `HeaderCharCount`); README example omits `-Document`.
+- [ ] **(P1-4) `Update-MarkdownHeadingBlock`:** `-Document` currently **mandatory but unused** in the
+      function body (kept for API symmetry with other Heading functions); **Setext→ATX not implemented** for
+      level ≥3 (`IsSetext`, `HeaderChar`, `HeaderCharCount`); README example omits `-Document`.
 - [ ] **(P1-4) Make `-Document` optional** on node-level functions;
       `$ast.SetData('PSMarkdig.Document',$this)` + `GetData`, walk `Parent`; inlines via
       `ContainerInline.ParentBlock`.
@@ -180,7 +181,6 @@ backlog/priority field exists.
       `-RenderLinkReferences`).
 - [ ] Shared selection helper `-First/-Last/-Skip/-SkipLast/-Index/-SkipIndex` (only
       `Select-FencedCodeBlock` today).
-- [ ] `Set-MarkdownHeading` vs `Update-MarkdownHeading` naming vs verb table.
 
 ### Consistency and docs
 
@@ -194,13 +194,13 @@ fn/file; shortening aliases; no `*-Markdig*` in `public/`; Markdig plumbing priv
       `Update-FrontMatter`.
 - [ ] Rename remaining non-conforming names *(Group)*:
   - [ ] `Select-FencedCodeBlock` → conforming name
-  - [ ] `Format-HeadingText` → conforming name
+  - [x] `Format-HeadingText` → conforming name (`ConvertFrom-MarkdownHeadingBlock`; alias kept)
   - [ ] `Convert-LineEndings` → conforming name (private; `Get-MarkdownLineEnding` added)
   - [ ] `Get-FileEncoding` → conforming name
   - [ ] `Test-WindowsLineEnding` → conforming name
-- [ ] **README fixes:** `README.md | Import-Markdown` → `Get-Item`/`-Path`;
-      **`Write-Markdown` → `Export-Markdown` / `Write-MarkdownElement`**; `Set-MarkdownHeading` add
-      `-Document`; `-Extension` → `-Extensions`.
+- [x] **README fixes:** `README.md | Import-Markdown` → `Import-Markdown -Path README.md`;
+      **`Write-Markdown` → `Export-Markdown` / `Write-MarkdownElement`**; heading example uses
+      `Update-MarkdownHeadingBlock -Document`; `-Extension` → `-Extensions`.
 - [ ] **`Import-Markdown` help:** `.LINK ConvertTo-MarkdigObject` → public; `.DESCRIPTION` says "line-ending
       metadata" (removed); no `Select-MarkdigYamlFrontMatter` (use `Select-MarkdownYamlFrontMatterBlock`).
 - [x] `build.psd1`.
@@ -251,11 +251,11 @@ of
 | ConvertTo   | Covert a powershell object into an element  |                      |               |
 
 > **Naming note:** canonical `<Verb>-Markdown<MarkdigObjectName>`. `Set-*` **overwrites**; `Update-*`
-> **modifies in place**. `Set-MarkdownHeading` currently modifies in place;
-> `Set-MarkdownYamlFrontMatterBlock` overwrites. `Set-MarkdownYamlFrontMatterBlock` and
-> `Update-MarkdownYamlFrontMatterBlock` **require existing front matter**; use
-> `Add-MarkdownYamlFrontMatterBlock` when none exists. `Add` mutates the AST, so it carries
-> `SupportsShouldProcess` like `Remove`/`Update`/`Set`.
+> **modifies in place**. `Set-MarkdownHeadingBlock` and `Set-MarkdownYamlFrontMatterBlock` overwrite;
+> `Update-MarkdownHeadingBlock` and `Update-MarkdownYamlFrontMatterBlock` modify in place.
+> `Set-MarkdownYamlFrontMatterBlock` and `Update-MarkdownYamlFrontMatterBlock`
+> **require existing front matter**; use `Add-MarkdownYamlFrontMatterBlock` when none exists. `Add` mutates
+> the AST, so it carries `SupportsShouldProcess` like `Remove`/`Update`/`Set`.
 
 The following Elements are scheduled to be added to PSMarkdig
 
@@ -267,13 +267,15 @@ The following Elements are scheduled to be added to PSMarkdig
   - [x] Set-MarkdownYamlFrontMatterBlock
   - [x] ConvertFrom-MarkdownYamlFrontMatterBlock
   - [x] ConvertTo-MarkdownYamlFrontMatterBlock
-- [ ] MarkdownHeadingBlock *(Markdig type `HeadingBlock`; functions `*-MarkdownHeading`)*
-  - [x] Select (`Select-MarkdownHeadingBlock`)
-  - [ ] ConvertFrom (`Format-HeadingText` covers the text only; not `ConvertFrom-MarkdownHeadingBlock`)
-  - [ ] ConvertTo
-  - [x] Add (`Add-MarkdownHeading`)
-  - [x] Update (`Set-MarkdownHeading`; see P1-4; rename `Update-` vs keep `Set-` undecided)
-  - [x] Remove (`Remove-MarkdownHeading`)
+- [x] MarkdownHeadingBlock *(Markdig type `HeadingBlock`; functions `*-MarkdownHeadingBlock`)*
+  - [x] Select (`Select-MarkdownHeadingBlock`; alias `Select-MarkdownHeading`)
+  - [x] ConvertFrom (`ConvertFrom-MarkdownHeadingBlock`; alias `Format-HeadingText`)
+  - [x] ConvertTo (`ConvertTo-MarkdownHeadingBlock`)
+  - [x] Add (`Add-MarkdownHeadingBlock`; alias `Add-MarkdownHeading`)
+  - [x] Update (`Update-MarkdownHeadingBlock`; renamed from `Set-MarkdownHeading`, no alias - verb semantics
+        changed, see [ADR-0011](adr/0011-setmarkdownheading-setext-and-document.md))
+  - [x] Set (`Set-MarkdownHeadingBlock`; new, true overwrite semantics - mandatory `-Level`/`-Text`)
+  - [x] Remove (`Remove-MarkdownHeadingBlock`; alias `Remove-MarkdownHeading`)
 - [ ] MarkdownParagraphBlock
 
 The following Elements are in the backlog
