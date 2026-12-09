@@ -54,6 +54,10 @@ Write a [MarkdigDocument] back to a Markdown file (write-back / round trip).
 
 Parse markdown from the pipeline or a file into a [MarkdigDocument] wrapper.
 
+### [Remove-MarkdownFencedCodeBlock](Remove-MarkdownFencedCodeBlock.md)
+
+Remove a fenced code block from the document AST.
+
 ### [Remove-MarkdownHeadingBlock](Remove-MarkdownHeadingBlock.md)
 
 Remove a heading from the document AST.
