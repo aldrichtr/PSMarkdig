@@ -86,6 +86,10 @@ Overwrite an existing heading's level and text.
 
 Replace the YAML Frontmatter with the given object
 
+### [Update-MarkdownFencedCodeBlock](Update-MarkdownFencedCodeBlock.md)
+
+Modify an existing fenced code block's code content and/or language.
+
 ### [Update-MarkdownHeadingBlock](Update-MarkdownHeadingBlock.md)
 
 Modify an existing heading's level or text.
