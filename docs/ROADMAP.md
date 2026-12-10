@@ -193,7 +193,7 @@ fn/file; shortening aliases; no `*-Markdig*` in `public/`; Markdig plumbing priv
 - [x] Front matter canonical `<Verb>-MarkdownYamlFrontMatterBlock`; aliases `Update-MarkdownFrontMatter`,
       `Update-FrontMatter`.
 - [ ] Rename remaining non-conforming names *(Group)*:
-  - [ ] `Select-FencedCodeBlock` → conforming name
+  - [x] `Select-FencedCodeBlock` → conforming name (`Select-MarkdownFencedCodeBlock`; alias kept)
   - [x] `Format-HeadingText` → conforming name (`ConvertFrom-MarkdownHeadingBlock`; alias kept)
   - [ ] `Convert-LineEndings` → conforming name (private; `Get-MarkdownLineEnding` added)
   - [ ] `Get-FileEncoding` → conforming name
@@ -283,14 +283,14 @@ The following Elements are scheduled to be added to PSMarkdig
         documentation files into MAML updateable help
   - [x] Configure the `buildPlatyPSDocs` to run during the Build phase
   - [x] Add a test using `PlatyPS\Test-MarkdownCommandHelp`
-- [ ] MarkdownFencedCodeBlock
-  - [ ] Select-MarkdownFencedCodeBlock (Rename `Select-FencedCodeBlock` and validate functionality)
-  - [ ] Add-MarkdownFencedCodeBlock
-  - [ ] Remove-MarkdownFencedCodeBlock
-  - [ ] Update-MarkdownFencedCodeBlock
-  - [ ] Set-MarkdownFencedCodeBlock
-  - [ ] ConvertFrom-MarkdownFencedCodeBlock
-  - [ ] ConvertTo-MarkdownFencedCodeBlock
+- [x] MarkdownFencedCodeBlock
+  - [x] Select-MarkdownFencedCodeBlock (Rename `Select-FencedCodeBlock` and validate functionality)
+  - [x] Add-MarkdownFencedCodeBlock
+  - [x] Remove-MarkdownFencedCodeBlock
+  - [x] Update-MarkdownFencedCodeBlock
+  - [x] Set-MarkdownFencedCodeBlock
+  - [x] ConvertFrom-MarkdownFencedCodeBlock
+  - [x] ConvertTo-MarkdownFencedCodeBlock
 - [ ] MarkdownListBlock
   - [ ] Select-MarkdownListBlock
   - [ ] Add-MarkdownListBlock

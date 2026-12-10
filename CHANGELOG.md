@@ -32,6 +32,10 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   `Validate`, `Compile`, `Test`, `Clean`, `add_markdig_lib`), `requirements.psd1`, `CHANGELOG.md`.
 - Single **Markdig 1.6.0** load; `RequiredAssemblies`; `PowerShellVersion 7.6`; `CompatiblePSEditions Core`;
   `RequiredModules` (`Configuration`, `Metadata`, `Yayaml`, pinned).
+- Full `MarkdownFencedCodeBlock` element support: `Select-MarkdownFencedCodeBlock` (renamed from
+  `Select-FencedCodeBlock`, alias kept, with a new `-Language` filter), `Add-MarkdownFencedCodeBlock`,
+  `Remove-MarkdownFencedCodeBlock`, `Update-MarkdownFencedCodeBlock`, `Set-MarkdownFencedCodeBlock`,
+  `ConvertFrom-MarkdownFencedCodeBlock`, `ConvertTo-MarkdownFencedCodeBlock`.
 
 ### Changed
 
@@ -50,6 +54,14 @@ tag + commits-since + short SHA (see `AGENTS.md`).
 - `ConvertFrom-MarkdownHeadingBlock` (formerly `Format-HeadingText`) no longer accumulates text across
   pipeline items, and `-NoLink` now appends instead of overwriting so surrounding text in a mixed heading
   isn't dropped.
+- `New-MarkdigPipelineBuilder -TrackTrivia` now calls Markdig's `[MarkdownExtensions]::EnableTrackTrivia()`
+  instead of setting `MarkdownPipelineBuilder.TrackTrivia` directly. Setting the property alone left
+  `FencedCodeBlockParser.InfoParser` at its default implementation, so fenced code blocks lost their info
+  string (language) and the newline after the opening fence whenever a document was rendered through the
+  `RoundtripRenderer`.
+- `Add-MarkdownHeadingBlock` built its blank-line separator with `[StringSlice]::Empty`, whose `NewLine` is
+  `None`, so the inserted heading never actually landed on its own line in roundtrip output. The separator
+  now carries a real line ending.
 
 ### Breaking
 
