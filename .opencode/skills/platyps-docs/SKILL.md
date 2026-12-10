@@ -4,7 +4,8 @@ description: |
  Regenerate a PowerShell module's platyPS command-help markdown (docs/<ModuleName>/*.md +
  <ModuleName>.md) from comment-based help, and/or compile it to MAML via a buildPlatyPSDocs Invoke-Build
  task. Microsoft.PowerShell.PlatyPS bug workarounds (missing .DESCRIPTION crash, alias CommandInfo
- failure, untyped CommandHelp, nested output folders). Use whenever a public function is added, renamed,
+ failure, untyped CommandHelp, nested output folders, a comment-help line starting with `.Word` silently
+ wiping SYNOPSIS). Use whenever a public function is added, renamed,
  removed, or has its comment-based help edited, or when docs/<ModuleName> is stale, or when diagnosing a
  New-MarkdownCommandHelp/Export-MarkdownCommandHelp/Export-MamlCommandHelp failure.
 ---
@@ -19,8 +20,8 @@ Invoke-Build task running `-After Package` in the default chain, if this project
 
 Run this after adding, renaming, or removing a public function, or editing any public function's
 comment-based help - otherwise `docs/<ModuleName>/*.md` silently goes stale (nothing fails CI unless there's
-a staleness test; a schema-validation test like `PlatyPSDocs.Tests.ps1` only checks that what's *already
-there* is schema-valid, not that it's *current*).
+a staleness test; a schema-validation test like `PlatyPSDocs.Tests.ps1` only checks that what's
+*already there* is schema-valid, not that it's *current*).
 
 ## Prerequisites
 
@@ -82,6 +83,37 @@ there* is schema-valid, not that it's *current*).
    by moving `*.md` out of the nested `<ModuleName>` subfolder and removing it.
    `Export-MamlCommandHelp -OutputFolder $dir` (used by `buildPlatyPSDocs`, the *other* direction) does the
    same nesting; a working `buildPlatyPSDocs` task should already handle that case.
+
+6. **A body line starting with `.Word` silently wipes the whole comment-help block, including `.SYNOPSIS`.**
+   PowerShell's own help-content parser (`FunctionDefinitionAst.GetHelpContent()`, which both `Get-Help` and
+   PlatyPS's `New-CommandHelp` rely on) treats *any* line inside `<# ... #>` that starts with (whitespace +)
+   `.` followed by a letter as a help keyword tag, the same way `.PARAMETER` or `.EXAMPLE` is recognized. An
+   unrecognized tag like `.Content directly - ...` (prose that happens to start a line with a
+   property-access reminder, e.g. ".Content") corrupts parsing of the *entire* comment block - `.SYNOPSIS`
+   and `.DESCRIPTION` both come back empty, with **no error, warning, or exception** at parse time.
+   `Get-Help <cmd>` falls back to showing the syntax diagram instead of the synopsis; PlatyPS emits
+   `{{ Fill in the Synopsis }}`. Find candidates with:
+
+   ```powershell
+   Get-ChildItem source/<ModuleName>/public -Recurse -Filter *.ps1 | ForEach-Object {
+     $f = $_.FullName; $inComment = $false; $lineNum = 0
+     $knownTags = 'SYNOPSIS|DESCRIPTION|PARAMETER|EXAMPLE|INPUTS|OUTPUTS|NOTES|LINK|COMPONENT|ROLE|' +
+       'FUNCTIONALITY|FORWARDHELPTARGETNAME|FORWARDHELPCATEGORY|REMOTEHELPRUNSPACE|EXTERNALHELP'
+     foreach ($line in (Get-Content $f)) {
+       $lineNum++
+       if ($line -match '<#') { $inComment = $true; continue }
+       if ($line -match '#>') { $inComment = $false; continue }
+       if ($inComment -and $line -match '^\s*\.[A-Za-z]' -and
+           $line -notmatch "^\s*\.($knownTags)\b") {
+         Write-Host "$f : line $lineNum : $line"
+       }
+     }
+   }
+   ```
+
+   Fix: reword the line so it doesn't start with a bare `.Property` (e.g. "reading its `.Content` directly"
+   mid-sentence is fine; "`.Content` directly ..." as the first word of the line is not) - drop the leading
+   dot or move the property reference off the start of the line.
 
 ## Regenerate docs/\<ModuleName\>/*.md
 
@@ -171,7 +203,7 @@ diagnosing a `buildPlatyPSDocs` failure - normal doc updates only need the regen
 
 ## See also
 
-- This project's project-structure doc (if any) - confirm whether `docs/<ModuleName>/` is expected flat
-  (no module-name subfolder).
+- This project's project-structure doc (if any) - confirm whether `docs/<ModuleName>/` is expected flat (no
+  module-name subfolder).
 - `.build.ps1` - `Package` (staged module), `buildPlatyPSDocs` (-After Package), if present.
 - Any `PlatyPSDocs.Tests.ps1`-style test - schema validation, not staleness detection.
