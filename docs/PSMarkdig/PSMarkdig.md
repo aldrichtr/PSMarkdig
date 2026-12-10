@@ -42,6 +42,10 @@ Convert a heading block's inline content into plain text.
 
 Convert a front matter block into an object
 
+### [ConvertTo-MarkdownFencedCodeBlock](ConvertTo-MarkdownFencedCodeBlock.md)
+
+Convert code text into a detached fenced code block.
+
 ### [ConvertTo-MarkdownHeadingBlock](ConvertTo-MarkdownHeadingBlock.md)
 
 Convert text into a detached heading block.
