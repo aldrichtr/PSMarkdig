@@ -252,3 +252,52 @@ function Get-Foo {
 adds a third branch, `-Ordered`, that returns the hashtable's own ordered-dictionary form unconverted (no
 `PSTypeName`/`[PSCustomObject]` cast); `-AsHashtable` and `-Ordered` are independent switches, not mutually
 exclusive by parameter set.
+
+### `MarkdigElement` unwrap/rewrap
+
+**When to use it:** Any public function for a Markdig type that is itself `IEnumerable`
+(`ContainerBlock`/`ContainerInline`-derived - `ListBlock`, `ListItemBlock`, and future types like
+`Table`/`QuoteBlock`). Such types get unrolled by PowerShell's pipe operator the instant a scalar instance
+is piped, even from a captured variable (`$list | Remove-MarkdownListBlock`); see
+[ADR-0015](../adr/0015-markdigelement-wrapper-for-enumerable-elements.md). `Select-*`/`ConvertTo-*` return a
+`[MarkdigElement]`; `Add-*`/`Remove-*`/`Set-*`/`Update-*` accept one instead of the raw Markdig type.
+
+**Example:**
+
+```powershell
+param(
+  [Parameter(Mandatory, ValueFromPipeline)]
+  [MarkdigElement]$ListItem
+)
+process {
+  $rawItem = $ListItem.Element
+
+  # ... read/mutate $rawItem, e.g. $rawItem.Remove() ...
+
+  if ($PassThru) {
+    [MarkdigElement]::new($rawItem, $ListItem.Document)
+  }
+}
+```
+
+**Rationale:** `.Element` holds the real Markdig object; `.Document` carries the owning `MarkdigDocument`
+along for functions that need to re-render or re-parse. Re-wrapping a `-PassThru`/return value with
+`[MarkdigElement]::new(...)` (rather than returning `$rawItem` directly) keeps it immune to pipe unrolling
+for whatever the caller does with it next. A `ConvertTo-*` function that detaches the element from a
+throwaway document sets `Document` to `$null` on the new wrapper, since there's no real owner to carry.
+
+**Don't:**
+
+```powershell
+# Local variable name differs from the parameter only by case - PowerShell variable names are
+# case-insensitive, so this *reassigns the parameter itself* with the raw object, not a new local.
+# Any later code (or a -PassThru using $ListItem.Document) now sees a raw Markdig object where a
+# [MarkdigElement] was expected, throwing a cast exception the next time it's used as one.
+process {
+  $listItem = $ListItem.Element   # <- $listItem and $ListItem are the SAME variable
+  $listItem.Remove()
+}
+```
+
+Always give the unwrapped local a name that differs from the parameter by more than case (`$rawItem`,
+`$rawList`, ...), never just a different capitalization of the same word.
