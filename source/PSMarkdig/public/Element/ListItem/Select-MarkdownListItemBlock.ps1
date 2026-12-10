@@ -66,12 +66,23 @@ function Select-MarkdownListItemBlock {
 
     $items = Select-MarkdigDescendant -Element $mdObject -Type 'Markdig.Syntax.ListItemBlock'
 
-    # ListItemBlock is a ContainerBlock (IList<Block>/IEnumerable); passing a scalar match
-    # through ANY pipeline stage (Where-Object, |, etc.) lets PowerShell unroll it into its
-    # own children instead of treating it as a single item. A plain foreach loop (not a
-    # pipeline) does not have this hazard, so filtering is done here with foreach/if rather
-    # than Where-Object, and every surviving item is re-emitted with the unary comma operator
-    # so it stays intact for both piped and direct-assignment callers - even a single match.
+    # ListItemBlock is a ContainerBlock (IList<Block>/IEnumerable); Select-MarkdigDescendant
+    # returns a scalar ListItemBlock directly (not wrapped in a collection) when exactly one
+    # match exists. Running `foreach` over that scalar would enumerate INTO the item's own
+    # children (its ParagraphBlock) rather than treat the item itself as the one match - this
+    # is ordinary PowerShell foreach behavior for any IEnumerable, not specific to the
+    # pipeline/Where-Object hazard documented below. Check for the scalar case explicitly
+    # before looping.
+    if ($items -is [ListItemBlock]) {
+      $items = , $items
+    }
+
+    # Passing a scalar match through ANY pipeline stage (Where-Object, |, etc.) lets
+    # PowerShell unroll it into its own children instead of treating it as a single item.
+    # A plain foreach loop (not a pipeline) does not have this hazard, so filtering is done
+    # here with foreach/if rather than Where-Object, and every surviving item is re-emitted
+    # with the unary comma operator so it stays intact for both piped and direct-assignment
+    # callers - even a single match.
     foreach ($item in $items) {
       $task = $null
       if ($Checked -or $Unchecked -or $TaskList) {
