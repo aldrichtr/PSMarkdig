@@ -66,21 +66,27 @@ function Select-MarkdownListItemBlock {
 
     $items = Select-MarkdigDescendant -Element $mdObject -Type 'Markdig.Syntax.ListItemBlock'
 
-    if ($Checked -or $Unchecked -or $TaskList) {
-      $items = $items | Where-Object { $null -ne (Get-MarkdigListItemTask -ListItem $_) }
-    }
-
-    if ($Checked) {
-      $items = $items | Where-Object { (Get-MarkdigListItemTask -ListItem $_).Checked }
-    } elseif ($Unchecked) {
-      $items = $items | Where-Object { -not (Get-MarkdigListItemTask -ListItem $_).Checked }
-    }
-
-    # ListItemBlock is a ContainerBlock (IList<Block>/IEnumerable); emitting it bare lets
-    # PowerShell's pipeline unroll a single item into its own children instead of returning
-    # the item itself. Wrap each result with the unary comma operator so every item - even a
-    # single match - passes through intact for both piped and direct-assignment callers.
+    # ListItemBlock is a ContainerBlock (IList<Block>/IEnumerable); passing a scalar match
+    # through ANY pipeline stage (Where-Object, |, etc.) lets PowerShell unroll it into its
+    # own children instead of treating it as a single item. A plain foreach loop (not a
+    # pipeline) does not have this hazard, so filtering is done here with foreach/if rather
+    # than Where-Object, and every surviving item is re-emitted with the unary comma operator
+    # so it stays intact for both piped and direct-assignment callers - even a single match.
     foreach ($item in $items) {
+      $task = $null
+      if ($Checked -or $Unchecked -or $TaskList) {
+        $task = Get-MarkdigListItemTask -ListItem $item
+        if ($null -eq $task) { continue }
+      }
+
+      if ($Checked) {
+        if ($null -eq $task) { $task = Get-MarkdigListItemTask -ListItem $item }
+        if (-not $task.Checked) { continue }
+      } elseif ($Unchecked) {
+        if ($null -eq $task) { $task = Get-MarkdigListItemTask -ListItem $item }
+        if ($task.Checked) { continue }
+      }
+
       , $item
     }
   }

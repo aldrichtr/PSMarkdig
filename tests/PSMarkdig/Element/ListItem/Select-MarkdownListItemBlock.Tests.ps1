@@ -71,13 +71,13 @@ Describe 'Select-MarkdownListItemBlock' -Tags @('unit') {
     It 'Should return exactly one ListItemBlock when piped' {
       $item = $doc | Select-MarkdownListItemBlock -Checked
       @($item).Count | Should-Be 1
-      $item | Should-HaveType ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $item -Expected ([Markdig.Syntax.ListItemBlock])
     }
 
     It 'Should return exactly one ListItemBlock on direct assignment' {
       $item = Select-MarkdownListItemBlock -Element $doc -Checked
       @($item).Count | Should-Be 1
-      $item | Should-HaveType ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $item -Expected ([Markdig.Syntax.ListItemBlock])
     }
   }
 }
