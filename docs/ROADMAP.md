@@ -299,15 +299,16 @@ The following Elements are scheduled to be added to PSMarkdig
   - [x] Set-MarkdownListBlock
   - [x] ConvertFrom-MarkdownListBlock
   - [x] ConvertTo-MarkdownListBlock
-- [ ] MarkdownListItemBlock
-  - `Add-MarkdownListItem` named in `AGENTS.md` conventions; not implemented
-  - [ ] Select-MarkdownListItemBlock
-  - [ ] Add-MarkdownListItemBlock
-  - [ ] Remove-MarkdownListItemBlock
-  - [ ] Update-MarkdownListItemBlock
-  - [ ] Set-MarkdownListItemBlock
-  - [ ] ConvertFrom-MarkdownListItemBlock
-  - [ ] ConvertTo-MarkdownListItemBlock
+- [x] MarkdownListItemBlock
+  - `Add-MarkdownListItem` named in `AGENTS.md` conventions; implemented as an alias of
+    `Add-MarkdownListItemBlock`
+  - [x] Select-MarkdownListItemBlock
+  - [x] Add-MarkdownListItemBlock
+  - [x] Remove-MarkdownListItemBlock
+  - [x] Update-MarkdownListItemBlock
+  - [x] Set-MarkdownListItemBlock
+  - [x] ConvertFrom-MarkdownListItemBlock
+  - [x] ConvertTo-MarkdownListItemBlock
 
 The following Elements are in the backlog
 

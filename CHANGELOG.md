@@ -44,6 +44,12 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   and in-place mutation for `Update` so ordered-list numbering round-trips correctly through Markdig's
   `Roundtrip.ListRenderer`. See [ADR-0014](docs/adr/0014-comma-wrap-enumerable-single-matches.md) for the
   enumerable-`ListBlock` comma-wrap pitfall this Group's functions guard against.
+- Full `MarkdownListItemBlock` element support: `Select-MarkdownListItemBlock`, `Add-MarkdownListItemBlock`
+  (alias `Add-MarkdownListItem`), `Remove-MarkdownListItemBlock`, `Update-MarkdownListItemBlock`,
+  `Set-MarkdownListItemBlock`, `ConvertFrom-MarkdownListItemBlock`, `ConvertTo-MarkdownListItemBlock`.
+  Covers individual list-item content and task-list `-Checked`/`-Unchecked` state, including ordered and
+  unordered items and the trailing `LineBreakInline` bookkeeping needed for correct roundtrip rendering
+  when items are added, removed, or edited within a list.
 
 ### Changed
 
