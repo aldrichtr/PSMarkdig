@@ -83,6 +83,17 @@ non-enumerable types.
   must not wrap the raw result in `@()` before checking its shape - `@($result)` always enumerates an
   `IEnumerable`, including a correctly-returned scalar `ListBlock`. Check
   `$result -is [Markdig.Syntax.ListBlock]` (or the relevant type) directly first.
+- A related, *consumer-side* pitfall for any enumerable Markdig type: PowerShell's pipe operator (`|`)
+  always enumerates its left-hand value when that value is itself `IEnumerable`, regardless of how correctly
+  it was produced. A scalar `ListBlock` held in a variable unrolls into its `ListItemBlock` children the
+  moment it is piped on its own (`$list | Remove-MarkdownListBlock`), causing a parameter-binding failure
+  (`Remove-MarkdownListBlock.ps1`'s `.NOTES` documents this). This is standard PowerShell pipe semantics
+  acting on the *caller's* stored variable, not a bug introduced anywhere in this module, and it cannot be
+  fixed on the receiving function's side. Unbroken pipeline chains
+  (`$doc | Select-MarkdownListBlock | Remove-MarkdownListBlock`, where the value flows straight through
+  without being captured into a variable first) and direct argument passing
+  (`Remove-MarkdownListBlock -List $list`) are both unaffected and are the two supported calling conventions
+  for any `Select-Markdown*Block`/`*-Markdown*Block` pair where the selected type is itself enumerable.
 
 ## Alternatives considered
 
