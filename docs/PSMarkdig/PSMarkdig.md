@@ -30,6 +30,10 @@ Add a new heading to a parsed markdown document.
 
 Insert a new YAML front matter block into a document that doesn't have one
 
+### [ConvertFrom-MarkdownFencedCodeBlock](ConvertFrom-MarkdownFencedCodeBlock.md)
+
+Convert a fenced code block into its code content.
+
 ### [ConvertFrom-MarkdownHeadingBlock](ConvertFrom-MarkdownHeadingBlock.md)
 
 Convert a heading block's inline content into plain text.
