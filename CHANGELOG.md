@@ -36,6 +36,14 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   `Select-FencedCodeBlock`, alias kept, with a new `-Language` filter), `Add-MarkdownFencedCodeBlock`,
   `Remove-MarkdownFencedCodeBlock`, `Update-MarkdownFencedCodeBlock`, `Set-MarkdownFencedCodeBlock`,
   `ConvertFrom-MarkdownFencedCodeBlock`, `ConvertTo-MarkdownFencedCodeBlock`.
+- Full `MarkdownListBlock` element support: `Select-MarkdownListBlock`, `Add-MarkdownListBlock`,
+  `Remove-MarkdownListBlock`, `Update-MarkdownListBlock`, `Set-MarkdownListBlock`,
+  `ConvertFrom-MarkdownListBlock`, `ConvertTo-MarkdownListBlock`. Covers the list container itself
+  (`IsOrdered`, `BulletType`, `OrderedStart`/`OrderedDelimiter`, `IsLoose`) rather than individual list
+  items (see `MarkdownListItemBlock`), using a reparse-and-splice construction for `Add`/`Set`/`ConvertTo`
+  and in-place mutation for `Update` so ordered-list numbering round-trips correctly through Markdig's
+  `Roundtrip.ListRenderer`. See [ADR-0014](docs/adr/0014-comma-wrap-enumerable-single-matches.md) for the
+  enumerable-`ListBlock` comma-wrap pitfall this Group's functions guard against.
 
 ### Changed
 
