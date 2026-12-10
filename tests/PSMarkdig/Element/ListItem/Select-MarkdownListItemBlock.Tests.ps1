@@ -26,8 +26,13 @@ Describe 'Select-MarkdownListItemBlock' -Tags @('unit') {
 
   Context 'When scoped to a single ListBlock' {
     It 'Should return only items from that list' {
+      # Pass the already-selected ListBlock via -Element, not piped: piping a scalar
+      # enumerable Markdig value (ListBlock implements IList<Block>) held in a variable
+      # always re-unrolls it into its own ListItemBlock children - standard PowerShell pipe
+      # semantics on the caller's variable, not fixable on the receiving side. See
+      # ADR-0014's "Consequences" section.
       $list = $doc | Select-MarkdigDescendant -Type 'Markdig.Syntax.ListBlock' | Select-Object -First 1
-      $items = $list | Select-MarkdownListItemBlock
+      $items = Select-MarkdownListItemBlock -Element $list
       @($items).Count | Should-Be 3
     }
   }
