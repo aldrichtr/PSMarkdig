@@ -77,7 +77,7 @@ function Add-MarkdownHeadingBlock {
     # Add a blank line before the heading (unless it's at position 0)
     if ($Position -ne 0 -and $Document.Ast.Count -gt 0) {
       $heading.LinesBefore = [System.Collections.Generic.List[StringSlice]]::new()
-      $heading.LinesBefore.Add([StringSlice]::Empty)
+      $heading.LinesBefore.Add([StringSlice]::new('', $heading.NewLine))
     }
 
     # Create the inline content (the heading text)

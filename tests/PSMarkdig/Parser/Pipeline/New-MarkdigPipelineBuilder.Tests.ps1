@@ -26,6 +26,12 @@ Describe 'New-MarkdigPipelineBuilder' -Tags @('unit') {
     It 'Should set TrackTrivia to true' {
       $builder.TrackTrivia | Should-BeTrue
     }
+
+    It 'Should swap the FencedCodeBlockParser InfoParser to RoundtripInfoParser' {
+      $parser = $builder.BlockParsers | Where-Object { $_.GetType().Name -eq 'FencedCodeBlockParser' }
+      $parser | Should-NotBeNull
+      $parser.InfoParser.Method.Name | Should-Be 'RoundtripInfoParser'
+    }
   }
 
   Context 'When called with -PreciseSourceLocation' {

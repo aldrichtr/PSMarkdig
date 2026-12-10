@@ -6,22 +6,22 @@ Locale: en-US
 Module Name: PSMarkdig
 ms.date: 12-09-2026
 PlatyPS schema version: 2024-05-01
-title: Select-FencedCodeBlock
+title: Add-MarkdownFencedCodeBlock
 ---
 
-# Select-FencedCodeBlock
+# Add-MarkdownFencedCodeBlock
 
 ## SYNOPSIS
 
-Select the `Markdig.Syntax.FencedCodeBlock`s from the given object
+Add a new fenced code block to a parsed markdown document.
 
 ## SYNTAX
 
 ### __AllParameterSets
 
 ```
-Select-FencedCodeBlock [-Element] <Object> [-First <int>] [-Last <int>] [-Skip <int>]
- [-SkipLast <int>] [-Index <int[]>] [-SkipIndex <int[]>]
+Add-MarkdownFencedCodeBlock [-Document] <MarkdigDocument> -Code <string> [-Language <string>]
+ [-Position <int>] [-PassThru] [-WhatIf] [-Confirm]
 ```
 
 ## ALIASES
@@ -30,19 +30,73 @@ None
 
 ## DESCRIPTION
 
-Accepts a [MarkdigDocument] wrapper or raw [MarkdownDocument] and returns
-all fenced code blocks, with optional selection parameters.
+Builds a fenced code block from the given code and optional language, parses it,
+and inserts the resulting Markdig.Syntax.FencedCodeBlock into the document AST at
+the given position.
 
 ## EXAMPLES
 
+### EXAMPLE 1
+
+$doc | Add-MarkdownFencedCodeBlock -Code 'Get-Process' -Language powershell
+# Appends a fenced code block at the end of the document
+
+### EXAMPLE 2
+
+$doc | Add-MarkdownFencedCodeBlock -Code 'print(1)' -Language python -Position 0
+# Inserts the fenced code block at the very beginning
+
 ## PARAMETERS
 
-### -Element
+### -Code
 
-The MarkdigDocument wrapper or raw MarkdownDocument
+The code content of the fenced code block
 
 ```yaml
-Type: System.Object
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: true
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Confirm
+
+Prompts you for confirmation before running the cmdlet.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: ''
+SupportsWildcards: false
+Aliases:
+- cf
+ParameterSets:
+- Name: (All)
+  Position: Named
+  IsRequired: false
+  ValueFromPipeline: false
+  ValueFromPipelineByPropertyName: false
+  ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Document
+
+The MarkdigDocument wrapper to modify
+
+```yaml
+Type: MarkdigDocument
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -58,33 +112,12 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -First
+### -Language
 
-The number of objects to select from the beginning of the collection of codeblocks
-
-```yaml
-Type: System.Int32
-DefaultValue: 0
-SupportsWildcards: false
-Aliases: []
-ParameterSets:
-- Name: (All)
-  Position: Named
-  IsRequired: false
-  ValueFromPipeline: false
-  ValueFromPipelineByPropertyName: false
-  ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -Index
-
-Select codeblocks from the collection by their indexes
+The fence's info string (typically the language name)
 
 ```yaml
-Type: System.Int32[]
+Type: System.String
 DefaultValue: ''
 SupportsWildcards: false
 Aliases: []
@@ -100,13 +133,13 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Last
+### -PassThru
 
-The number of objects to select from the end of the collection of codeblocks
+Pass through the MarkdigDocument on the pipeline
 
 ```yaml
-Type: System.Int32
-DefaultValue: 0
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -121,13 +154,14 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -Skip
+### -Position
 
-The number of objects to skip from the beginning of the selection
+Position (0-based block index) to insert the fenced code block.
+-1 or omitting appends at the end.
 
 ```yaml
 Type: System.Int32
-DefaultValue: 0
+DefaultValue: -1
 SupportsWildcards: false
 Aliases: []
 ParameterSets:
@@ -142,36 +176,16 @@ AcceptedValues: []
 HelpMessage: ''
 ```
 
-### -SkipIndex
+### -WhatIf
 
-Skip codeblocks from the collection by their indexes
+Runs the command in a mode that only reports what would happen without performing the actions.
 
 ```yaml
-Type: System.Int32[]
+Type: System.Management.Automation.SwitchParameter
 DefaultValue: ''
 SupportsWildcards: false
-Aliases: []
-ParameterSets:
-- Name: (All)
-  Position: Named
-  IsRequired: false
-  ValueFromPipeline: false
-  ValueFromPipelineByPropertyName: false
-  ValueFromRemainingArguments: false
-DontShow: false
-AcceptedValues: []
-HelpMessage: ''
-```
-
-### -SkipLast
-
-The number of objects to skip from the end of the selection
-
-```yaml
-Type: System.Int32
-DefaultValue: 0
-SupportsWildcards: false
-Aliases: []
+Aliases:
+- wi
 ParameterSets:
 - Name: (All)
   Position: Named
@@ -193,7 +207,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## INPUTS
 
-### System.Object
+### MarkdigDocument
 
 {{ Fill in the Description }}
 

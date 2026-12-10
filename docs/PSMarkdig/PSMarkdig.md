@@ -18,6 +18,10 @@ Manage markdown content using the Markdig library. Provides pipeline-safe wrappe
 
 ## PSMarkdig
 
+### [Add-MarkdownFencedCodeBlock](Add-MarkdownFencedCodeBlock.md)
+
+Add a new fenced code block to a parsed markdown document.
+
 ### [Add-MarkdownHeadingBlock](Add-MarkdownHeadingBlock.md)
 
 Add a new heading to a parsed markdown document.
@@ -26,6 +30,10 @@ Add a new heading to a parsed markdown document.
 
 Insert a new YAML front matter block into a document that doesn't have one
 
+### [ConvertFrom-MarkdownFencedCodeBlock](ConvertFrom-MarkdownFencedCodeBlock.md)
+
+Convert a fenced code block into its code content.
+
 ### [ConvertFrom-MarkdownHeadingBlock](ConvertFrom-MarkdownHeadingBlock.md)
 
 Convert a heading block's inline content into plain text.
@@ -33,6 +41,10 @@ Convert a heading block's inline content into plain text.
 ### [ConvertFrom-MarkdownYamlFrontMatterBlock](ConvertFrom-MarkdownYamlFrontMatterBlock.md)
 
 Convert a front matter block into an object
+
+### [ConvertTo-MarkdownFencedCodeBlock](ConvertTo-MarkdownFencedCodeBlock.md)
+
+Convert code text into a detached fenced code block.
 
 ### [ConvertTo-MarkdownHeadingBlock](ConvertTo-MarkdownHeadingBlock.md)
 
@@ -50,6 +62,10 @@ Write a [MarkdigDocument] back to a Markdown file (write-back / round trip).
 
 Parse markdown from the pipeline or a file into a [MarkdigDocument] wrapper.
 
+### [Remove-MarkdownFencedCodeBlock](Remove-MarkdownFencedCodeBlock.md)
+
+Remove a fenced code block from the document AST.
+
 ### [Remove-MarkdownHeadingBlock](Remove-MarkdownHeadingBlock.md)
 
 Remove a heading from the document AST.
@@ -58,9 +74,9 @@ Remove a heading from the document AST.
 
 Delete the YAML frontmatter block from the document
 
-### [Select-FencedCodeBlock](Select-FencedCodeBlock.md)
+### [Select-MarkdownFencedCodeBlock](Select-MarkdownFencedCodeBlock.md)
 
-Select the `Markdig.Syntax.FencedCodeBlock`s from the given object
+Get fenced code blocks from a parsed markdown document.
 
 ### [Select-MarkdownHeadingBlock](Select-MarkdownHeadingBlock.md)
 
@@ -70,6 +86,10 @@ Get heading blocks from a parsed markdown document.
 
 Return an object representing the Yaml Frontmatter of the given markdown document
 
+### [Set-MarkdownFencedCodeBlock](Set-MarkdownFencedCodeBlock.md)
+
+Overwrite an existing fenced code block's code content and language.
+
 ### [Set-MarkdownHeadingBlock](Set-MarkdownHeadingBlock.md)
 
 Overwrite an existing heading's level and text.
@@ -77,6 +97,10 @@ Overwrite an existing heading's level and text.
 ### [Set-MarkdownYamlFrontMatterBlock](Set-MarkdownYamlFrontMatterBlock.md)
 
 Replace the YAML Frontmatter with the given object
+
+### [Update-MarkdownFencedCodeBlock](Update-MarkdownFencedCodeBlock.md)
+
+Modify an existing fenced code block's code content and/or language.
 
 ### [Update-MarkdownHeadingBlock](Update-MarkdownHeadingBlock.md)
 
