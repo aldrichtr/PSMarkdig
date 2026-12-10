@@ -16,9 +16,9 @@ function ConvertFrom-MarkdownListBlock {
 
     Unlike ConvertFrom-MarkdownHeadingBlock's inline walker, this recurses into any
     ContainerInline (e.g. EmphasisInline for *italic*/**bold**) instead of reading its
-    .Content directly - PowerShell resolves an unrecognized .Content access on a
+    Content property directly - PowerShell resolves an unrecognized Content access on a
     ContainerInline by enumerating its children and collecting each child's own
-    .Content, which happens to produce a plausible-looking string for a single level of
+    Content, which happens to produce a plausible-looking string for a single level of
     nesting but silently returns the children's un-joined values (stringified as
     'System.Object[]') for anything nested two levels deep.
   .EXAMPLE
