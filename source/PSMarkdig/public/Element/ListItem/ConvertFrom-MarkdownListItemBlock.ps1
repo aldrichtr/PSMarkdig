@@ -24,10 +24,11 @@ function ConvertFrom-MarkdownListItemBlock {
   #>
   [CmdletBinding()]
   param(
+    # The ListItemBlock, wrapped in a MarkdigElement (see ADR-0015)
     [Parameter(
       ValueFromPipeline
     )]
-    [ListItemBlock]$ListItem,
+    [MarkdigElement]$ListItem,
 
     # Return the text only without link markup
     [Parameter()]
@@ -39,7 +40,8 @@ function ConvertFrom-MarkdownListItemBlock {
   process {
     $itemText = ''
 
-    $paragraph = $ListItem[0]
+    $rawItem = $ListItem.Element
+    $paragraph = $rawItem[0]
     if ($null -ne $paragraph -and $paragraph -is [ParagraphBlock] -and $null -ne $paragraph.Inline) {
       $child = $paragraph.Inline.FirstChild
       while ($null -ne $child) {

@@ -29,11 +29,11 @@ function ConvertFrom-MarkdownListBlock {
   #>
   [CmdletBinding()]
   param(
-    # The ListBlock to convert
+    # The ListBlock (wrapped in a MarkdigElement, see ADR-0015) to convert
     [Parameter(
       ValueFromPipeline
     )]
-    [ListBlock]$List,
+    [MarkdigElement]$List,
 
     # Return the link text only, without recreating markdown link syntax
     [Parameter()]
@@ -77,7 +77,9 @@ function ConvertFrom-MarkdownListBlock {
     }
   }
   process {
-    $items = foreach ($item in $List) {
+    $listBlock = $List.Element
+
+    $items = foreach ($item in $listBlock) {
       $paragraph = $item[0]
       if ($null -ne $paragraph -and $paragraph -is [ParagraphBlock] -and $null -ne $paragraph.Inline) {
         Convert-InlineChainToText -Inline $paragraph.Inline -NoLink:$NoLink
@@ -87,11 +89,11 @@ function ConvertFrom-MarkdownListBlock {
     }
 
     $listInfo = @{
-      IsOrdered        = $List.IsOrdered
-      BulletType       = $List.BulletType
-      OrderedStart     = $List.OrderedStart
-      OrderedDelimiter = $List.OrderedDelimiter
-      IsLoose          = $List.IsLoose
+      IsOrdered        = $listBlock.IsOrdered
+      BulletType       = $listBlock.BulletType
+      OrderedStart     = $listBlock.OrderedStart
+      OrderedDelimiter = $listBlock.OrderedDelimiter
+      IsLoose          = $listBlock.IsLoose
       Items            = @($items)
     }
 

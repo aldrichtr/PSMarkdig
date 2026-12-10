@@ -3,33 +3,16 @@ Describe 'Add-MarkdownListItemBlock' -Tags @('unit') {
   BeforeAll {
     function Get-FirstList {
       param($Document)
-      # Select-MarkdigDescendant -Type 'Markdig.Syntax.ListBlock' can return exactly one
-      # match, which (like the bug documented in Select-MarkdownListItemBlock) gets
-      # unrolled by the pipeline since ListBlock is itself a ContainerBlock/IEnumerable.
-      # Request all descendants (never a single scalar ContainerBlock result) and filter
-      # by type ourselves instead, so these tests do not depend on that fix landing.
-      $all = Select-MarkdigDescendant -Element $Document
-      $found = $null
-      foreach ($d in $all) {
-        if ($d -is [Markdig.Syntax.ListBlock]) { $found = $d; break }
-      }
-      , $found
+      $Document | Select-MarkdownListBlock | Select-Object -First 1
     }
 
     function Get-SingleTaskListItem {
-      # Select-MarkdownListItemBlock -TaskList can return exactly one ListItemBlock.
-      # ListItemBlock is itself a ContainerBlock/IEnumerable: not just piping/@(...), but
-      # even `foreach ($x in (Call-Function))` enumerates a scalar IEnumerable result
-      # directly (the comma operator only guards assignment/pipeline flattening, not an
-      # explicit foreach over the call). A plain assignment does not unroll it, so check
-      # the assigned variable's own type first and only foreach over it when it is
-      # actually a collection of more than one item.
       param($Document)
       $result = Select-MarkdownListItemBlock -Element $Document -TaskList
       if ($null -eq $result) {
         return [PSCustomObject]@{ Count = 0; Item = $null }
       }
-      if ($result -is [Markdig.Syntax.ListItemBlock]) {
+      if ($result -is [MarkdigElement]) {
         return [PSCustomObject]@{ Count = 1; Item = $result }
       }
       $found = $null
@@ -106,7 +89,7 @@ Describe 'Add-MarkdownListItemBlock' -Tags @('unit') {
 
       $found = Get-SingleTaskListItem $doc
       $found.Count | Should-Be 1
-      $task = Get-MarkdigListItemTask -ListItem $found.Item
+      $task = Get-MarkdigListItemTask -ListItem $found.Item.Element
       $task.Checked | Should-BeTrue
     }
 
@@ -117,18 +100,19 @@ Describe 'Add-MarkdownListItemBlock' -Tags @('unit') {
 
       $found = Get-SingleTaskListItem $doc
       $found.Count | Should-Be 1
-      $task = Get-MarkdigListItemTask -ListItem $found.Item
+      $task = Get-MarkdigListItemTask -ListItem $found.Item.Element
       $task.Checked | Should-BeFalse
     }
   }
 
   Context 'When using -PassThru' {
-    It 'Should return the new ListItemBlock' {
+    It 'Should return the new MarkdigElement' {
       $doc = Import-Markdown -Content '- Item One'
       $list = Get-FirstList $doc
       $result = Add-MarkdownListItemBlock -List $list -Text 'Item Two' -PassThru -Confirm:$false
 
-      Should-HaveType -Actual $result -Expected ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $result -Expected ([MarkdigElement])
+      Should-HaveType -Actual $result.Element -Expected ([Markdig.Syntax.ListItemBlock])
     }
 
     It 'Should not return anything without -PassThru' {
@@ -157,7 +141,7 @@ Describe 'Add-MarkdownListItemBlock' -Tags @('unit') {
       $list = Get-FirstList $doc
       Add-MarkdownListItemBlock -List $list -Text 'Item Two' -WhatIf
 
-      $list.Count | Should-Be 1
+      $list.Element.Count | Should-Be 1
     }
   }
 }

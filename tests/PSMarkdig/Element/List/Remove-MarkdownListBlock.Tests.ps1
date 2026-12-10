@@ -20,17 +20,8 @@ Some text.
     BeforeAll {
       $doc = Import-Markdown -Content $markdown
       $originalCount = $doc.Ast.Count
-      # Array-index into the result rather than Where-Object: ListBlock is itself
-      # IEnumerable, so a cmdlet (e.g. Where-Object) re-emitting a single matched
-      # ListBlock would unroll it into its ListItemBlock children on output.
       $lists = $doc | Select-MarkdownListBlock
       $unorderedList = $lists[0]
-      # Pass as an argument, not piped: piping a *stored* ListBlock variable
-      # (`$unorderedList | Remove-MarkdownListBlock`) would unroll it into its
-      # ListItemBlock children before the function ever saw it, because the
-      # pipe operator enumerates any IEnumerable left-hand value - this is
-      # standard PowerShell pipe semantics, not something the function can
-      # guard against. See Remove-MarkdownListBlock's .NOTES.
       Remove-MarkdownListBlock -List $unorderedList
     }
 
@@ -39,10 +30,8 @@ Some text.
     }
 
     It 'Should no longer contain the unordered list' {
-      # Only one list remains, so Select-MarkdownListBlock now returns a scalar
-      # ListBlock - check its properties directly, don't wrap it in @() first.
       $remaining = $doc | Select-MarkdownListBlock
-      $remaining.IsOrdered | Should-BeTrue
+      $remaining.Element.IsOrdered | Should-BeTrue
     }
   }
 

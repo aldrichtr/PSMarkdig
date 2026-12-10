@@ -19,7 +19,7 @@ function ConvertTo-MarkdownListItemBlock {
     PS> $item = 'Buy milk' | ConvertTo-MarkdownListItemBlock -TaskList -Checked
   #>
   [CmdletBinding()]
-  [OutputType([Markdig.Syntax.ListItemBlock])]
+  [OutputType([MarkdigElement])]
   param(
     # The list item's text
     [Parameter(
@@ -73,13 +73,14 @@ function ConvertTo-MarkdownListItemBlock {
         # Detach from its (single-item) parent ListBlock, then detach that
         # list from the document - leaving the ListItemBlock itself the
         # only thing returned.
-        $newList = $newItem.Parent
-        $null = $newList.Remove($newItem)
+        $newItemBlock = $newItem.Element
+        $newList = $newItemBlock.Parent
+        $null = $newList.Remove($newItemBlock)
         $null = $newDoc.Ast.Remove($newList)
 
-        # ListItemBlock is a ContainerBlock (IList<Block>/IEnumerable); emitting it bare
-        # would let PowerShell's pipeline unroll it into its own children.
-        , $newItem
+        # Detached from its throwaway parse document - there is no real owning
+        # MarkdigDocument for this element, so Document is $null (see ADR-0015).
+        [MarkdigElement]::new($newItemBlock, $null)
       }
     }
   }

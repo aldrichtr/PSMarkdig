@@ -1,6 +1,6 @@
 # 0015. `MarkdigElement` wrapper for enumerable Markdig block/inline types
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-09
 - Deciders: aldrichtr (via agent session)
 
@@ -70,10 +70,10 @@ see Alternatives): keeps the wrapper itself free of per-Group boilerplate; a Gro
 still provide type safety at the PowerShell layer by checking `.Element -is [Markdig.Syntax.ListBlock]` (or
 whichever concrete type that Group owns) rather than relying on the wrapper's own declared type.
 
-This is a design decision, not yet implemented. It supersedes ADR-0014's comma-wrap/foreach-guard pattern
-for enumerable Markdig types going forward, and is intended to be retrofitted onto the already-merged
-`MarkdownListBlock` and `MarkdownListItemBlock` Groups when implemented (not left as dead code alongside the
-new wrapper).
+This is a design decision now fully implemented: `MarkdigElement`
+(`source/PSMarkdig/classes/MarkdigElement.ps1`) superseded ADR-0014's comma-wrap/foreach-guard pattern for
+enumerable Markdig types, and was retrofitted onto the already-merged `MarkdownListBlock` and
+`MarkdownListItemBlock` Groups rather than left as dead code alongside the new wrapper.
 
 ## Consequences
 
@@ -90,14 +90,16 @@ new wrapper).
 - Non-enumerable Markdig types (`HeadingBlock`, `FencedCodeBlock`'s own scalar properties, etc.) are
   unaffected and keep returning/accepting the raw type directly - the wrapper is only introduced where the
   underlying type is itself enumerable.
-- Retrofitting `MarkdownListBlock`/`MarkdownListItemBlock` is itself a non-trivial follow-up: every public
-  function in both Groups (14 functions across 11 files) and their tests need to switch from the raw type to
-  `MarkdigElement`, and the scattered ADR-0014 comma-wrap comments/guards can then be deleted. Tracked as a
-  `docs/ROADMAP.md` "Design and refactoring" Topic; not done as part of landing this ADR.
-- `ConvertTo-Markdown*Block` functions that currently detach a freshly-parsed element from its throwaway
-  document (see `ConvertTo-MarkdownListBlock.ps1`, `ConvertTo-MarkdownListItemBlock.ps1`) need to decide
-  what `MarkdigElement.Document` should hold for a detached element with no real owning document - likely
-  `$null` or the throwaway document, to be settled during implementation.
+- Retrofitting `MarkdownListBlock`/`MarkdownListItemBlock` was a non-trivial follow-up: every public
+  function in both Groups (14 functions across 11 files) and their tests switched from the raw type to
+  `MarkdigElement`; the scattered ADR-0014 comma-wrap comments/guards were already gone from those files by
+  the time of the retrofit (ADR-0014 itself stays, since `Select-MarkdigDescendant` - the shared private
+  helper - still comma-wraps its own emission for every caller, including Groups not yet retrofitted onto
+  `MarkdigElement`).
+- `ConvertTo-Markdown*Block` functions that detach a freshly-parsed element from its throwaway document (see
+  `ConvertTo-MarkdownListBlock.ps1`, `ConvertTo-MarkdownListItemBlock.ps1`) set `MarkdigElement.Document` to
+  `$null` for the detached element, since the throwaway document is discarded and has no real owner; callers
+  that need a document (e.g. `Add-MarkdownListItemBlock`) pass the real one explicitly.
 
 ## Alternatives considered
 

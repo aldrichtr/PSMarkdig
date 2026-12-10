@@ -8,11 +8,12 @@ function ConvertTo-MarkdownListBlock {
   .DESCRIPTION
     Builds markdown source text for the given items (ordered or unordered, with the
     given bullet/delimiter/start number/looseness), parses it, and returns the
-    resulting detached Markdig.Syntax.ListBlock. The returned block is not attached to
-    any document - use Add-MarkdownListBlock to insert it into one, or splice it into
-    an AST directly. Mirrors ConvertTo-MarkdownHeadingBlock's detached-block pattern;
-    direct construction of ListBlock/ListItemBlock produces incorrectly rendered
-    output, so this reparses generated source the same way Add-MarkdownListBlock does.
+    resulting detached Markdig.Syntax.ListBlock wrapped in a [MarkdigElement] (see
+    ADR-0015). The returned block is not attached to any document - use
+    Add-MarkdownListBlock to insert it into one, or splice it into an AST directly.
+    Mirrors ConvertTo-MarkdownHeadingBlock's detached-block pattern; direct
+    construction of ListBlock/ListItemBlock produces incorrectly rendered output, so
+    this reparses generated source the same way Add-MarkdownListBlock does.
   .EXAMPLE
     PS> $list = ConvertTo-MarkdownListBlock -Items 'First', 'Second', 'Third'
 
@@ -20,7 +21,7 @@ function ConvertTo-MarkdownListBlock {
     PS> $list = ConvertTo-MarkdownListBlock -Items 'First', 'Second' -Ordered -StartNumber 3
   #>
   [CmdletBinding()]
-  [OutputType([Markdig.Syntax.ListBlock])]
+  [OutputType([MarkdigElement])]
   param(
     # The text of each list item, in order
     [Parameter(
@@ -103,11 +104,10 @@ function ConvertTo-MarkdownListBlock {
       }
 
       if ($null -ne $newList) {
-        $null = $newDoc.Ast.Remove($newList)
-        # $newList is itself IEnumerable<Block> (ListBlock : ContainerBlock : IList<Block>), so a
-        # bare re-emission would be unrolled into its ListItemBlock children by PowerShell's
-        # pipeline output processing. Comma-wrap to emit it as a single scalar object (ADR-0014).
-        ,$newList
+        $null = $newDoc.Ast.Remove($newList.Element)
+        # Detached from its throwaway parse document - there is no real owning
+        # MarkdigDocument for this element, so Document is $null (see ADR-0015).
+        [MarkdigElement]::new($newList.Element, $null)
       }
     }
   }

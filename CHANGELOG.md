@@ -42,14 +42,19 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   (`IsOrdered`, `BulletType`, `OrderedStart`/`OrderedDelimiter`, `IsLoose`) rather than individual list
   items (see `MarkdownListItemBlock`), using a reparse-and-splice construction for `Add`/`Set`/`ConvertTo`
   and in-place mutation for `Update` so ordered-list numbering round-trips correctly through Markdig's
-  `Roundtrip.ListRenderer`. See [ADR-0014](docs/adr/0014-comma-wrap-enumerable-single-matches.md) for the
-  enumerable-`ListBlock` comma-wrap pitfall this Group's functions guard against.
+  `Roundtrip.ListRenderer`.
 - Full `MarkdownListItemBlock` element support: `Select-MarkdownListItemBlock`, `Add-MarkdownListItemBlock`
   (alias `Add-MarkdownListItem`), `Remove-MarkdownListItemBlock`, `Update-MarkdownListItemBlock`,
   `Set-MarkdownListItemBlock`, `ConvertFrom-MarkdownListItemBlock`, `ConvertTo-MarkdownListItemBlock`.
   Covers individual list-item content and task-list `-Checked`/`-Unchecked` state, including ordered and
-  unordered items and the trailing `LineBreakInline` bookkeeping needed for correct roundtrip rendering
-  when items are added, removed, or edited within a list.
+  unordered items and the trailing `LineBreakInline` bookkeeping needed for correct roundtrip rendering when
+  items are added, removed, or edited within a list.
+- `MarkdigElement` wrapper class (`source/PSMarkdig/classes/MarkdigElement.ps1`), mirroring
+  `MarkdigDocument`'s existing non-enumerable-wrapper pattern: a single generic, reusable wrapper for any
+  Markdig block/inline type that is itself `IEnumerable` (`ContainerBlock`, `ContainerInline`), closing the
+  pipeline-unroll hazard by construction, including the pipe-a-captured-variable case that ADR-0014's
+  comma-wrap pattern could not close. See
+  [ADR-0015](docs/adr/0015-markdigelement-wrapper-for-enumerable-elements.md).
 
 ### Changed
 
@@ -59,6 +64,9 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   removed.
 - Built module emits explicit public-only `FunctionsToExport`.
 - Markdig loading via `RequiredAssemblies` (no second `Import-DependentLibrary`); dropped Markdig 1.1.2.
+- `MarkdownListBlock` and `MarkdownListItemBlock` functions now accept and return `[MarkdigElement]` instead
+  of the raw `ListBlock`/`ListItemBlock`, superseding ADR-0014's comma-wrap/foreach-guard pattern for these
+  two Groups (see [ADR-0015](docs/adr/0015-markdigelement-wrapper-for-enumerable-elements.md)).
 
 ### Fixed
 
@@ -76,10 +84,17 @@ tag + commits-since + short SHA (see `AGENTS.md`).
 - `Add-MarkdownHeadingBlock` built its blank-line separator with `[StringSlice]::Empty`, whose `NewLine` is
   `None`, so the inserted heading never actually landed on its own line in roundtrip output. The separator
   now carries a real line ending.
+- `ConvertFrom-`, `Remove-`, `Set-`, and `Update-MarkdownListItemBlock` reassigned a local variable whose
+  name differed from the `[MarkdigElement]$ListItem` parameter only by case (PowerShell variable names are
+  case-insensitive), so assigning the unwrapped raw `ListItemBlock` into it threw a cast exception at
+  runtime. Found and fixed while retrofitting these functions for `MarkdigElement`.
 
 ### Breaking
 
 - `Set-MarkdownHeading` is removed (no alias); its in-place behavior moved to `Update-MarkdownHeadingBlock`.
   Use `Set-MarkdownHeadingBlock` for overwrite semantics instead.
+- `MarkdownListBlock`/`MarkdownListItemBlock` functions' `-List`/`-ListItem` (and other affected) parameters
+  now take `[MarkdigElement]` instead of the raw `Markdig.Syntax.ListBlock`/`ListItemBlock`; see
+  [ADR-0015](docs/adr/0015-markdigelement-wrapper-for-enumerable-elements.md).
 
 ## [0.1.0] - Unreleased

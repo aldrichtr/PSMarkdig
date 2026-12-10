@@ -26,14 +26,15 @@ function Set-MarkdownListItemBlock {
     # Replace the first task-list item's text and mark it checked
   #>
   [CmdletBinding(SupportsShouldProcess)]
+  [OutputType([MarkdigElement])]
   param(
-    # The ListItemBlock to overwrite
+    # The ListItemBlock to overwrite, wrapped in a MarkdigElement (see ADR-0015)
     [Parameter(
       Mandatory,
       Position = 0,
       ValueFromPipeline
     )]
-    [ListItemBlock]$ListItem,
+    [MarkdigElement]$ListItem,
 
     # The MarkdigDocument that contains this list item
     [Parameter(Mandatory)]
@@ -60,13 +61,14 @@ function Set-MarkdownListItemBlock {
     Write-Debug "`n$('-' * 80)`n-- Begin $($MyInvocation.MyCommand.Name)`n$('-' * 80)"
   }
   process {
-    $description = "List item at line $($ListItem.Line)"
+    $rawItem = $ListItem.Element
+    $description = "List item at line $($rawItem.Line)"
     $isTask = $TaskList -or $Checked
 
     if ($PSCmdlet.ShouldProcess($description, 'Set list item')) {
       Write-Debug "Setting list item text to '$Text' (TaskList=$isTask, Checked=$([bool]$Checked))"
 
-      $paragraph = $ListItem[0]
+      $paragraph = $rawItem[0]
       $hadTrailingLineBreak = $null -ne $paragraph -and $paragraph -is [ParagraphBlock] -and
         $null -ne $paragraph.Inline -and $paragraph.Inline.LastChild -is [LineBreakInline]
 
@@ -89,15 +91,13 @@ function Set-MarkdownListItemBlock {
 
       if ($null -eq $paragraph -or $paragraph -isnot [ParagraphBlock]) {
         $paragraph = [ParagraphBlock]::new([Markdig.Parsers.ParagraphBlockParser]::new())
-        [void]$ListItem.Add($paragraph)
+        [void]$rawItem.Add($paragraph)
       }
       $paragraph.Inline = $container
     }
 
     if ($PassThru) {
-      # ListItemBlock is a ContainerBlock (IList<Block>/IEnumerable); emitting it bare
-      # would let PowerShell's pipeline unroll it into its own children.
-      , $ListItem
+      [MarkdigElement]::new($rawItem, $ListItem.Document)
     }
   }
   end {

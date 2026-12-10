@@ -25,14 +25,15 @@ function Set-MarkdownListBlock {
     # Replace a list's items and convert it to an ordered list
   #>
   [CmdletBinding(SupportsShouldProcess)]
+  [OutputType([MarkdigElement])]
   param(
-    # The ListBlock to overwrite
+    # The ListBlock to overwrite, wrapped in a MarkdigElement (see ADR-0015)
     [Parameter(
       Mandatory,
       Position = 0,
       ValueFromPipeline
     )]
-    [ListBlock]$List,
+    [MarkdigElement]$List,
 
     # The MarkdigDocument that contains this list
     [Parameter(Mandatory)]
@@ -72,14 +73,15 @@ function Set-MarkdownListBlock {
     Write-Debug "`n$('-' * 80)`n-- Begin $($MyInvocation.MyCommand.Name)`n$('-' * 80)"
   }
   process {
-    $position = $Document.Ast.IndexOf($List)
+    $oldList = $List.Element
+    $position = $Document.Ast.IndexOf($oldList)
     if ($position -lt 0) {
       $PSCmdlet.ThrowTerminatingError(
         [System.Management.Automation.ErrorRecord]::new(
           [System.ArgumentException]::new('The given List was not found in -Document.'),
           'MarkdownListBlockNotInDocument',
           [System.Management.Automation.ErrorCategory]::InvalidArgument,
-          $List
+          $oldList
         ))
     }
 
@@ -122,17 +124,14 @@ function Set-MarkdownListBlock {
       }
 
       if ($null -ne $newList) {
-        $description = "list of $($List.Count) item(s) at line $($List.Line)"
+        $description = "list of $($oldList.Count) item(s) at line $($oldList.Line)"
         if ($PSCmdlet.ShouldProcess($description, 'Set list')) {
-          $null = $newDoc.Ast.Remove($newList)
-          $null = $Document.Ast.Remove($List)
-          $null = $Document.Ast.Insert($position, $newList)
+          $null = $newDoc.Ast.Remove($newList.Element)
+          $null = $Document.Ast.Remove($oldList)
+          $null = $Document.Ast.Insert($position, $newList.Element)
 
           if ($PassThru) {
-            # $newList is itself IEnumerable<Block> (ListBlock : ContainerBlock : IList<Block>), so
-            # a bare re-emission would be unrolled into its ListItemBlock children by PowerShell's
-            # pipeline output processing. Comma-wrap to emit it as a single scalar object (ADR-0014).
-            ,$newList
+            [MarkdigElement]::new($newList.Element, $Document)
           }
         }
       }

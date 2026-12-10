@@ -27,14 +27,15 @@ function Update-MarkdownListItemBlock {
     # Change the text of the first list item
   #>
   [CmdletBinding(SupportsShouldProcess)]
+  [OutputType([MarkdigElement])]
   param(
-    # The ListItemBlock to modify
+    # The ListItemBlock to modify, wrapped in a MarkdigElement (see ADR-0015)
     [Parameter(
       Mandatory,
       Position = 0,
       ValueFromPipeline
     )]
-    [ListItemBlock]$ListItem,
+    [MarkdigElement]$ListItem,
 
     # The MarkdigDocument that contains this list item
     [Parameter(Mandatory)]
@@ -60,16 +61,17 @@ function Update-MarkdownListItemBlock {
     Write-Debug "`n$('-' * 80)`n-- Begin $($MyInvocation.MyCommand.Name)`n$('-' * 80)"
   }
   process {
-    $description = "List item at line $($ListItem.Line)"
+    $rawItem = $ListItem.Element
+    $description = "List item at line $($rawItem.Line)"
 
     if ($PSCmdlet.ShouldProcess($description, 'Modify list item')) {
-      $paragraph = $ListItem[0]
+      $paragraph = $rawItem[0]
 
       if ($PSBoundParameters.ContainsKey('Text')) {
         if ($null -ne $paragraph -and $paragraph -is [ParagraphBlock] -and $null -ne $paragraph.Inline) {
           Write-Debug "Changing list item text to '$Text'"
 
-          $task = Get-MarkdigListItemTask -ListItem $ListItem
+          $task = Get-MarkdigListItemTask -ListItem $rawItem
           $hadTrailingLineBreak = $paragraph.Inline.LastChild -is [LineBreakInline]
 
           $container = [ContainerInline]::new()
@@ -95,7 +97,7 @@ function Update-MarkdownListItemBlock {
       }
 
       if ($Checked -or $Unchecked) {
-        $task = Get-MarkdigListItemTask -ListItem $ListItem
+        $task = Get-MarkdigListItemTask -ListItem $rawItem
         if ($null -ne $task) {
           $task.Checked = [bool]$Checked
           Write-Debug "Set task-list item Checked = $($task.Checked)"
@@ -106,9 +108,7 @@ function Update-MarkdownListItemBlock {
     }
 
     if ($PassThru) {
-      # ListItemBlock is a ContainerBlock (IList<Block>/IEnumerable); emitting it bare
-      # would let PowerShell's pipeline unroll it into its own children.
-      , $ListItem
+      [MarkdigElement]::new($rawItem, $ListItem.Document)
     }
   }
   end {
