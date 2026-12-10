@@ -74,7 +74,16 @@ function Select-MarkdigDescendant {
 
       # Create the template method so we can use it on our element
       $method = $descendants.MakeGenericMethod($objectType)
-      $method.Invoke($objExtensions, @(, $mdObject))
+      $items = $method.Invoke($objExtensions, @(, $mdObject))
+      # Wrap each match with the unary comma operator before emitting it: a match that is itself
+      # enumerable (e.g. ListBlock implements IList<Block>) would otherwise be unrolled a second
+      # time by PowerShell's own pipeline output machinery. `Write-Output -NoEnumerate` looks like
+      # the fix but changes behavior for direct variable-assignment callers too (wraps even
+      # non-enumerable single results in a List<object>); the comma operator only affects this one
+      # value, in both the piped and the direct-assignment case.
+      foreach ($item in $items) {
+        ,$item
+      }
     }
   }
   end {

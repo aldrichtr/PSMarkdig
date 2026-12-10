@@ -291,14 +291,14 @@ The following Elements are scheduled to be added to PSMarkdig
   - [x] Set-MarkdownFencedCodeBlock
   - [x] ConvertFrom-MarkdownFencedCodeBlock
   - [x] ConvertTo-MarkdownFencedCodeBlock
-- [ ] MarkdownListBlock
-  - [ ] Select-MarkdownListBlock
-  - [ ] Add-MarkdownListBlock
-  - [ ] Remove-MarkdownListBlock
-  - [ ] Update-MarkdownListBlock
-  - [ ] Set-MarkdownListBlock
-  - [ ] ConvertFrom-MarkdownListBlock
-  - [ ] ConvertTo-MarkdownListBlock
+- [x] MarkdownListBlock
+  - [x] Select-MarkdownListBlock
+  - [x] Add-MarkdownListBlock
+  - [x] Remove-MarkdownListBlock
+  - [x] Update-MarkdownListBlock
+  - [x] Set-MarkdownListBlock
+  - [x] ConvertFrom-MarkdownListBlock
+  - [x] ConvertTo-MarkdownListBlock
 - [ ] MarkdownListItemBlock
   - `Add-MarkdownListItem` named in `AGENTS.md` conventions; not implemented
   - [ ] Select-MarkdownListItemBlock

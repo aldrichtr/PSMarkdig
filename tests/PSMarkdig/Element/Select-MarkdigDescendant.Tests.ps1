@@ -76,4 +76,49 @@ Get-Process
       { Select-MarkdigDescendant 'just a string' } | Should-Throw
     }
   }
+
+  Context 'When the matched type is itself enumerable (e.g. ListBlock implements IList<Block>)' {
+    BeforeAll {
+      $listDoc = Import-Markdown -Content "- List item 1`n- List item 2"
+
+      # Accumulates each pipeline value with the comma operator so appending to the array
+      # doesn't itself re-introduce a second unroll; this isolates what Select-MarkdigDescendant
+      # itself hands to a ValueFromPipeline consumer, which is how a caller like
+      # Select-MarkdownListBlock will bind it.
+      function Test-Consumer {
+        param([Parameter(ValueFromPipeline)]$Item)
+        begin { $script:consumed = @() }
+        process { $script:consumed += , $Item }
+      }
+    }
+
+    It 'Should return exactly one ListBlock, not its unrolled ListItemBlock children, when captured via direct assignment' {
+      # NOTE: don't wrap $result in @() here - ListBlock is itself IEnumerable<ListItemBlock>,
+      # so @() would unroll a correctly-returned scalar ListBlock into its own children. Asserting
+      # the scalar type directly is the actual regression check: before the fix, $result would be
+      # an Object[] of 2 ListItemBlocks instead of a single ListBlock.
+      $result = $listDoc | Select-MarkdigDescendant -Type 'ListBlock'
+      Should-HaveType -Actual $result -Expected ([Markdig.Syntax.ListBlock])
+    }
+
+    It 'Should bind exactly one ListBlock to a downstream pipeline parameter, not its unrolled ListItemBlock children' {
+      $listDoc | Select-MarkdigDescendant -Type 'ListBlock' | Test-Consumer
+      $script:consumed.Count | Should-Be 1
+      Should-HaveType -Actual $script:consumed[0] -Expected ([Markdig.Syntax.ListBlock])
+    }
+
+    It 'Should not change behavior for non-enumerable single matches captured via direct assignment' {
+      $headingDoc = Import-Markdown -Content '# Heading'
+      $result = $headingDoc | Select-MarkdigDescendant -Type 'HeadingBlock'
+      @($result).Count | Should-Be 1
+      Should-HaveType -Actual (@($result)[0]) -Expected ([Markdig.Syntax.HeadingBlock])
+    }
+
+    It 'Should return two separate ListBlock elements, not their combined ListItemBlock children, for a document with two lists' {
+      $twoListDoc = Import-Markdown -Content "- A`n- B`n`n1. C`n2. D"
+      $result = $twoListDoc | Select-MarkdigDescendant -Type 'ListBlock'
+      @($result).Count | Should-Be 2
+      $result | Should-All { $_ -is [Markdig.Syntax.ListBlock] }
+    }
+  }
 }
