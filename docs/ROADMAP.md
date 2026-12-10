@@ -181,6 +181,22 @@ backlog/priority field exists.
       `-RenderLinkReferences`).
 - [ ] Shared selection helper `-First/-Last/-Skip/-SkipLast/-Index/-SkipIndex` (only
       `Select-FencedCodeBlock` today).
+- [ ] **`MarkdigElement` wrapper for enumerable Markdig block/inline types**, mirroring `MarkdigDocument`
+      (see [ADR-0003](adr/0003-minimal-markdigdocument.md)): `ListBlock`, `ListItemBlock`, and any other
+      `ContainerBlock`/`ContainerInline`-derived type are themselves `IEnumerable`, so PowerShell's pipe
+      operator always unrolls a scalar instance held in a variable the moment it is piped
+      (`$list | Some-Function`) - a caller-side hazard that cannot be fixed inside the receiving function
+      (see [ADR-0014](adr/0014-comma-wrap-enumerable-single-matches.md)'s "Consequences" section).
+      ADR-0014's comma-wrap (`,$item`) only guards the *emission* side and is now hand-duplicated across 11
+      files in the `MarkdownListBlock`/`MarkdownListItemBlock` Groups; it does not protect a caller piping a
+      captured variable. Introduce one generic non-enumerable wrapper class (not a dedicated class per
+      Markdig type) that `Select-*`/`ConvertTo-*` return instead of the raw enumerable block/inline,
+      superseding the scattered comma-wrap/foreach-guard idiom for these two Groups and used by every future
+      Group whose Markdig type is itself enumerable. See
+      [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md) (proposed - design, not yet
+      implemented). **Note:** this affects already-merged code (`MarkdownListBlock` PR #46,
+      `MarkdownListItemBlock` PR #45) and should likely be prioritized ahead of new Groups rather than left
+      at the end of this list - flagged for re-sequencing.
 
 ### Consistency and docs
 
