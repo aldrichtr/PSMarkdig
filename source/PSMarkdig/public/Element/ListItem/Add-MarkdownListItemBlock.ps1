@@ -42,14 +42,15 @@ function Add-MarkdownListItemBlock {
   [CmdletBinding(
     SupportsShouldProcess
   )]
+  [OutputType([MarkdigElement])]
   param(
-    # The ListBlock to add the item to
+    # The ListBlock to add the item to, wrapped in a MarkdigElement (see ADR-0015)
     [Parameter(
       Mandatory,
       Position = 0,
       ValueFromPipeline
     )]
-    [ListBlock]$List,
+    [MarkdigElement]$List,
 
     # The list item's text
     [Parameter(Mandatory)]
@@ -76,13 +77,14 @@ function Add-MarkdownListItemBlock {
     Write-Debug "`n$('-' * 80)`n-- Begin $($MyInvocation.MyCommand.Name)`n$('-' * 80)"
   }
   process {
+    $listBlock = $List.Element
     $isTask = $TaskList -or $Checked
 
     $resolvedPosition = $Position
-    if ($resolvedPosition -lt 0 -or $resolvedPosition -gt $List.Count) {
-      $resolvedPosition = $List.Count
+    if ($resolvedPosition -lt 0 -or $resolvedPosition -gt $listBlock.Count) {
+      $resolvedPosition = $listBlock.Count
     }
-    $isAppend = ($resolvedPosition -eq $List.Count)
+    $isAppend = ($resolvedPosition -eq $listBlock.Count)
 
     # Build the new item's content container, mirroring how the parser lays
     # out a real list item: the space after the bullet (and, for task items,
@@ -114,13 +116,13 @@ function Add-MarkdownListItemBlock {
     $newPara.Inline = $container
     [void]$newItem.Add($newPara)
 
-    if ($List.IsOrdered) {
+    if ($listBlock.IsOrdered) {
       if ($resolvedPosition -gt 0) {
-        $newItem.Order = $List[$resolvedPosition - 1].Order + 1
-      } elseif ($List.Count -gt 0) {
+        $newItem.Order = $listBlock[$resolvedPosition - 1].Order + 1
+      } elseif ($listBlock.Count -gt 0) {
         # Inserting before the current first item; this list is not
         # renumbered - use Update-MarkdownListItemBlock for that.
-        $newItem.Order = [Math]::Max(0, $List[0].Order - 1)
+        $newItem.Order = [Math]::Max(0, $listBlock[0].Order - 1)
       } else {
         $newItem.Order = 1
       }
@@ -132,22 +134,20 @@ function Add-MarkdownListItemBlock {
       # The item that was previously last now has a successor and must gain
       # its own trailing LineBreakInline - the original parse never gives the
       # true last item in a list one, since there's nothing after it.
-      if ($isAppend -and $List.Count -gt 0) {
-        Add-MarkdigListItemLineBreak -ListItem $List[$List.Count - 1]
+      if ($isAppend -and $listBlock.Count -gt 0) {
+        Add-MarkdigListItemLineBreak -ListItem $listBlock[$listBlock.Count - 1]
       }
 
       if ($isAppend) {
-        [void]$List.Add($newItem)
+        [void]$listBlock.Add($newItem)
       } else {
-        [void]$List.Insert($resolvedPosition, $newItem)
+        [void]$listBlock.Insert($resolvedPosition, $newItem)
       }
 
       Write-Debug "Added list item '$Text' at position $(if ($isAppend) { 'end' } else { $resolvedPosition })"
 
       if ($PassThru) {
-        # ListItemBlock is a ContainerBlock (IList<Block>/IEnumerable); emitting it bare
-        # would let PowerShell's pipeline unroll it into its own children.
-        , $newItem
+        [MarkdigElement]::new($newItem, $List.Document)
       }
     }
   }

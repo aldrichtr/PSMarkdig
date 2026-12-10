@@ -15,12 +15,7 @@ Describe 'Update-MarkdownListItemBlock' -Tags @('unit') {
     It 'Should change the text and keep rendering correct' {
       $doc = Import-Markdown -Content "- Item One`n- Item Two`n- Item Three"
       $items = $doc | Select-MarkdownListItemBlock
-      $middle = $null
-      $count = 0
-      foreach ($i in $items) {
-        $count++
-        if ($count -eq 2) { $middle = $i }
-      }
+      $middle = $items[1]
       Update-MarkdownListItemBlock -ListItem $middle -Document $doc -Text 'Changed Item' -Confirm:$false
 
       $rendered = $doc | Write-MarkdownElement
@@ -29,9 +24,7 @@ Describe 'Update-MarkdownListItemBlock' -Tags @('unit') {
 
     It 'Should preserve the trailing line break when updating the non-last item' {
       $doc = Import-Markdown -Content "- Item One`n- Item Two"
-      $items = $doc | Select-MarkdownListItemBlock
-      $first = $null
-      foreach ($i in $items) { $first = $i; break }
+      $first = $doc | Select-MarkdownListItemBlock | Select-Object -First 1
       Update-MarkdownListItemBlock -ListItem $first -Document $doc -Text 'First Changed' -Confirm:$false
 
       $rendered = $doc | Write-MarkdownElement
@@ -41,8 +34,7 @@ Describe 'Update-MarkdownListItemBlock' -Tags @('unit') {
     It 'Should not add a trailing line break when updating the last item' {
       $doc = Import-Markdown -Content "- Item One`n- Item Two"
       $items = $doc | Select-MarkdownListItemBlock
-      $last = $null
-      foreach ($i in $items) { $last = $i }
+      $last = $items[1]
       Update-MarkdownListItemBlock -ListItem $last -Document $doc -Text 'Last Changed' -Confirm:$false
 
       $rendered = $doc | Write-MarkdownElement
@@ -57,7 +49,7 @@ Describe 'Update-MarkdownListItemBlock' -Tags @('unit') {
       Update-MarkdownListItemBlock -ListItem $item -Document $doc -Text 'Updated checked text' -Confirm:$false
 
       $stillTask = $doc | Select-MarkdownListItemBlock -Checked
-      Should-HaveType -Actual $stillTask -Expected ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $stillTask -Expected ([MarkdigElement])
     }
   }
 
@@ -95,12 +87,13 @@ Describe 'Update-MarkdownListItemBlock' -Tags @('unit') {
   }
 
   Context 'When using -PassThru' {
-    It 'Should return the updated ListItemBlock' {
+    It 'Should return the updated MarkdigElement' {
       $doc = Import-Markdown -Content '- Item One'
       $item = $doc | Select-MarkdownListItemBlock
       $result = Update-MarkdownListItemBlock -ListItem $item -Document $doc -Text 'Changed' -PassThru -Confirm:$false
 
-      Should-HaveType -Actual $result -Expected ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $result -Expected ([MarkdigElement])
+      Should-HaveType -Actual $result.Element -Expected ([Markdig.Syntax.ListItemBlock])
     }
 
     It 'Should not return anything without -PassThru' {

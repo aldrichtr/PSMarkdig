@@ -17,12 +17,6 @@ Describe 'Remove-MarkdownListItemBlock' -Tags @('unit') {
   Context 'When removing a specific list item' {
     BeforeAll {
       $doc = Import-Markdown -Content $markdown
-      # ListItemBlock is a ContainerBlock/IEnumerable: storing a scalar match in a
-      # variable and then piping *that variable* (`$item | ...`) always re-enumerates
-      # it, the same as piping any other IEnumerable - this is standard PowerShell
-      # pipeline behavior, not specific to Markdig. Chaining the selector directly into
-      # Remove- (no intermediate variable) avoids a second pipe stage on an already
-      # captured scalar; binding via the -ListItem parameter is equally safe.
       $doc | Select-MarkdownListItemBlock -Checked | Remove-MarkdownListItemBlock -Document $doc -Confirm:$false
     }
 
@@ -33,7 +27,7 @@ Describe 'Remove-MarkdownListItemBlock' -Tags @('unit') {
 
     It 'Should still contain the unchecked task-list item' {
       $remaining = $doc | Select-MarkdownListItemBlock -Unchecked
-      Should-HaveType -Actual $remaining -Expected ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $remaining -Expected ([MarkdigElement])
     }
   }
 
@@ -53,12 +47,7 @@ Describe 'Remove-MarkdownListItemBlock' -Tags @('unit') {
     It 'Should render the remaining items correctly after removing the middle one' {
       $doc = Import-Markdown -Content "- Item One`n- Item Two`n- Item Three"
       $items = $doc | Select-MarkdownListItemBlock
-      $middle = $null
-      $count = 0
-      foreach ($i in $items) {
-        $count++
-        if ($count -eq 2) { $middle = $i }
-      }
+      $middle = $items[1]
       Remove-MarkdownListItemBlock -ListItem $middle -Document $doc -Confirm:$false
 
       $rendered = $doc | Write-MarkdownElement
@@ -68,8 +57,7 @@ Describe 'Remove-MarkdownListItemBlock' -Tags @('unit') {
     It 'Should render correctly after removing the last item' {
       $doc = Import-Markdown -Content "- Item One`n- Item Two`n- Item Three"
       $items = $doc | Select-MarkdownListItemBlock
-      $last = $null
-      foreach ($i in $items) { $last = $i }
+      $last = $items[2]
       Remove-MarkdownListItemBlock -ListItem $last -Document $doc -Confirm:$false
 
       $rendered = $doc | Write-MarkdownElement
@@ -93,7 +81,7 @@ Describe 'Remove-MarkdownListItemBlock' -Tags @('unit') {
       $doc | Select-MarkdownListItemBlock -Checked | Remove-MarkdownListItemBlock -Document $doc -WhatIf
 
       $remaining = $doc | Select-MarkdownListItemBlock -Checked
-      Should-HaveType -Actual $remaining -Expected ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $remaining -Expected ([MarkdigElement])
     }
   }
 }

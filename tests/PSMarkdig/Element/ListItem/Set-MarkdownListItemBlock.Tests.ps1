@@ -3,9 +3,7 @@ Describe 'Set-MarkdownListItemBlock' -Tags @('unit') {
   Context 'When overwriting a plain list item text' {
     It 'Should replace the text and keep rendering correct' {
       $doc = Import-Markdown -Content "- Item One`n- Item Two"
-      $items = $doc | Select-MarkdownListItemBlock
-      $first = $null
-      foreach ($i in $items) { $first = $i; break }
+      $first = $doc | Select-MarkdownListItemBlock | Select-Object -First 1
       Set-MarkdownListItemBlock -ListItem $first -Document $doc -Text 'Replaced' -Confirm:$false
 
       $rendered = $doc | Write-MarkdownElement
@@ -34,7 +32,7 @@ Describe 'Set-MarkdownListItemBlock' -Tags @('unit') {
       Set-MarkdownListItemBlock -ListItem $item -Document $doc -Text 'Now a task' -TaskList -Checked -Confirm:$false
 
       $task = $doc | Select-MarkdownListItemBlock -Checked
-      Should-HaveType -Actual $task -Expected ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $task -Expected ([MarkdigElement])
     }
   }
 
@@ -42,8 +40,7 @@ Describe 'Set-MarkdownListItemBlock' -Tags @('unit') {
     It 'Should not add a trailing line break' {
       $doc = Import-Markdown -Content "- Item One`n- Item Two"
       $items = $doc | Select-MarkdownListItemBlock
-      $last = $null
-      foreach ($i in $items) { $last = $i }
+      $last = $items[1]
       Set-MarkdownListItemBlock -ListItem $last -Document $doc -Text 'Replaced Last' -Confirm:$false
 
       $rendered = $doc | Write-MarkdownElement
@@ -52,12 +49,13 @@ Describe 'Set-MarkdownListItemBlock' -Tags @('unit') {
   }
 
   Context 'When using -PassThru' {
-    It 'Should return the overwritten ListItemBlock' {
+    It 'Should return the overwritten MarkdigElement' {
       $doc = Import-Markdown -Content '- Item One'
       $item = $doc | Select-MarkdownListItemBlock
       $result = Set-MarkdownListItemBlock -ListItem $item -Document $doc -Text 'Changed' -PassThru -Confirm:$false
 
-      Should-HaveType -Actual $result -Expected ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $result -Expected ([MarkdigElement])
+      Should-HaveType -Actual $result.Element -Expected ([Markdig.Syntax.ListItemBlock])
     }
 
     It 'Should not return anything without -PassThru' {

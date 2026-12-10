@@ -17,21 +17,18 @@ Describe 'Select-MarkdownListItemBlock' -Tags @('unit') {
   }
 
   Context 'When getting all list items' {
-    It 'Should return all ListItemBlock types' {
+    It 'Should return all items wrapped as MarkdigElement' {
       $items = $doc | Select-MarkdownListItemBlock
       @($items).Count | Should-Be 8
-      $items | Should-All { $_ -is [Markdig.Syntax.ListItemBlock] }
+      $items | Should-All { $_ -is [MarkdigElement] -and $_.Element -is [Markdig.Syntax.ListItemBlock] }
     }
   }
 
   Context 'When scoped to a single ListBlock' {
     It 'Should return only items from that list' {
-      # Pass the already-selected ListBlock via -Element, not piped: piping a scalar
-      # enumerable Markdig value (ListBlock implements IList<Block>) held in a variable
-      # always re-unrolls it into its own ListItemBlock children - standard PowerShell pipe
-      # semantics on the caller's variable, not fixable on the receiving side. See
-      # ADR-0014's "Consequences" section.
-      $list = $doc | Select-MarkdigDescendant -Type 'Markdig.Syntax.ListBlock' | Select-Object -First 1
+      # Select-MarkdownListBlock now returns a MarkdigElement per list, which is never
+      # itself enumerable, so piping through Select-Object -First 1 is safe (see ADR-0015).
+      $list = $doc | Select-MarkdownListBlock | Select-Object -First 1
       $items = Select-MarkdownListItemBlock -Element $list
       @($items).Count | Should-Be 3
     }
@@ -70,19 +67,18 @@ Describe 'Select-MarkdownListItemBlock' -Tags @('unit') {
   }
 
   Context 'When selecting a single ListItemBlock' {
-    # ListItemBlock is a ContainerBlock (IList<Block>/IEnumerable); PowerShell's pipeline can
-    # unroll a lone match into its own children instead of returning the item itself. Guard
-    # against that regression for both piped and direct-assignment callers.
-    It 'Should return exactly one ListItemBlock when piped' {
+    # MarkdigElement is never itself enumerable, so a single match is never unrolled -
+    # no need for @(...) guards here (see ADR-0015).
+    It 'Should return exactly one MarkdigElement when piped' {
       $item = $doc | Select-MarkdownListItemBlock -Checked
-      @($item).Count | Should-Be 1
-      Should-HaveType -Actual $item -Expected ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $item -Expected ([MarkdigElement])
+      Should-HaveType -Actual $item.Element -Expected ([Markdig.Syntax.ListItemBlock])
     }
 
-    It 'Should return exactly one ListItemBlock on direct assignment' {
+    It 'Should return exactly one MarkdigElement on direct assignment' {
       $item = Select-MarkdownListItemBlock -Element $doc -Checked
-      @($item).Count | Should-Be 1
-      Should-HaveType -Actual $item -Expected ([Markdig.Syntax.ListItemBlock])
+      Should-HaveType -Actual $item -Expected ([MarkdigElement])
+      Should-HaveType -Actual $item.Element -Expected ([Markdig.Syntax.ListItemBlock])
     }
   }
 }

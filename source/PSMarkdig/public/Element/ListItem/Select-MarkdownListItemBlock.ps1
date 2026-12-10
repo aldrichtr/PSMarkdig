@@ -6,16 +6,17 @@ function Select-MarkdownListItemBlock {
   .SYNOPSIS
     Get list item blocks from a parsed markdown document.
   .DESCRIPTION
-    Returns ListItemBlock elements from the AST. Accepts a [MarkdigDocument]
-    wrapper or raw [MarkdownObject] (such as a specific ListBlock to scope the
-    search to a single list). Optionally filter to only task-list items
-    (those with a checkbox) and by their Checked state.
+    Returns ListItemBlock elements from the AST, each wrapped in a [MarkdigElement]
+    (see ADR-0015). Accepts a [MarkdigDocument] wrapper, a raw [MarkdownObject], or a
+    [MarkdigElement] (e.g. a ListBlock from Select-MarkdownListBlock, to scope the
+    search to a single list). Optionally filter to only task-list items (those with a
+    checkbox) and by their Checked state.
   .EXAMPLE
     $doc | Select-MarkdownListItemBlock
     # Returns every list item in the document
 
   .EXAMPLE
-    $doc | Select-MarkdownListBlock | Select-Object -First 1 | Select-MarkdownListItemBlock
+    $doc | Select-MarkdownListBlock | Select-MarkdownListItemBlock
     # Returns only the items belonging to the first list
 
   .EXAMPLE
@@ -24,8 +25,10 @@ function Select-MarkdownListItemBlock {
   #>
   [Alias('Select-MarkdownListItem')]
   [CmdletBinding()]
+  [OutputType([MarkdigElement])]
   param(
-    # The MarkdigDocument wrapper or raw MarkdownObject (document, or a specific ListBlock)
+    # The MarkdigDocument wrapper, a MarkdigElement (e.g. a ListBlock), or raw
+    # MarkdownObject (document, or a specific ListBlock) to search
     [Parameter(
       Mandatory,
       Position = 0,
@@ -49,13 +52,18 @@ function Select-MarkdownListItemBlock {
     Write-Debug "`n$('-' * 80)`n-- Begin $($MyInvocation.MyCommand.Name)`n$('-' * 80)"
   }
   process {
-    # Unwrap if we received a MarkdigDocument wrapper
+    # Unwrap if we received a MarkdigDocument or MarkdigElement wrapper
     if ($Element -is [MarkdigDocument]) {
+      $document = $Element
       $mdObject = $Element.Ast
+    } elseif ($Element -is [MarkdigElement]) {
+      $document = $Element.Document
+      $mdObject = $Element.Element
     } elseif ($Element -is [MarkdownObject]) {
+      $document = $null
       $mdObject = $Element
     } else {
-      throw "Element must be a [MarkdigDocument] or [Markdig.Syntax.MarkdownObject]. Got: $($Element.GetType().FullName)"
+      throw "Element must be a [MarkdigDocument], [MarkdigElement], or [Markdig.Syntax.MarkdownObject]. Got: $($Element.GetType().FullName)"
     }
 
     # The pipeline (e.g. after Select-Object) may have wrapped a raw Markdig
@@ -77,12 +85,6 @@ function Select-MarkdownListItemBlock {
       $items = , $items
     }
 
-    # Passing a scalar match through ANY pipeline stage (Where-Object, |, etc.) lets
-    # PowerShell unroll it into its own children instead of treating it as a single item.
-    # A plain foreach loop (not a pipeline) does not have this hazard, so filtering is done
-    # here with foreach/if rather than Where-Object, and every surviving item is re-emitted
-    # with the unary comma operator so it stays intact for both piped and direct-assignment
-    # callers - even a single match.
     foreach ($item in $items) {
       $task = $null
       if ($Checked -or $Unchecked -or $TaskList) {
@@ -98,7 +100,7 @@ function Select-MarkdownListItemBlock {
         if ($task.Checked) { continue }
       }
 
-      , $item
+      [MarkdigElement]::new($item, $document)
     }
   }
   end {

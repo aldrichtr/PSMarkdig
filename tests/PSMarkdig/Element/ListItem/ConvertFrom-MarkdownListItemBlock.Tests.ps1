@@ -47,9 +47,7 @@ Describe 'ConvertFrom-MarkdownListItemBlock' -Tags @('unit') {
   Context 'When the item is the non-last item (has a trailing line break)' {
     It 'Should not include the line break artifact in the text' {
       $doc = Import-Markdown -Content "- Item One`n- Item Two"
-      $items = $doc | Select-MarkdownListItemBlock
-      $first = $null
-      foreach ($i in $items) { $first = $i; break }
+      $first = $doc | Select-MarkdownListItemBlock | Select-Object -First 1
       $text = ConvertFrom-MarkdownListItemBlock -ListItem $first
       $text.Trim() | Should-Be 'Item One'
     }
