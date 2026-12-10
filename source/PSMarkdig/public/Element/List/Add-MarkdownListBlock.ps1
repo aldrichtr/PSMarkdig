@@ -110,11 +110,11 @@ function Add-MarkdownListBlock {
       if ($null -ne $newList) {
         $description = "list of $($Items.Count) item(s) at position $(if ($Position -lt 0) { 'end' } else { $Position })"
         if ($PSCmdlet.ShouldProcess($description, 'Add list')) {
-          $null = $newDoc.Ast.Remove($newList)
+          $null = $newDoc.Ast.Remove($newList.Element)
           if ($Position -lt 0 -or $Position -ge $Document.Ast.Count) {
-            $Document.Ast.Add($newList)
+            $Document.Ast.Add($newList.Element)
           } else {
-            $Document.Ast.Insert($Position, $newList)
+            $Document.Ast.Insert($Position, $newList.Element)
           }
 
           if ($PassThru) {

@@ -3,21 +3,17 @@ Describe 'Update-MarkdownListBlock' -Tags @('unit') {
   Context 'When converting unordered to ordered' {
     BeforeAll {
       $doc = Import-Markdown -Content "- A`n- B`n- C"
-      # Pass as an argument, not piped: piping a *stored* ListBlock variable would
-      # unroll it into its ListItemBlock children before the function ever saw it,
-      # because the pipe operator enumerates any IEnumerable left-hand value.
-      # See Remove-MarkdownListBlock's .NOTES / ADR-0014.
       $list = $doc | Select-MarkdownListBlock
       Update-MarkdownListBlock -List $list -Ordered
       $rendered = $doc | Write-MarkdownElement
     }
 
     It 'Should mark the list as ordered' {
-      $list.IsOrdered | Should-BeTrue
+      $list.Element.IsOrdered | Should-BeTrue
     }
 
     It 'Should default the start number to 1' {
-      $list.OrderedStart | Should-Be '1'
+      $list.Element.OrderedStart | Should-Be '1'
     }
 
     It 'Should render with sequential numbers' {
@@ -36,11 +32,11 @@ Describe 'Update-MarkdownListBlock' -Tags @('unit') {
     }
 
     It 'Should mark the list as unordered' {
-      $list.IsOrdered | Should-BeFalse
+      $list.Element.IsOrdered | Should-BeFalse
     }
 
     It 'Should use the given bullet type' {
-      $list.BulletType | Should-Be '*'
+      $list.Element.BulletType | Should-Be '*'
     }
 
     It 'Should render with the given bullet character' {
@@ -84,7 +80,8 @@ Describe 'Update-MarkdownListBlock' -Tags @('unit') {
       $doc = Import-Markdown -Content "- A`n- B"
       $list = $doc | Select-MarkdownListBlock
       $result = Update-MarkdownListBlock -List $list -BulletType '*' -PassThru
-      Should-HaveType -Actual $result -Expected ([Markdig.Syntax.ListBlock])
+      Should-HaveType -Actual $result -Expected ([MarkdigElement])
+      Should-HaveType -Actual $result.Element -Expected ([Markdig.Syntax.ListBlock])
     }
   }
 
@@ -110,6 +107,6 @@ Describe 'Update-MarkdownListBlock' -Tags @('unit') {
     $doc = Import-Markdown -Content "- A`n- B"
     $list = $doc | Select-MarkdownListBlock
     Update-MarkdownListBlock -List $list -Ordered -WhatIf
-    $list.IsOrdered | Should-BeFalse
+    $list.Element.IsOrdered | Should-BeFalse
   }
 }

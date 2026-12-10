@@ -26,26 +26,33 @@ Just a regular document.
     $docWithTwoLists = Import-Markdown -Content $markdownWithTwoLists
   }
 
-  Context 'Select returns a raw Markdig object' {
-    It 'Should return a list block when piped a MarkdigDocument' {
-      $list = $docWithList | Select-MarkdownListBlock
-      $list | Should-NotBeNull
+  Context 'Select returns a MarkdigElement wrapper (ADR-0015)' {
+    It 'Should return a MarkdigElement when piped a MarkdigDocument' {
+      $wrapped = $docWithList | Select-MarkdownListBlock
+      $wrapped | Should-NotBeNull
+      Should-HaveType -Actual $wrapped -Expected ([MarkdigElement])
     }
 
-    It 'Should return a Markdig.Syntax.ListBlock (not unrolled ListItemBlock children)' {
-      $list = $docWithList | Select-MarkdownListBlock
-      Should-HaveType -Actual $list -Expected ([Markdig.Syntax.ListBlock])
+    It 'Should wrap a Markdig.Syntax.ListBlock (not unrolled ListItemBlock children)' {
+      $wrapped = $docWithList | Select-MarkdownListBlock
+      Should-HaveType -Actual $wrapped.Element -Expected ([Markdig.Syntax.ListBlock])
     }
 
-    It 'Should return a list block when passed as argument' {
-      $list = Select-MarkdownListBlock $docWithList
-      $list | Should-NotBeNull
+    It 'Should return a MarkdigElement when passed as argument' {
+      $wrapped = Select-MarkdownListBlock $docWithList
+      $wrapped | Should-NotBeNull
+      Should-HaveType -Actual $wrapped -Expected ([MarkdigElement])
     }
 
-    It 'Should reflect the list items via the ListBlock container (IsOrdered/Count)' {
-      $list = $docWithList | Select-MarkdownListBlock
-      $list.IsOrdered | Should-BeFalse
-      $list.Count | Should-Be 3
+    It 'Should reflect the list items via the wrapped ListBlock (IsOrdered/Count)' {
+      $wrapped = $docWithList | Select-MarkdownListBlock
+      $wrapped.Element.IsOrdered | Should-BeFalse
+      $wrapped.Element.Count | Should-Be 3
+    }
+
+    It 'Should carry the owning MarkdigDocument' {
+      $wrapped = $docWithList | Select-MarkdownListBlock
+      [object]::ReferenceEquals($wrapped.Document, $docWithList) | Should-BeTrue
     }
   }
 
@@ -57,18 +64,19 @@ Just a regular document.
   }
 
   Context 'When document has multiple lists' {
-    It 'Should return each ListBlock as a separate object, not a combined/unrolled array of items' {
+    It 'Should return each ListBlock as a separate MarkdigElement, not a combined/unrolled array of items' {
       $lists = $docWithTwoLists | Select-MarkdownListBlock
       @($lists).Count | Should-Be 2
-      $lists | Should-All { $_ -is [Markdig.Syntax.ListBlock] }
+      $lists | Should-All { $_ -is [MarkdigElement] -and $_.Element -is [Markdig.Syntax.ListBlock] }
     }
   }
 
   Context 'Backward compatibility with raw MarkdownDocument' {
     It 'Should accept a raw MarkdownDocument as argument' {
-      $list = Select-MarkdownListBlock $docWithList.Ast
-      $list | Should-NotBeNull
-      Should-HaveType -Actual $list -Expected ([Markdig.Syntax.ListBlock])
+      $wrapped = Select-MarkdownListBlock $docWithList.Ast
+      $wrapped | Should-NotBeNull
+      Should-HaveType -Actual $wrapped -Expected ([MarkdigElement])
+      Should-HaveType -Actual $wrapped.Element -Expected ([Markdig.Syntax.ListBlock])
     }
   }
 }

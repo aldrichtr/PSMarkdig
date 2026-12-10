@@ -31,14 +31,15 @@ function Update-MarkdownListBlock {
     IsLoose is otherwise consulted by Markdig's own HTML renderer.
   #>
   [CmdletBinding(SupportsShouldProcess)]
+  [OutputType([MarkdigElement])]
   param(
-    # The ListBlock to modify
+    # The ListBlock to modify, wrapped in a MarkdigElement (see ADR-0015)
     [Parameter(
       Mandatory,
       Position = 0,
       ValueFromPipeline
     )]
-    [ListBlock]$List,
+    [MarkdigElement]$List,
 
     # Make the list ordered (numbered)
     [Parameter()]
@@ -79,7 +80,8 @@ function Update-MarkdownListBlock {
     Write-Debug "`n$('-' * 80)`n-- Begin $($MyInvocation.MyCommand.Name)`n$('-' * 80)"
   }
   process {
-    $description = "list of $($List.Count) item(s) at line $($List.Line)"
+    $listBlock = $List.Element
+    $description = "list of $($listBlock.Count) item(s) at line $($listBlock.Line)"
 
     if ($PSCmdlet.ShouldProcess($description, 'Modify list')) {
       if ($Ordered -and $Unordered) {
@@ -88,38 +90,38 @@ function Update-MarkdownListBlock {
             [System.ArgumentException]::new('-Ordered and -Unordered cannot both be specified.'),
             'MarkdownListBlockConflictingStyle',
             [System.Management.Automation.ErrorCategory]::InvalidArgument,
-            $List
+            $listBlock
           ))
       }
 
       if ($Ordered) {
         Write-Debug 'Changing list to ordered'
-        $List.IsOrdered = $true
+        $listBlock.IsOrdered = $true
         if (-not $PSBoundParameters.ContainsKey('BulletType')) {
-          $List.BulletType = '1'
+          $listBlock.BulletType = '1'
         }
         # An unordered list never had an OrderedDelimiter, so it defaults to the null
         # char - the Roundtrip renderer would then emit a bare, delimiter-less number.
         # Default to '.' (the common case) unless the caller gave their own.
-        if (-not $PSBoundParameters.ContainsKey('OrderedDelimiter') -and $List.OrderedDelimiter -eq [char]0) {
-          $List.OrderedDelimiter = '.'
+        if (-not $PSBoundParameters.ContainsKey('OrderedDelimiter') -and $listBlock.OrderedDelimiter -eq [char]0) {
+          $listBlock.OrderedDelimiter = '.'
         }
       } elseif ($Unordered) {
         Write-Debug 'Changing list to unordered'
-        $List.IsOrdered = $false
+        $listBlock.IsOrdered = $false
         if (-not $PSBoundParameters.ContainsKey('BulletType')) {
-          $List.BulletType = '-'
+          $listBlock.BulletType = '-'
         }
       }
 
       if ($PSBoundParameters.ContainsKey('BulletType')) {
         Write-Debug "Changing bullet type to '$BulletType'"
-        $List.BulletType = $BulletType
+        $listBlock.BulletType = $BulletType
       }
 
       if ($PSBoundParameters.ContainsKey('OrderedDelimiter')) {
         Write-Debug "Changing ordered delimiter to '$OrderedDelimiter'"
-        $List.OrderedDelimiter = $OrderedDelimiter
+        $listBlock.OrderedDelimiter = $OrderedDelimiter
       }
 
       if ($Loose -and $Tight) {
@@ -128,30 +130,30 @@ function Update-MarkdownListBlock {
             [System.ArgumentException]::new('-Loose and -Tight cannot both be specified.'),
             'MarkdownListBlockConflictingSpacing',
             [System.Management.Automation.ErrorCategory]::InvalidArgument,
-            $List
+            $listBlock
           ))
       }
 
       if ($Loose) {
-        $List.IsLoose = $true
+        $listBlock.IsLoose = $true
       } elseif ($Tight) {
-        $List.IsLoose = $false
+        $listBlock.IsLoose = $false
       }
 
       $needsRenumber = $PSBoundParameters.ContainsKey('StartNumber') -or $Ordered
-      if ($List.IsOrdered -and $needsRenumber) {
+      if ($listBlock.IsOrdered -and $needsRenumber) {
         $start = if ($PSBoundParameters.ContainsKey('StartNumber')) {
           $StartNumber
-        } elseif ([int]::TryParse($List.OrderedStart, [ref]$null) -and $List.OrderedStart) {
-          [int]$List.OrderedStart
+        } elseif ([int]::TryParse($listBlock.OrderedStart, [ref]$null) -and $listBlock.OrderedStart) {
+          [int]$listBlock.OrderedStart
         } else {
           1
         }
         Write-Debug "Renumbering ordered list starting at $start"
-        $List.OrderedStart = "$start"
-        $List.DefaultOrderedStart = "$start"
+        $listBlock.OrderedStart = "$start"
+        $listBlock.DefaultOrderedStart = "$start"
         $i = $start
-        foreach ($item in $List) {
+        foreach ($item in $listBlock) {
           $item.Order = $i
           $item.SourceBullet = [StringSlice]::new("$i")
           $i++
@@ -160,10 +162,7 @@ function Update-MarkdownListBlock {
     }
 
     if ($PassThru) {
-      # $List is itself IEnumerable<Block> (ListBlock : ContainerBlock : IList<Block>), so a bare
-      # re-emission would be unrolled into its ListItemBlock children by PowerShell's pipeline output
-      # processing. Comma-wrap to emit it as a single scalar object (see ADR-0014).
-      ,$List
+      [MarkdigElement]::new($listBlock, $List.Document)
     }
   }
   end {

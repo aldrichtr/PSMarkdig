@@ -15,10 +15,6 @@ Trailer
   Context 'When overwriting items wholesale' {
     BeforeAll {
       $doc = Import-Markdown -Content $markdown
-      # Pass as an argument, not piped: piping a *stored* ListBlock variable would
-      # unroll it into its ListItemBlock children before the function ever saw it,
-      # because the pipe operator enumerates any IEnumerable left-hand value.
-      # See Remove-MarkdownListBlock's .NOTES / ADR-0014.
       $list = $doc | Select-MarkdownListBlock
       Set-MarkdownListBlock -List $list -Document $doc -Items 'X', 'Y'
       $rendered = $doc | Write-MarkdownElement
@@ -69,7 +65,8 @@ Trailer
       $doc = Import-Markdown -Content $markdown
       $list = $doc | Select-MarkdownListBlock
       $result = Set-MarkdownListBlock -List $list -Document $doc -Items 'Z' -PassThru
-      Should-HaveType -Actual $result -Expected ([Markdig.Syntax.ListBlock])
+      Should-HaveType -Actual $result -Expected ([MarkdigElement])
+      Should-HaveType -Actual $result.Element -Expected ([Markdig.Syntax.ListBlock])
     }
   }
 
