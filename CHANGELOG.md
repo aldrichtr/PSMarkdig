@@ -64,6 +64,7 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   `[MarkdigElement]` wrapper (ADR-0015 only applies to enumerable Markdig types). `Add-*` is additive only
   (never overwrites existing id/class/property values), `Update-*` merges in place, and `Set-*` replaces the
   whole `HtmlAttributes` wholesale.
+- Full `MarkdownParagraphBlock` element support (Select/Add/Remove/Update/Set/ConvertFrom/ConvertTo).
 
 ### Changed
 
