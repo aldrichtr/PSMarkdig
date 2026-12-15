@@ -5,7 +5,7 @@ HelpInfoUri:
 Locale: en-US
 Module Guid: df99648d-8550-4f30-af46-4d874f6b1622
 Module Name: PSMarkdig
-ms.date: 12-10-2026
+ms.date: 12-15-2026
 PlatyPS schema version: 2024-05-01
 title: PSMarkdig Module
 ---
@@ -34,6 +34,10 @@ Insert a new list into a markdown document.
 
 Add a new item to an existing list.
 
+### [Add-MarkdownParagraphBlock](Add-MarkdownParagraphBlock.md)
+
+Add a new paragraph to a parsed markdown document.
+
 ### [Add-MarkdownYamlFrontMatterBlock](Add-MarkdownYamlFrontMatterBlock.md)
 
 Insert a new YAML front matter block into a document that doesn't have one
@@ -54,6 +58,10 @@ Convert a list block into plain data describing its style and items.
 
 Convert a list item block's inline content into plain text.
 
+### [ConvertFrom-MarkdownParagraphBlock](ConvertFrom-MarkdownParagraphBlock.md)
+
+Convert a paragraph block's inline content into plain text.
+
 ### [ConvertFrom-MarkdownYamlFrontMatterBlock](ConvertFrom-MarkdownYamlFrontMatterBlock.md)
 
 Convert a front matter block into an object
@@ -73,6 +81,10 @@ Convert item text into a detached list block.
 ### [ConvertTo-MarkdownListItemBlock](ConvertTo-MarkdownListItemBlock.md)
 
 Convert text into a detached list item block.
+
+### [ConvertTo-MarkdownParagraphBlock](ConvertTo-MarkdownParagraphBlock.md)
+
+Convert text into a detached paragraph block.
 
 ### [ConvertTo-MarkdownYamlFrontMatterBlock](ConvertTo-MarkdownYamlFrontMatterBlock.md)
 
@@ -102,6 +114,10 @@ Remove a list from the document AST.
 
 Remove a list item from the document AST.
 
+### [Remove-MarkdownParagraphBlock](Remove-MarkdownParagraphBlock.md)
+
+Remove a paragraph from the document AST.
+
 ### [Remove-MarkdownYamlFrontMatterBlock](Remove-MarkdownYamlFrontMatterBlock.md)
 
 Delete the YAML frontmatter block from the document
@@ -121,6 +137,10 @@ Return the list block(s) in a parsed markdown document.
 ### [Select-MarkdownListItemBlock](Select-MarkdownListItemBlock.md)
 
 Get list item blocks from a parsed markdown document.
+
+### [Select-MarkdownParagraphBlock](Select-MarkdownParagraphBlock.md)
+
+Get paragraph blocks from a parsed markdown document.
 
 ### [Select-MarkdownYamlFrontMatterBlock](Select-MarkdownYamlFrontMatterBlock.md)
 
@@ -142,6 +162,10 @@ Overwrite an existing list's items and style.
 
 Overwrite an existing list item's text and task-list state.
 
+### [Set-MarkdownParagraphBlock](Set-MarkdownParagraphBlock.md)
+
+Overwrite an existing paragraph's text.
+
 ### [Set-MarkdownYamlFrontMatterBlock](Set-MarkdownYamlFrontMatterBlock.md)
 
 Replace the YAML Frontmatter with the given object
@@ -161,6 +185,10 @@ Modify an existing list's style in place.
 ### [Update-MarkdownListItemBlock](Update-MarkdownListItemBlock.md)
 
 Modify an existing list item's text or task-list checked state.
+
+### [Update-MarkdownParagraphBlock](Update-MarkdownParagraphBlock.md)
+
+Modify an existing paragraph's text.
 
 ### [Update-MarkdownYamlFrontMatterBlock](Update-MarkdownYamlFrontMatterBlock.md)
 
