@@ -86,9 +86,20 @@ backlog/priority field exists.
   `ConvertFrom-MarkdownListBlock`, `ConvertTo-MarkdownListBlock`, `Select-MarkdownListItemBlock`,
   `Add-MarkdownListItemBlock`, `Remove-MarkdownListItemBlock`, `Update-MarkdownListItemBlock`,
   `Set-MarkdownListItemBlock`, `ConvertFrom-MarkdownListItemBlock`, `ConvertTo-MarkdownListItemBlock`,
+  `Select-MarkdownTableBlock`, `Add-MarkdownTableBlock`, `Remove-MarkdownTableBlock`,
+  `Update-MarkdownTableBlock`, `Set-MarkdownTableBlock`, `ConvertFrom-MarkdownTableBlock`,
+  `ConvertTo-MarkdownTableBlock`, `Select-MarkdownTableRowBlock`, `Add-MarkdownTableRowBlock`,
+  `Remove-MarkdownTableRowBlock`, `Update-MarkdownTableRowBlock`, `Set-MarkdownTableRowBlock`,
+  `ConvertFrom-MarkdownTableRowBlock`, `ConvertTo-MarkdownTableRowBlock`, `Select-MarkdownTableCellBlock`,
+  `Add-MarkdownTableCellBlock`, `Remove-MarkdownTableCellBlock`, `Update-MarkdownTableCellBlock`,
+  `Set-MarkdownTableCellBlock`, `ConvertFrom-MarkdownTableCellBlock`, `ConvertTo-MarkdownTableCellBlock`,
   `Export-Markdown`, `Write-MarkdownElement`, `Import-Markdown`. Every `Select-*` returns a Markdig object
   wrapped in `[MarkdigElement]` (see
   [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the raw `[MarkdownObject]`.
+  The `MarkdownTable`/`MarkdownTableRow`/`MarkdownTableCell` Groups required a custom Roundtrip renderer for
+  GFM pipe tables (`MarkdigTableRoundtripRenderer.ps1`) - Markdig ships none - with documented round-trip
+  limitations (column width/dash count, intra-table newlines, nested-in-ListItem margin, trailing newline);
+  see [ADR-0016](adr/0016-table-family-roundtrip-renderer-and-implementation.md).
 - **Conventions.** `AGENTS.md`: approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; one fn/file;
   shortening aliases; **no `*-Markdig*` in `public/`**; plumbing private; explicit public-only exports in
   built module; `Set-*` vs `Update-*`. See [ADR-0007](adr/0007-verb-and-naming-conventions.md).
@@ -358,30 +369,30 @@ The following Elements are scheduled to be added to PSMarkdig
   - [ ] Set-MarkdownHtmlAttribute
   - [ ] ConvertFrom-MarkdownHtmlAttribute
   - [ ] ConvertTo-MarkdownHtmlAttribute
-- [ ] MarkdownTable
-  - [ ] Select-MarkdownTable
-  - [ ] Add-MarkdownTable
-  - [ ] Remove-MarkdownTable
-  - [ ] Update-MarkdownTable
-  - [ ] Set-MarkdownTable
-  - [ ] ConvertFrom-MarkdownTable
-  - [ ] ConvertTo-MarkdownTable
-- [ ] MarkdownTableRow
-  - [ ] Select-MarkdownTableRow
-  - [ ] Add-MarkdownTableRow
-  - [ ] Remove-MarkdownTableRow
-  - [ ] Update-MarkdownTableRow
-  - [ ] Set-MarkdownTableRow
-  - [ ] ConvertFrom-MarkdownTableRow
-  - [ ] ConvertTo-MarkdownTableRow
-- [ ] MarkdownTableCell
-  - [ ] Select-MarkdownTableCell
-  - [ ] Add-MarkdownTableCell
-  - [ ] Remove-MarkdownTableCell
-  - [ ] Update-MarkdownTableCell
-  - [ ] Set-MarkdownTableCell
-  - [ ] ConvertFrom-MarkdownTableCell
-  - [ ] ConvertTo-MarkdownTableCell
+- [x] MarkdownTable
+  - [x] Select-MarkdownTable
+  - [x] Add-MarkdownTable
+  - [x] Remove-MarkdownTable
+  - [x] Update-MarkdownTable
+  - [x] Set-MarkdownTable
+  - [x] ConvertFrom-MarkdownTable
+  - [x] ConvertTo-MarkdownTable
+- [x] MarkdownTableRow
+  - [x] Select-MarkdownTableRow
+  - [x] Add-MarkdownTableRow
+  - [x] Remove-MarkdownTableRow
+  - [x] Update-MarkdownTableRow
+  - [x] Set-MarkdownTableRow
+  - [x] ConvertFrom-MarkdownTableRow
+  - [x] ConvertTo-MarkdownTableRow
+- [x] MarkdownTableCell
+  - [x] Select-MarkdownTableCell
+  - [x] Add-MarkdownTableCell
+  - [x] Remove-MarkdownTableCell
+  - [x] Update-MarkdownTableCell
+  - [x] Set-MarkdownTableCell
+  - [x] ConvertFrom-MarkdownTableCell
+  - [x] ConvertTo-MarkdownTableCell
 
 The following Elements are in the backlog
 
