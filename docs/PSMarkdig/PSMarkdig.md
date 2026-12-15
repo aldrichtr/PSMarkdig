@@ -34,6 +34,10 @@ Insert a new list into a markdown document.
 
 Add a new item to an existing list.
 
+### [Add-MarkdownParagraphBlock](Add-MarkdownParagraphBlock.md)
+
+Add a new paragraph to a parsed markdown document.
+
 ### [Add-MarkdownTableBlock](Add-MarkdownTableBlock.md)
 
 Insert a new table into a markdown document.
@@ -66,6 +70,10 @@ Convert a list block into plain data describing its style and items.
 
 Convert a list item block's inline content into plain text.
 
+### [ConvertFrom-MarkdownParagraphBlock](ConvertFrom-MarkdownParagraphBlock.md)
+
+Convert a paragraph block's inline content into plain text.
+
 ### [ConvertFrom-MarkdownTableBlock](ConvertFrom-MarkdownTableBlock.md)
 
 Convert a table block into plain data describing its headers, rows, and alignment.
@@ -97,6 +105,10 @@ Convert item text into a detached list block.
 ### [ConvertTo-MarkdownListItemBlock](ConvertTo-MarkdownListItemBlock.md)
 
 Convert text into a detached list item block.
+
+### [ConvertTo-MarkdownParagraphBlock](ConvertTo-MarkdownParagraphBlock.md)
+
+Convert text into a detached paragraph block.
 
 ### [ConvertTo-MarkdownTableBlock](ConvertTo-MarkdownTableBlock.md)
 
@@ -138,6 +150,10 @@ Remove a list from the document AST.
 
 Remove a list item from the document AST.
 
+### [Remove-MarkdownParagraphBlock](Remove-MarkdownParagraphBlock.md)
+
+Remove a paragraph from the document AST.
+
 ### [Remove-MarkdownTableBlock](Remove-MarkdownTableBlock.md)
 
 Remove a table from the document AST.
@@ -169,6 +185,10 @@ Return the list block(s) in a parsed markdown document.
 ### [Select-MarkdownListItemBlock](Select-MarkdownListItemBlock.md)
 
 Get list item blocks from a parsed markdown document.
+
+### [Select-MarkdownParagraphBlock](Select-MarkdownParagraphBlock.md)
+
+Get paragraph blocks from a parsed markdown document.
 
 ### [Select-MarkdownTableBlock](Select-MarkdownTableBlock.md)
 
@@ -202,6 +222,10 @@ Overwrite an existing list's items and style.
 
 Overwrite an existing list item's text and task-list state.
 
+### [Set-MarkdownParagraphBlock](Set-MarkdownParagraphBlock.md)
+
+Overwrite an existing paragraph's text.
+
 ### [Set-MarkdownTableBlock](Set-MarkdownTableBlock.md)
 
 Overwrite an existing table's rows and column alignment.
@@ -233,6 +257,10 @@ Modify an existing list's style in place.
 ### [Update-MarkdownListItemBlock](Update-MarkdownListItemBlock.md)
 
 Modify an existing list item's text or task-list checked state.
+
+### [Update-MarkdownParagraphBlock](Update-MarkdownParagraphBlock.md)
+
+Modify an existing paragraph's text.
 
 ### [Update-MarkdownTableBlock](Update-MarkdownTableBlock.md)
 
