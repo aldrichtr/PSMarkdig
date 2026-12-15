@@ -5,7 +5,7 @@ HelpInfoUri:
 Locale: en-US
 Module Guid: df99648d-8550-4f30-af46-4d874f6b1622
 Module Name: PSMarkdig
-ms.date: 12-10-2026
+ms.date: 12-15-2026
 PlatyPS schema version: 2024-05-01
 title: PSMarkdig Module
 ---
@@ -25,6 +25,10 @@ Add a new fenced code block to a parsed markdown document.
 ### [Add-MarkdownHeadingBlock](Add-MarkdownHeadingBlock.md)
 
 Add a new heading to a parsed markdown document.
+
+### [Add-MarkdownHtmlAttribute](Add-MarkdownHtmlAttribute.md)
+
+Add a class, property, or id to a markdown element's HTML attributes.
 
 ### [Add-MarkdownListBlock](Add-MarkdownListBlock.md)
 
@@ -46,6 +50,10 @@ Convert a fenced code block into its code content.
 
 Convert a heading block's inline content into plain text.
 
+### [ConvertFrom-MarkdownHtmlAttribute](ConvertFrom-MarkdownHtmlAttribute.md)
+
+Convert HTML attributes into a plain PowerShell object.
+
 ### [ConvertFrom-MarkdownListBlock](ConvertFrom-MarkdownListBlock.md)
 
 Convert a list block into plain data describing its style and items.
@@ -65,6 +73,10 @@ Convert code text into a detached fenced code block.
 ### [ConvertTo-MarkdownHeadingBlock](ConvertTo-MarkdownHeadingBlock.md)
 
 Convert text into a detached heading block.
+
+### [ConvertTo-MarkdownHtmlAttribute](ConvertTo-MarkdownHtmlAttribute.md)
+
+Convert a plain PowerShell object into a detached HtmlAttributes.
 
 ### [ConvertTo-MarkdownListBlock](ConvertTo-MarkdownListBlock.md)
 
@@ -94,6 +106,10 @@ Remove a fenced code block from the document AST.
 
 Remove a heading from the document AST.
 
+### [Remove-MarkdownHtmlAttribute](Remove-MarkdownHtmlAttribute.md)
+
+Remove a class, property, id, or all HTML attributes from a markdown element.
+
 ### [Remove-MarkdownListBlock](Remove-MarkdownListBlock.md)
 
 Remove a list from the document AST.
@@ -113,6 +129,10 @@ Get fenced code blocks from a parsed markdown document.
 ### [Select-MarkdownHeadingBlock](Select-MarkdownHeadingBlock.md)
 
 Get heading blocks from a parsed markdown document.
+
+### [Select-MarkdownHtmlAttribute](Select-MarkdownHtmlAttribute.md)
+
+Get the HTML attributes attached to a markdown element.
 
 ### [Select-MarkdownListBlock](Select-MarkdownListBlock.md)
 
@@ -134,6 +154,10 @@ Overwrite an existing fenced code block's code content and language.
 
 Overwrite an existing heading's level and text.
 
+### [Set-MarkdownHtmlAttribute](Set-MarkdownHtmlAttribute.md)
+
+Overwrite a markdown element's HTML attributes wholesale.
+
 ### [Set-MarkdownListBlock](Set-MarkdownListBlock.md)
 
 Overwrite an existing list's items and style.
@@ -153,6 +177,10 @@ Modify an existing fenced code block's code content and/or language.
 ### [Update-MarkdownHeadingBlock](Update-MarkdownHeadingBlock.md)
 
 Modify an existing heading's level or text.
+
+### [Update-MarkdownHtmlAttribute](Update-MarkdownHtmlAttribute.md)
+
+Modify an existing element's HTML attributes in place.
 
 ### [Update-MarkdownListBlock](Update-MarkdownListBlock.md)
 

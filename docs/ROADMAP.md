@@ -86,9 +86,13 @@ backlog/priority field exists.
   `ConvertFrom-MarkdownListBlock`, `ConvertTo-MarkdownListBlock`, `Select-MarkdownListItemBlock`,
   `Add-MarkdownListItemBlock`, `Remove-MarkdownListItemBlock`, `Update-MarkdownListItemBlock`,
   `Set-MarkdownListItemBlock`, `ConvertFrom-MarkdownListItemBlock`, `ConvertTo-MarkdownListItemBlock`,
-  `Export-Markdown`, `Write-MarkdownElement`, `Import-Markdown`. Every `Select-*` returns a Markdig object
-  wrapped in `[MarkdigElement]` (see
-  [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the raw `[MarkdownObject]`.
+  `Select-MarkdownHtmlAttribute`, `Add-MarkdownHtmlAttribute`, `Remove-MarkdownHtmlAttribute`,
+  `Update-MarkdownHtmlAttribute`, `Set-MarkdownHtmlAttribute`, `ConvertFrom-MarkdownHtmlAttribute`,
+  `ConvertTo-MarkdownHtmlAttribute`, `Export-Markdown`, `Write-MarkdownElement`, `Import-Markdown`. Every
+  `Select-*` returns a Markdig object wrapped in `[MarkdigElement]` (see
+  [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the raw `[MarkdownObject]` -
+  except `MarkdownHtmlAttribute`, whose underlying `Markdig.Renderers.Html.HtmlAttributes` is not itself
+  `IEnumerable`, so it is returned/accepted directly.
 - **Conventions.** `AGENTS.md`: approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; one fn/file;
   shortening aliases; **no `*-Markdig*` in `public/`**; plumbing private; explicit public-only exports in
   built module; `Set-*` vs `Update-*`. See [ADR-0007](adr/0007-verb-and-naming-conventions.md).
@@ -350,14 +354,14 @@ The following Elements are scheduled to be added to PSMarkdig
   - [ ] Set-MarkdownTaskList
   - [ ] ConvertFrom-MarkdownTaskList
   - [ ] ConvertTo-MarkdownTaskList
-- [ ] MarkdownHtmlAttribute
-  - [ ] Select-MarkdownHtmlAttribute
-  - [ ] Add-MarkdownHtmlAttribute
-  - [ ] Remove-MarkdownHtmlAttribute
-  - [ ] Update-MarkdownHtmlAttribute
-  - [ ] Set-MarkdownHtmlAttribute
-  - [ ] ConvertFrom-MarkdownHtmlAttribute
-  - [ ] ConvertTo-MarkdownHtmlAttribute
+- [x] MarkdownHtmlAttribute
+  - [x] Select-MarkdownHtmlAttribute
+  - [x] Add-MarkdownHtmlAttribute
+  - [x] Remove-MarkdownHtmlAttribute
+  - [x] Update-MarkdownHtmlAttribute
+  - [x] Set-MarkdownHtmlAttribute
+  - [x] ConvertFrom-MarkdownHtmlAttribute
+  - [x] ConvertTo-MarkdownHtmlAttribute
 - [ ] MarkdownTable
   - [ ] Select-MarkdownTable
   - [ ] Add-MarkdownTable

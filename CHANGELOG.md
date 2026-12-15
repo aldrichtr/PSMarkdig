@@ -55,6 +55,15 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   pipeline-unroll hazard by construction, including the pipe-a-captured-variable case that ADR-0014's
   comma-wrap pattern could not close. See
   [ADR-0015](docs/adr/0015-markdigelement-wrapper-for-enumerable-elements.md).
+- Full `MarkdownHtmlAttribute` element support: `Select-MarkdownHtmlAttribute`, `Add-MarkdownHtmlAttribute`,
+  `Remove-MarkdownHtmlAttribute`, `Update-MarkdownHtmlAttribute`, `Set-MarkdownHtmlAttribute`,
+  `ConvertFrom-MarkdownHtmlAttribute`, `ConvertTo-MarkdownHtmlAttribute`. Covers the
+  `Markdig.Renderers.Html.HtmlAttributes` generic-attribute metadata (`{#id .class key=value}`) attached to
+  a block/inline via `HtmlAttributesExtensions`, rather than a block/inline itself. `HtmlAttributes` is a
+  plain object - not itself `IEnumerable` - so these functions return/accept it directly without the
+  `[MarkdigElement]` wrapper (ADR-0015 only applies to enumerable Markdig types). `Add-*` is additive only
+  (never overwrites existing id/class/property values), `Update-*` merges in place, and `Set-*` replaces the
+  whole `HtmlAttributes` wholesale.
 
 ### Changed
 
