@@ -34,6 +34,10 @@ Insert a new list into a markdown document.
 
 Add a new item to an existing list.
 
+### [Add-MarkdownParagraphBlock](Add-MarkdownParagraphBlock.md)
+
+Add a new paragraph to a parsed markdown document.
+
 ### [Add-MarkdownTaskList](Add-MarkdownTaskList.md)
 
 Add a new task-list item to an existing list.
@@ -58,6 +62,10 @@ Convert a list block into plain data describing its style and items.
 
 Convert a list item block's inline content into plain text.
 
+### [ConvertFrom-MarkdownParagraphBlock](ConvertFrom-MarkdownParagraphBlock.md)
+
+Convert a paragraph block's inline content into plain text.
+
 ### [ConvertFrom-MarkdownTaskList](ConvertFrom-MarkdownTaskList.md)
 
 Convert a task-list item block into a structured object with its text and checked state.
@@ -81,6 +89,10 @@ Convert item text into a detached list block.
 ### [ConvertTo-MarkdownListItemBlock](ConvertTo-MarkdownListItemBlock.md)
 
 Convert text into a detached list item block.
+
+### [ConvertTo-MarkdownParagraphBlock](ConvertTo-MarkdownParagraphBlock.md)
+
+Convert text into a detached paragraph block.
 
 ### [ConvertTo-MarkdownTaskList](ConvertTo-MarkdownTaskList.md)
 
@@ -114,6 +126,10 @@ Remove a list from the document AST.
 
 Remove a list item from the document AST.
 
+### [Remove-MarkdownParagraphBlock](Remove-MarkdownParagraphBlock.md)
+
+Remove a paragraph from the document AST.
+
 ### [Remove-MarkdownTaskList](Remove-MarkdownTaskList.md)
 
 Remove a task-list item from the document AST.
@@ -137,6 +153,10 @@ Return the list block(s) in a parsed markdown document.
 ### [Select-MarkdownListItemBlock](Select-MarkdownListItemBlock.md)
 
 Get list item blocks from a parsed markdown document.
+
+### [Select-MarkdownParagraphBlock](Select-MarkdownParagraphBlock.md)
+
+Get paragraph blocks from a parsed markdown document.
 
 ### [Select-MarkdownTaskList](Select-MarkdownTaskList.md)
 
@@ -162,6 +182,10 @@ Overwrite an existing list's items and style.
 
 Overwrite an existing list item's text and task-list state.
 
+### [Set-MarkdownParagraphBlock](Set-MarkdownParagraphBlock.md)
+
+Overwrite an existing paragraph's text.
+
 ### [Set-MarkdownTaskList](Set-MarkdownTaskList.md)
 
 Overwrite an existing task-list item's text and checked state.
@@ -185,6 +209,10 @@ Modify an existing list's style in place.
 ### [Update-MarkdownListItemBlock](Update-MarkdownListItemBlock.md)
 
 Modify an existing list item's text or task-list checked state.
+
+### [Update-MarkdownParagraphBlock](Update-MarkdownParagraphBlock.md)
+
+Modify an existing paragraph's text.
 
 ### [Update-MarkdownTaskList](Update-MarkdownTaskList.md)
 

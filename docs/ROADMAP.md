@@ -86,12 +86,16 @@ backlog/priority field exists.
   `ConvertFrom-MarkdownListBlock`, `ConvertTo-MarkdownListBlock`, `Select-MarkdownListItemBlock`,
   `Add-MarkdownListItemBlock`, `Remove-MarkdownListItemBlock`, `Update-MarkdownListItemBlock`,
   `Set-MarkdownListItemBlock`, `ConvertFrom-MarkdownListItemBlock`, `ConvertTo-MarkdownListItemBlock`,
-  `Select-MarkdownTaskList`, `Add-MarkdownTaskList`, `Remove-MarkdownTaskList`, `Update-MarkdownTaskList`,
-  `Set-MarkdownTaskList`, `ConvertFrom-MarkdownTaskList`, `ConvertTo-MarkdownTaskList`, `Export-Markdown`,
-  `Write-MarkdownElement`, `Import-Markdown`. Every `Select-*` returns a Markdig object wrapped in
-  `[MarkdigElement]` (see [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the
-  raw `[MarkdownObject]`. `MarkdownTaskList` is a thin wrapper over `MarkdownListItemBlock` - a task-list
-  item is just a `ListItemBlock` with a checkbox inline, not a distinct Markdig type (see
+  `Set-MarkdownListItemBlock`, `ConvertFrom-MarkdownListItemBlock`, `ConvertTo-MarkdownListItemBlock`,
+  `Select-MarkdownParagraphBlock`, `Add-MarkdownParagraphBlock`, `Remove-MarkdownParagraphBlock`,
+  `Update-MarkdownParagraphBlock`, `Set-MarkdownParagraphBlock`, `ConvertFrom-MarkdownParagraphBlock`,
+  `ConvertTo-MarkdownParagraphBlock`, `Select-MarkdownTaskList`, `Add-MarkdownTaskList`,
+  `Remove-MarkdownTaskList`, `Update-MarkdownTaskList`, `Set-MarkdownTaskList`, `ConvertFrom-MarkdownTaskList`,
+  `ConvertTo-MarkdownTaskList`, `Export-Markdown`, `Write-MarkdownElement`, `Import-Markdown`. Every
+  `Select-*` returns a Markdig object wrapped in `[MarkdigElement]` (see
+  [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the raw `[MarkdownObject]`.
+  `MarkdownTaskList` is a thin wrapper over `MarkdownListItemBlock` - a task-list item is just a
+  `ListItemBlock` with a checkbox inline, not a distinct Markdig type (see
   [ADR-0016](adr/0016-markdowntasklist-thin-wrapper-over-listitemblock.md)).
 - **Conventions.** `AGENTS.md`: approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; one fn/file;
   shortening aliases; **no `*-Markdig*` in `public/`**; plumbing private; explicit public-only exports in
@@ -338,14 +342,14 @@ The following Elements are scheduled to be added to PSMarkdig
   - [x] Set-MarkdownListItemBlock
   - [x] ConvertFrom-MarkdownListItemBlock
   - [x] ConvertTo-MarkdownListItemBlock
-- [ ] MarkdownParagraphBlock
-  - [ ] Select-MarkdownParagraphBlock
-  - [ ] Add-MarkdownParagraphBlock
-  - [ ] Remove-MarkdownParagraphBlock
-  - [ ] Update-MarkdownParagraphBlock
-  - [ ] Set-MarkdownParagraphBlock
-  - [ ] ConvertFrom-MarkdownParagraphBlock
-  - [ ] ConvertTo-MarkdownParagraphBlock
+- [x] MarkdownParagraphBlock
+  - [x] Select-MarkdownParagraphBlock
+  - [x] Add-MarkdownParagraphBlock
+  - [x] Remove-MarkdownParagraphBlock
+  - [x] Update-MarkdownParagraphBlock
+  - [x] Set-MarkdownParagraphBlock
+  - [x] ConvertFrom-MarkdownParagraphBlock
+  - [x] ConvertTo-MarkdownParagraphBlock
 - [x] MarkdownTaskList
   - [x] Select-MarkdownTaskList
   - [x] Add-MarkdownTaskList
