@@ -3,7 +3,7 @@ title: Project Roadmap for PSMarkdig
 id: b1cbdd81-4e77-4147-a0d8-334e5530f0e9
 ---
 
-> **Last reconciled:** 2026-12-06, on `main`, tests **174 passed / 0 failed / 1 skipped** (`runTests.ps1`).
+> **Last reconciled:** 2026-12-10, on `main`, tests **435 passed / 0 failed / 0 skipped** (`runTests.ps1`).
 > This roadmap was reconciled against the source tree (not just commit messages).
 > **Architecture decisions are recorded as ADRs in [docs/adr/](adr/README.md).**
 > **Dated research/correction/handoff notes live in [docs/history/](history/README.md)**, linked from here,
@@ -50,7 +50,7 @@ A Topic should name one function, one fix, or one tightly-scoped change - not a 
 encountered (depth-first) is "next." Reordering a Topic's position reorders its priority - no separate
 backlog/priority field exists.
 
-## Current state (2026-12-06)
+## Current state (2026-12-10)
 
 - **Module.** PowerShell module `PSMarkdig`, `PowerShellVersion='7.6'`, `CompatiblePSEditions=@('Core')`,
   source layout `source/PSMarkdig`, one function per `.ps1`, `classes/MarkdigDocument.ps1`,
@@ -76,10 +76,19 @@ backlog/priority field exists.
   [ADR-0009](adr/0009-remove-vt100-plan-extension.md).
 - **Elements.** `Select-MarkdownHeadingBlock`, `Add-MarkdownHeadingBlock`, `Update-MarkdownHeadingBlock`,
   `Set-MarkdownHeadingBlock`, `Remove-MarkdownHeadingBlock`, `ConvertFrom-MarkdownHeadingBlock`,
-  `ConvertTo-MarkdownHeadingBlock`, `Select-FencedCodeBlock`, `Select-MarkdownYamlFrontMatterBlock`,
+  `ConvertTo-MarkdownHeadingBlock`, `Select-MarkdownFencedCodeBlock`, `Add-MarkdownFencedCodeBlock`,
+  `Remove-MarkdownFencedCodeBlock`, `Update-MarkdownFencedCodeBlock`, `Set-MarkdownFencedCodeBlock`,
+  `ConvertFrom-MarkdownFencedCodeBlock`, `ConvertTo-MarkdownFencedCodeBlock`,
+  `Select-MarkdownYamlFrontMatterBlock`, `Add-MarkdownYamlFrontMatterBlock`,
   `ConvertFrom-MarkdownYamlFrontMatterBlock`, `Set-MarkdownYamlFrontMatterBlock`,
-  `Update-MarkdownYamlFrontMatterBlock`, `Remove-MarkdownYamlFrontMatterBlock`, `Export-Markdown`,
-  `Write-MarkdownElement`, `Import-Markdown`.
+  `Update-MarkdownYamlFrontMatterBlock`, `Remove-MarkdownYamlFrontMatterBlock`, `Select-MarkdownListBlock`,
+  `Add-MarkdownListBlock`, `Remove-MarkdownListBlock`, `Update-MarkdownListBlock`, `Set-MarkdownListBlock`,
+  `ConvertFrom-MarkdownListBlock`, `ConvertTo-MarkdownListBlock`, `Select-MarkdownListItemBlock`,
+  `Add-MarkdownListItemBlock`, `Remove-MarkdownListItemBlock`, `Update-MarkdownListItemBlock`,
+  `Set-MarkdownListItemBlock`, `ConvertFrom-MarkdownListItemBlock`, `ConvertTo-MarkdownListItemBlock`,
+  `Export-Markdown`, `Write-MarkdownElement`, `Import-Markdown`. Every `Select-*` returns a Markdig object
+  wrapped in `[MarkdigElement]` (see
+  [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the raw `[MarkdownObject]`.
 - **Conventions.** `AGENTS.md`: approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; one fn/file;
   shortening aliases; **no `*-Markdig*` in `public/`**; plumbing private; explicit public-only exports in
   built module; `Set-*` vs `Update-*`. See [ADR-0007](adr/0007-verb-and-naming-conventions.md).
@@ -89,8 +98,9 @@ backlog/priority field exists.
   `CopyPaths=@('bin')`; `Directory.build.props`; shipped-DLL fallback; `dotnet` optional locally, required
   in CI/release; `.devcontainer`; `CHANGELOG.md`; `stage/`,`out/`,`obj`,`bin` ignored. See
   [ADR-0010](adr/0010-modulebuilder-packaging-and-versioning.md).
-- **`assembly-inclusion`** OpenCode skill for adding NuGet assemblies.
-- **Git.** `main`, PRs **#20-#28** merged; pre-existing `stash@{0}`.
+- **`assembly-inclusion`**, **`platyps-docs`**, **`roadmap-topic`**, **`roadmap-add-item`** OpenCode skills
+  (generalized, project-agnostic) in `.opencode/skills/`.
+- **Git.** `main` at `690ba2e`; PRs through **#48** merged.
 
 ## Review findings - reconciled
 
@@ -180,7 +190,7 @@ backlog/priority field exists.
 - [ ] `Write-MarkdownElement` link-reference-definition default (currently dropped unless
       `-RenderLinkReferences`).
 - [ ] Shared selection helper `-First/-Last/-Skip/-SkipLast/-Index/-SkipIndex` (only
-      `Select-FencedCodeBlock` today).
+      `Select-MarkdownFencedCodeBlock` today).
 - [x] **`MarkdigElement` wrapper for enumerable Markdig block/inline types**, mirroring `MarkdigDocument`
       (see [ADR-0003](adr/0003-minimal-markdigdocument.md)): `ListBlock`, `ListItemBlock`, and any other
       `ContainerBlock`/`ContainerInline`-derived type are themselves `IEnumerable`, so PowerShell's pipe

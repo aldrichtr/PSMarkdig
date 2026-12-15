@@ -4,7 +4,7 @@ external help file: PSMarkdig-Help.xml
 HelpUri: ''
 Locale: en-US
 Module Name: PSMarkdig
-ms.date: 12-09-2026
+ms.date: 12-10-2026
 PlatyPS schema version: 2024-05-01
 title: Remove-MarkdownYamlFrontMatterBlock
 ---

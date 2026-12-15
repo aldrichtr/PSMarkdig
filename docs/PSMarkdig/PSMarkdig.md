@@ -5,7 +5,7 @@ HelpInfoUri:
 Locale: en-US
 Module Guid: df99648d-8550-4f30-af46-4d874f6b1622
 Module Name: PSMarkdig
-ms.date: 12-09-2026
+ms.date: 12-10-2026
 PlatyPS schema version: 2024-05-01
 title: PSMarkdig Module
 ---
@@ -26,6 +26,14 @@ Add a new fenced code block to a parsed markdown document.
 
 Add a new heading to a parsed markdown document.
 
+### [Add-MarkdownListBlock](Add-MarkdownListBlock.md)
+
+Insert a new list into a markdown document.
+
+### [Add-MarkdownListItemBlock](Add-MarkdownListItemBlock.md)
+
+Add a new item to an existing list.
+
 ### [Add-MarkdownYamlFrontMatterBlock](Add-MarkdownYamlFrontMatterBlock.md)
 
 Insert a new YAML front matter block into a document that doesn't have one
@@ -38,6 +46,14 @@ Convert a fenced code block into its code content.
 
 Convert a heading block's inline content into plain text.
 
+### [ConvertFrom-MarkdownListBlock](ConvertFrom-MarkdownListBlock.md)
+
+Convert a list block into plain data describing its style and items.
+
+### [ConvertFrom-MarkdownListItemBlock](ConvertFrom-MarkdownListItemBlock.md)
+
+Convert a list item block's inline content into plain text.
+
 ### [ConvertFrom-MarkdownYamlFrontMatterBlock](ConvertFrom-MarkdownYamlFrontMatterBlock.md)
 
 Convert a front matter block into an object
@@ -49,6 +65,14 @@ Convert code text into a detached fenced code block.
 ### [ConvertTo-MarkdownHeadingBlock](ConvertTo-MarkdownHeadingBlock.md)
 
 Convert text into a detached heading block.
+
+### [ConvertTo-MarkdownListBlock](ConvertTo-MarkdownListBlock.md)
+
+Convert item text into a detached list block.
+
+### [ConvertTo-MarkdownListItemBlock](ConvertTo-MarkdownListItemBlock.md)
+
+Convert text into a detached list item block.
 
 ### [ConvertTo-MarkdownYamlFrontMatterBlock](ConvertTo-MarkdownYamlFrontMatterBlock.md)
 
@@ -70,6 +94,14 @@ Remove a fenced code block from the document AST.
 
 Remove a heading from the document AST.
 
+### [Remove-MarkdownListBlock](Remove-MarkdownListBlock.md)
+
+Remove a list from the document AST.
+
+### [Remove-MarkdownListItemBlock](Remove-MarkdownListItemBlock.md)
+
+Remove a list item from the document AST.
+
 ### [Remove-MarkdownYamlFrontMatterBlock](Remove-MarkdownYamlFrontMatterBlock.md)
 
 Delete the YAML frontmatter block from the document
@@ -81,6 +113,14 @@ Get fenced code blocks from a parsed markdown document.
 ### [Select-MarkdownHeadingBlock](Select-MarkdownHeadingBlock.md)
 
 Get heading blocks from a parsed markdown document.
+
+### [Select-MarkdownListBlock](Select-MarkdownListBlock.md)
+
+Return the list block(s) in a parsed markdown document.
+
+### [Select-MarkdownListItemBlock](Select-MarkdownListItemBlock.md)
+
+Get list item blocks from a parsed markdown document.
 
 ### [Select-MarkdownYamlFrontMatterBlock](Select-MarkdownYamlFrontMatterBlock.md)
 
@@ -94,6 +134,14 @@ Overwrite an existing fenced code block's code content and language.
 
 Overwrite an existing heading's level and text.
 
+### [Set-MarkdownListBlock](Set-MarkdownListBlock.md)
+
+Overwrite an existing list's items and style.
+
+### [Set-MarkdownListItemBlock](Set-MarkdownListItemBlock.md)
+
+Overwrite an existing list item's text and task-list state.
+
 ### [Set-MarkdownYamlFrontMatterBlock](Set-MarkdownYamlFrontMatterBlock.md)
 
 Replace the YAML Frontmatter with the given object
@@ -105,6 +153,14 @@ Modify an existing fenced code block's code content and/or language.
 ### [Update-MarkdownHeadingBlock](Update-MarkdownHeadingBlock.md)
 
 Modify an existing heading's level or text.
+
+### [Update-MarkdownListBlock](Update-MarkdownListBlock.md)
+
+Modify an existing list's style in place.
+
+### [Update-MarkdownListItemBlock](Update-MarkdownListItemBlock.md)
+
+Modify an existing list item's text or task-list checked state.
 
 ### [Update-MarkdownYamlFrontMatterBlock](Update-MarkdownYamlFrontMatterBlock.md)
 
