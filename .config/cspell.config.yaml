@@ -1,0 +1,18 @@
+version: "0.2"
+enabled: true
+language: "en"
+import: ~/.config/cspell/cspell.config.yaml
+
+useGitignore: true
+ignorePaths:
+  - .git/**
+  - out/**
+  - "**/bin"
+
+minWordLength: 4
+caseSensitive: false
+dictionaries:
+  - "project-dictionary"
+dictionaryDefinitions:
+  - name: "project-dictionary"
+    path: "./cspell/project-dictionary.txt"
