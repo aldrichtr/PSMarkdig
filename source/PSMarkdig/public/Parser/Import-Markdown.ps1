@@ -93,7 +93,8 @@ function Import-Markdown {
       'AsPath' {
         foreach ($File in $Path) {
           if (Test-Path $File) {
-            $encoding = $null                                  # reset per file; don't reuse a previous file's encoding
+            # reset per file; don't reuse a previous file's encoding
+            $encoding = $null
             try {
               Write-Debug "Received Path to $File"
               $File = $File | Convert-Path
@@ -102,10 +103,12 @@ function Import-Markdown {
             } catch {
               Write-Warning "Could not determine the file encoding for '$File'"
             }
-            if ($null -eq $encoding) { $encoding = [Text.Encoding]::UTF8 }   # safe fallback; never read with $null
+            # safe fallback; never read with $null
+            if ($null -eq $encoding) { $encoding = [Text.Encoding]::UTF8 }
 
             $options = @{
-              Content = [File]::ReadAllText($File, $encoding)  # use detected encoding (BOM still wins); not bare ReadAllText
+              # use detected encoding (BOM still wins); not bare ReadAllText
+              Content = [File]::ReadAllText($File, $encoding)
             }
             foreach ($p in $parserParameters) {
               if ($PSBoundParameters.ContainsKey($p)) {
