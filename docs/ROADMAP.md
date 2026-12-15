@@ -334,15 +334,61 @@ The following Elements are scheduled to be added to PSMarkdig
   - [x] Set-MarkdownListItemBlock
   - [x] ConvertFrom-MarkdownListItemBlock
   - [x] ConvertTo-MarkdownListItemBlock
+- [ ] MarkdownParagraphBlock
+  - [ ] Select-MarkdownParagraphBlock
+  - [ ] Add-MarkdownParagraphBlock
+  - [ ] Remove-MarkdownParagraphBlock
+  - [ ] Update-MarkdownParagraphBlock
+  - [ ] Set-MarkdownParagraphBlock
+  - [ ] ConvertFrom-MarkdownParagraphBlock
+  - [ ] ConvertTo-MarkdownParagraphBlock
+- [ ] MarkdownTaskList
+  - [ ] Select-MarkdownTaskList
+  - [ ] Add-MarkdownTaskList
+  - [ ] Remove-MarkdownTaskList
+  - [ ] Update-MarkdownTaskList
+  - [ ] Set-MarkdownTaskList
+  - [ ] ConvertFrom-MarkdownTaskList
+  - [ ] ConvertTo-MarkdownTaskList
+- [ ] MarkdownHtmlAttribute
+  - [ ] Select-MarkdownHtmlAttribute
+  - [ ] Add-MarkdownHtmlAttribute
+  - [ ] Remove-MarkdownHtmlAttribute
+  - [ ] Update-MarkdownHtmlAttribute
+  - [ ] Set-MarkdownHtmlAttribute
+  - [ ] ConvertFrom-MarkdownHtmlAttribute
+  - [ ] ConvertTo-MarkdownHtmlAttribute
+- [ ] MarkdownTable
+  - [ ] Select-MarkdownTable
+  - [ ] Add-MarkdownTable
+  - [ ] Remove-MarkdownTable
+  - [ ] Update-MarkdownTable
+  - [ ] Set-MarkdownTable
+  - [ ] ConvertFrom-MarkdownTable
+  - [ ] ConvertTo-MarkdownTable
+- [ ] MarkdownTableRow
+  - [ ] Select-MarkdownTableRow
+  - [ ] Add-MarkdownTableRow
+  - [ ] Remove-MarkdownTableRow
+  - [ ] Update-MarkdownTableRow
+  - [ ] Set-MarkdownTableRow
+  - [ ] ConvertFrom-MarkdownTableRow
+  - [ ] ConvertTo-MarkdownTableRow
+- [ ] MarkdownTableCell
+  - [ ] Select-MarkdownTableCell
+  - [ ] Add-MarkdownTableCell
+  - [ ] Remove-MarkdownTableCell
+  - [ ] Update-MarkdownTableCell
+  - [ ] Set-MarkdownTableCell
+  - [ ] ConvertFrom-MarkdownTableCell
+  - [ ] ConvertTo-MarkdownTableCell
 
 The following Elements are in the backlog
 
 - [ ] MarkdownDocument (wrapper exists as `MarkdigDocument`; element-level ops backlog)
-- [ ] MarkdownParagraphBlock
 - [ ] MarkdownBlankLineBlock
 - [ ] MarkdownBlock
 - [ ] MarkdownCodeBlock
-- [ ] MarkdownHtmlAttributes
 - [ ] MarkdownContainerBlock
 - [ ] MarkdownHtmlBlock
 - [ ] MarkdownLeafBlock
@@ -367,11 +413,7 @@ The following Elements are in the backlog
 - [ ] MarkdownLinkDelimiterInline
 - [ ] MarkdownLinkInline
 - [ ] MarkdownLiteralInline
-- [ ] MarkdownTaskList
 - [ ] MarkdownPipeTableDelimiterInline
-- [ ] MarkdownTable
-- [ ] MarkdownTableCell
-- [ ] MarkdownTableRow
 - [ ] MarkdownSmartyPant
 - [ ] MarkdownMathBlock
 - [ ] MarkdownMathInline
