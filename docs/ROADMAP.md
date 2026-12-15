@@ -93,8 +93,11 @@ backlog/priority field exists.
   `ConvertFrom-MarkdownTableRowBlock`, `ConvertTo-MarkdownTableRowBlock`, `Select-MarkdownTableCellBlock`,
   `Add-MarkdownTableCellBlock`, `Remove-MarkdownTableCellBlock`, `Update-MarkdownTableCellBlock`,
   `Set-MarkdownTableCellBlock`, `ConvertFrom-MarkdownTableCellBlock`, `ConvertTo-MarkdownTableCellBlock`,
-  `Export-Markdown`, `Write-MarkdownElement`, `Import-Markdown`. Every `Select-*` returns a Markdig object
-  wrapped in `[MarkdigElement]` (see
+  `Select-MarkdownParagraphBlock`, `Add-MarkdownParagraphBlock`, `Remove-MarkdownParagraphBlock`,
+  `Update-MarkdownParagraphBlock`, `Set-MarkdownParagraphBlock`, `ConvertFrom-MarkdownParagraphBlock`,
+  `ConvertTo-MarkdownParagraphBlock`, `Export-Markdown`, `Write-MarkdownElement`, `Import-Markdown`. Every
+  `Select-*` returns a Markdig object wrapped in `[MarkdigElement]` (see
+  [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the raw `[MarkdownObject]`.
   [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the raw `[MarkdownObject]`.
   The `MarkdownTable`/`MarkdownTableRow`/`MarkdownTableCell` Groups required a custom Roundtrip renderer for
   GFM pipe tables (`MarkdigTableRoundtripRenderer.ps1`) - Markdig ships none - with documented round-trip
@@ -345,14 +348,14 @@ The following Elements are scheduled to be added to PSMarkdig
   - [x] Set-MarkdownListItemBlock
   - [x] ConvertFrom-MarkdownListItemBlock
   - [x] ConvertTo-MarkdownListItemBlock
-- [ ] MarkdownParagraphBlock
-  - [ ] Select-MarkdownParagraphBlock
-  - [ ] Add-MarkdownParagraphBlock
-  - [ ] Remove-MarkdownParagraphBlock
-  - [ ] Update-MarkdownParagraphBlock
-  - [ ] Set-MarkdownParagraphBlock
-  - [ ] ConvertFrom-MarkdownParagraphBlock
-  - [ ] ConvertTo-MarkdownParagraphBlock
+- [x] MarkdownParagraphBlock
+  - [x] Select-MarkdownParagraphBlock
+  - [x] Add-MarkdownParagraphBlock
+  - [x] Remove-MarkdownParagraphBlock
+  - [x] Update-MarkdownParagraphBlock
+  - [x] Set-MarkdownParagraphBlock
+  - [x] ConvertFrom-MarkdownParagraphBlock
+  - [x] ConvertTo-MarkdownParagraphBlock
 - [ ] MarkdownTaskList
   - [ ] Select-MarkdownTaskList
   - [ ] Add-MarkdownTaskList
