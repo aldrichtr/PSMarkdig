@@ -5,7 +5,7 @@ HelpInfoUri:
 Locale: en-US
 Module Guid: df99648d-8550-4f30-af46-4d874f6b1622
 Module Name: PSMarkdig
-ms.date: 12-10-2026
+ms.date: 12-15-2026
 PlatyPS schema version: 2024-05-01
 title: PSMarkdig Module
 ---
@@ -34,6 +34,18 @@ Insert a new list into a markdown document.
 
 Add a new item to an existing list.
 
+### [Add-MarkdownTableBlock](Add-MarkdownTableBlock.md)
+
+Insert a new table into a markdown document.
+
+### [Add-MarkdownTableCellBlock](Add-MarkdownTableCellBlock.md)
+
+Add a new cell to an existing table row.
+
+### [Add-MarkdownTableRowBlock](Add-MarkdownTableRowBlock.md)
+
+Add a new row to an existing table.
+
 ### [Add-MarkdownYamlFrontMatterBlock](Add-MarkdownYamlFrontMatterBlock.md)
 
 Insert a new YAML front matter block into a document that doesn't have one
@@ -54,6 +66,18 @@ Convert a list block into plain data describing its style and items.
 
 Convert a list item block's inline content into plain text.
 
+### [ConvertFrom-MarkdownTableBlock](ConvertFrom-MarkdownTableBlock.md)
+
+Convert a table block into plain data describing its headers, rows, and alignment.
+
+### [ConvertFrom-MarkdownTableCellBlock](ConvertFrom-MarkdownTableCellBlock.md)
+
+Convert a table cell into plain text (and its position/span metadata).
+
+### [ConvertFrom-MarkdownTableRowBlock](ConvertFrom-MarkdownTableRowBlock.md)
+
+Convert a table row into plain data describing its cell text.
+
 ### [ConvertFrom-MarkdownYamlFrontMatterBlock](ConvertFrom-MarkdownYamlFrontMatterBlock.md)
 
 Convert a front matter block into an object
@@ -73,6 +97,18 @@ Convert item text into a detached list block.
 ### [ConvertTo-MarkdownListItemBlock](ConvertTo-MarkdownListItemBlock.md)
 
 Convert text into a detached list item block.
+
+### [ConvertTo-MarkdownTableBlock](ConvertTo-MarkdownTableBlock.md)
+
+Convert header/row text into a detached table block.
+
+### [ConvertTo-MarkdownTableCellBlock](ConvertTo-MarkdownTableCellBlock.md)
+
+Convert text into a detached table cell block.
+
+### [ConvertTo-MarkdownTableRowBlock](ConvertTo-MarkdownTableRowBlock.md)
+
+Convert cell text into a detached table row block.
 
 ### [ConvertTo-MarkdownYamlFrontMatterBlock](ConvertTo-MarkdownYamlFrontMatterBlock.md)
 
@@ -102,6 +138,18 @@ Remove a list from the document AST.
 
 Remove a list item from the document AST.
 
+### [Remove-MarkdownTableBlock](Remove-MarkdownTableBlock.md)
+
+Remove a table from the document AST.
+
+### [Remove-MarkdownTableCellBlock](Remove-MarkdownTableCellBlock.md)
+
+Remove a cell from the row it belongs to.
+
+### [Remove-MarkdownTableRowBlock](Remove-MarkdownTableRowBlock.md)
+
+Remove a row from the table it belongs to.
+
 ### [Remove-MarkdownYamlFrontMatterBlock](Remove-MarkdownYamlFrontMatterBlock.md)
 
 Delete the YAML frontmatter block from the document
@@ -121,6 +169,18 @@ Return the list block(s) in a parsed markdown document.
 ### [Select-MarkdownListItemBlock](Select-MarkdownListItemBlock.md)
 
 Get list item blocks from a parsed markdown document.
+
+### [Select-MarkdownTableBlock](Select-MarkdownTableBlock.md)
+
+Return the table block(s) in a parsed markdown document.
+
+### [Select-MarkdownTableCellBlock](Select-MarkdownTableCellBlock.md)
+
+Get table cell blocks from a parsed markdown document.
+
+### [Select-MarkdownTableRowBlock](Select-MarkdownTableRowBlock.md)
+
+Get table row blocks from a parsed markdown document.
 
 ### [Select-MarkdownYamlFrontMatterBlock](Select-MarkdownYamlFrontMatterBlock.md)
 
@@ -142,6 +202,18 @@ Overwrite an existing list's items and style.
 
 Overwrite an existing list item's text and task-list state.
 
+### [Set-MarkdownTableBlock](Set-MarkdownTableBlock.md)
+
+Overwrite an existing table's rows and column alignment.
+
+### [Set-MarkdownTableCellBlock](Set-MarkdownTableCellBlock.md)
+
+Overwrite an existing table cell's text, and optionally its span.
+
+### [Set-MarkdownTableRowBlock](Set-MarkdownTableRowBlock.md)
+
+Overwrite an existing table row's cells wholesale.
+
 ### [Set-MarkdownYamlFrontMatterBlock](Set-MarkdownYamlFrontMatterBlock.md)
 
 Replace the YAML Frontmatter with the given object
@@ -161,6 +233,18 @@ Modify an existing list's style in place.
 ### [Update-MarkdownListItemBlock](Update-MarkdownListItemBlock.md)
 
 Modify an existing list item's text or task-list checked state.
+
+### [Update-MarkdownTableBlock](Update-MarkdownTableBlock.md)
+
+Modify an existing table's column alignment in place.
+
+### [Update-MarkdownTableCellBlock](Update-MarkdownTableCellBlock.md)
+
+Modify an existing table cell's text in place.
+
+### [Update-MarkdownTableRowBlock](Update-MarkdownTableRowBlock.md)
+
+Modify one or more cells' text (and/or header state) of an existing table row.
 
 ### [Update-MarkdownYamlFrontMatterBlock](Update-MarkdownYamlFrontMatterBlock.md)
 
