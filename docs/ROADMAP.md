@@ -93,13 +93,21 @@ backlog/priority field exists.
   `ConvertFrom-MarkdownTableRowBlock`, `ConvertTo-MarkdownTableRowBlock`, `Select-MarkdownTableCellBlock`,
   `Add-MarkdownTableCellBlock`, `Remove-MarkdownTableCellBlock`, `Update-MarkdownTableCellBlock`,
   `Set-MarkdownTableCellBlock`, `ConvertFrom-MarkdownTableCellBlock`, `ConvertTo-MarkdownTableCellBlock`,
-  `Select-MarkdownParagraphBlock`, `Add-MarkdownParagraphBlock`, `Remove-MarkdownParagraphBlock`,
-  `Update-MarkdownParagraphBlock`, `Set-MarkdownParagraphBlock`, `ConvertFrom-MarkdownParagraphBlock`,
-  `ConvertTo-MarkdownParagraphBlock`, `Export-Markdown`, `Write-MarkdownElement`, `Import-Markdown`. Every
-  `Select-*` returns a Markdig object wrapped in `[MarkdigElement]` (see
-  [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the raw `[MarkdownObject]`.
-  [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the raw `[MarkdownObject]`.
-  The `MarkdownTable`/`MarkdownTableRow`/`MarkdownTableCell` Groups required a custom Roundtrip renderer for
+  `Select-MarkdownHtmlAttribute`, `Add-MarkdownHtmlAttribute`, `Remove-MarkdownHtmlAttribute`,
+  `Update-MarkdownHtmlAttribute`, `Set-MarkdownHtmlAttribute`, `ConvertFrom-MarkdownHtmlAttribute`,
+  `ConvertTo-MarkdownHtmlAttribute`, `Select-MarkdownParagraphBlock`, `Add-MarkdownParagraphBlock`,
+  `Remove-MarkdownParagraphBlock`, `Update-MarkdownParagraphBlock`, `Set-MarkdownParagraphBlock`,
+  `ConvertFrom-MarkdownParagraphBlock`, `ConvertTo-MarkdownParagraphBlock`, `Select-MarkdownTaskList`,
+  `Add-MarkdownTaskList`, `Remove-MarkdownTaskList`, `Update-MarkdownTaskList`, `Set-MarkdownTaskList`,
+  `ConvertFrom-MarkdownTaskList`, `ConvertTo-MarkdownTaskList`, `Export-Markdown`,
+  `Write-MarkdownElement`, `Import-Markdown`. Every `Select-*` returns a Markdig object wrapped in
+  `[MarkdigElement]` (see [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the
+  raw `[MarkdownObject]` - except `MarkdownHtmlAttribute`, whose underlying
+  `Markdig.Renderers.Html.HtmlAttributes` is not itself `IEnumerable`, so it is returned/accepted directly.
+  `MarkdownTaskList` is a thin wrapper over `MarkdownListItemBlock` - a task-list item is just a
+  `ListItemBlock` with a checkbox inline, not a distinct Markdig type (see
+  [ADR-0016](adr/0016-markdowntasklist-thin-wrapper-over-listitemblock.md)). The
+  `MarkdownTable`/`MarkdownTableRow`/`MarkdownTableCell` Groups required a custom Roundtrip renderer for
   GFM pipe tables (`MarkdigTableRoundtripRenderer.ps1`) - Markdig ships none - with documented round-trip
   limitations (column width/dash count, intra-table newlines, nested-in-ListItem margin, trailing newline);
   see [ADR-0017](adr/0017-table-family-roundtrip-renderer-and-implementation.md).
@@ -356,22 +364,22 @@ The following Elements are scheduled to be added to PSMarkdig
   - [x] Set-MarkdownParagraphBlock
   - [x] ConvertFrom-MarkdownParagraphBlock
   - [x] ConvertTo-MarkdownParagraphBlock
-- [ ] MarkdownTaskList
-  - [ ] Select-MarkdownTaskList
-  - [ ] Add-MarkdownTaskList
-  - [ ] Remove-MarkdownTaskList
-  - [ ] Update-MarkdownTaskList
-  - [ ] Set-MarkdownTaskList
-  - [ ] ConvertFrom-MarkdownTaskList
-  - [ ] ConvertTo-MarkdownTaskList
-- [ ] MarkdownHtmlAttribute
-  - [ ] Select-MarkdownHtmlAttribute
-  - [ ] Add-MarkdownHtmlAttribute
-  - [ ] Remove-MarkdownHtmlAttribute
-  - [ ] Update-MarkdownHtmlAttribute
-  - [ ] Set-MarkdownHtmlAttribute
-  - [ ] ConvertFrom-MarkdownHtmlAttribute
-  - [ ] ConvertTo-MarkdownHtmlAttribute
+- [x] MarkdownTaskList
+  - [x] Select-MarkdownTaskList
+  - [x] Add-MarkdownTaskList
+  - [x] Remove-MarkdownTaskList
+  - [x] Update-MarkdownTaskList
+  - [x] Set-MarkdownTaskList
+  - [x] ConvertFrom-MarkdownTaskList
+  - [x] ConvertTo-MarkdownTaskList
+- [x] MarkdownHtmlAttribute
+  - [x] Select-MarkdownHtmlAttribute
+  - [x] Add-MarkdownHtmlAttribute
+  - [x] Remove-MarkdownHtmlAttribute
+  - [x] Update-MarkdownHtmlAttribute
+  - [x] Set-MarkdownHtmlAttribute
+  - [x] ConvertFrom-MarkdownHtmlAttribute
+  - [x] ConvertTo-MarkdownHtmlAttribute
 - [x] MarkdownTable
   - [x] Select-MarkdownTable
   - [x] Add-MarkdownTable

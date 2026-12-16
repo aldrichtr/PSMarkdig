@@ -26,6 +26,10 @@ Add a new fenced code block to a parsed markdown document.
 
 Add a new heading to a parsed markdown document.
 
+### [Add-MarkdownHtmlAttribute](Add-MarkdownHtmlAttribute.md)
+
+Add a class, property, or id to a markdown element's HTML attributes.
+
 ### [Add-MarkdownListBlock](Add-MarkdownListBlock.md)
 
 Insert a new list into a markdown document.
@@ -38,17 +42,9 @@ Add a new item to an existing list.
 
 Add a new paragraph to a parsed markdown document.
 
-### [Add-MarkdownTableBlock](Add-MarkdownTableBlock.md)
+### [Add-MarkdownTaskList](Add-MarkdownTaskList.md)
 
-Insert a new table into a markdown document.
-
-### [Add-MarkdownTableCellBlock](Add-MarkdownTableCellBlock.md)
-
-Add a new cell to an existing table row.
-
-### [Add-MarkdownTableRowBlock](Add-MarkdownTableRowBlock.md)
-
-Add a new row to an existing table.
+Add a new task-list item to an existing list.
 
 ### [Add-MarkdownYamlFrontMatterBlock](Add-MarkdownYamlFrontMatterBlock.md)
 
@@ -62,6 +58,10 @@ Convert a fenced code block into its code content.
 
 Convert a heading block's inline content into plain text.
 
+### [ConvertFrom-MarkdownHtmlAttribute](ConvertFrom-MarkdownHtmlAttribute.md)
+
+Convert HTML attributes into a plain PowerShell object.
+
 ### [ConvertFrom-MarkdownListBlock](ConvertFrom-MarkdownListBlock.md)
 
 Convert a list block into plain data describing its style and items.
@@ -74,17 +74,9 @@ Convert a list item block's inline content into plain text.
 
 Convert a paragraph block's inline content into plain text.
 
-### [ConvertFrom-MarkdownTableBlock](ConvertFrom-MarkdownTableBlock.md)
+### [ConvertFrom-MarkdownTaskList](ConvertFrom-MarkdownTaskList.md)
 
-Convert a table block into plain data describing its headers, rows, and alignment.
-
-### [ConvertFrom-MarkdownTableCellBlock](ConvertFrom-MarkdownTableCellBlock.md)
-
-Convert a table cell into plain text (and its position/span metadata).
-
-### [ConvertFrom-MarkdownTableRowBlock](ConvertFrom-MarkdownTableRowBlock.md)
-
-Convert a table row into plain data describing its cell text.
+Convert a task-list item block into a structured object with its text and checked state.
 
 ### [ConvertFrom-MarkdownYamlFrontMatterBlock](ConvertFrom-MarkdownYamlFrontMatterBlock.md)
 
@@ -98,6 +90,10 @@ Convert code text into a detached fenced code block.
 
 Convert text into a detached heading block.
 
+### [ConvertTo-MarkdownHtmlAttribute](ConvertTo-MarkdownHtmlAttribute.md)
+
+Convert a plain PowerShell object into a detached HtmlAttributes.
+
 ### [ConvertTo-MarkdownListBlock](ConvertTo-MarkdownListBlock.md)
 
 Convert item text into a detached list block.
@@ -110,17 +106,9 @@ Convert text into a detached list item block.
 
 Convert text into a detached paragraph block.
 
-### [ConvertTo-MarkdownTableBlock](ConvertTo-MarkdownTableBlock.md)
+### [ConvertTo-MarkdownTaskList](ConvertTo-MarkdownTaskList.md)
 
-Convert header/row text into a detached table block.
-
-### [ConvertTo-MarkdownTableCellBlock](ConvertTo-MarkdownTableCellBlock.md)
-
-Convert text into a detached table cell block.
-
-### [ConvertTo-MarkdownTableRowBlock](ConvertTo-MarkdownTableRowBlock.md)
-
-Convert cell text into a detached table row block.
+Convert text into a detached task-list item block.
 
 ### [ConvertTo-MarkdownYamlFrontMatterBlock](ConvertTo-MarkdownYamlFrontMatterBlock.md)
 
@@ -142,6 +130,10 @@ Remove a fenced code block from the document AST.
 
 Remove a heading from the document AST.
 
+### [Remove-MarkdownHtmlAttribute](Remove-MarkdownHtmlAttribute.md)
+
+Remove a class, property, id, or all HTML attributes from a markdown element.
+
 ### [Remove-MarkdownListBlock](Remove-MarkdownListBlock.md)
 
 Remove a list from the document AST.
@@ -154,17 +146,9 @@ Remove a list item from the document AST.
 
 Remove a paragraph from the document AST.
 
-### [Remove-MarkdownTableBlock](Remove-MarkdownTableBlock.md)
+### [Remove-MarkdownTaskList](Remove-MarkdownTaskList.md)
 
-Remove a table from the document AST.
-
-### [Remove-MarkdownTableCellBlock](Remove-MarkdownTableCellBlock.md)
-
-Remove a cell from the row it belongs to.
-
-### [Remove-MarkdownTableRowBlock](Remove-MarkdownTableRowBlock.md)
-
-Remove a row from the table it belongs to.
+Remove a task-list item from the document AST.
 
 ### [Remove-MarkdownYamlFrontMatterBlock](Remove-MarkdownYamlFrontMatterBlock.md)
 
@@ -178,6 +162,10 @@ Get fenced code blocks from a parsed markdown document.
 
 Get heading blocks from a parsed markdown document.
 
+### [Select-MarkdownHtmlAttribute](Select-MarkdownHtmlAttribute.md)
+
+Get the HTML attributes attached to a markdown element.
+
 ### [Select-MarkdownListBlock](Select-MarkdownListBlock.md)
 
 Return the list block(s) in a parsed markdown document.
@@ -190,17 +178,9 @@ Get list item blocks from a parsed markdown document.
 
 Get paragraph blocks from a parsed markdown document.
 
-### [Select-MarkdownTableBlock](Select-MarkdownTableBlock.md)
+### [Select-MarkdownTaskList](Select-MarkdownTaskList.md)
 
-Return the table block(s) in a parsed markdown document.
-
-### [Select-MarkdownTableCellBlock](Select-MarkdownTableCellBlock.md)
-
-Get table cell blocks from a parsed markdown document.
-
-### [Select-MarkdownTableRowBlock](Select-MarkdownTableRowBlock.md)
-
-Get table row blocks from a parsed markdown document.
+Get task-list items from a parsed markdown document.
 
 ### [Select-MarkdownYamlFrontMatterBlock](Select-MarkdownYamlFrontMatterBlock.md)
 
@@ -214,6 +194,10 @@ Overwrite an existing fenced code block's code content and language.
 
 Overwrite an existing heading's level and text.
 
+### [Set-MarkdownHtmlAttribute](Set-MarkdownHtmlAttribute.md)
+
+Overwrite a markdown element's HTML attributes wholesale.
+
 ### [Set-MarkdownListBlock](Set-MarkdownListBlock.md)
 
 Overwrite an existing list's items and style.
@@ -226,17 +210,9 @@ Overwrite an existing list item's text and task-list state.
 
 Overwrite an existing paragraph's text.
 
-### [Set-MarkdownTableBlock](Set-MarkdownTableBlock.md)
+### [Set-MarkdownTaskList](Set-MarkdownTaskList.md)
 
-Overwrite an existing table's rows and column alignment.
-
-### [Set-MarkdownTableCellBlock](Set-MarkdownTableCellBlock.md)
-
-Overwrite an existing table cell's text, and optionally its span.
-
-### [Set-MarkdownTableRowBlock](Set-MarkdownTableRowBlock.md)
-
-Overwrite an existing table row's cells wholesale.
+Overwrite an existing task-list item's text and checked state.
 
 ### [Set-MarkdownYamlFrontMatterBlock](Set-MarkdownYamlFrontMatterBlock.md)
 
@@ -250,6 +226,10 @@ Modify an existing fenced code block's code content and/or language.
 
 Modify an existing heading's level or text.
 
+### [Update-MarkdownHtmlAttribute](Update-MarkdownHtmlAttribute.md)
+
+Modify an existing element's HTML attributes in place.
+
 ### [Update-MarkdownListBlock](Update-MarkdownListBlock.md)
 
 Modify an existing list's style in place.
@@ -262,17 +242,9 @@ Modify an existing list item's text or task-list checked state.
 
 Modify an existing paragraph's text.
 
-### [Update-MarkdownTableBlock](Update-MarkdownTableBlock.md)
+### [Update-MarkdownTaskList](Update-MarkdownTaskList.md)
 
-Modify an existing table's column alignment in place.
-
-### [Update-MarkdownTableCellBlock](Update-MarkdownTableCellBlock.md)
-
-Modify an existing table cell's text in place.
-
-### [Update-MarkdownTableRowBlock](Update-MarkdownTableRowBlock.md)
-
-Modify one or more cells' text (and/or header state) of an existing table row.
+Modify an existing task-list item's text or checked state.
 
 ### [Update-MarkdownYamlFrontMatterBlock](Update-MarkdownYamlFrontMatterBlock.md)
 

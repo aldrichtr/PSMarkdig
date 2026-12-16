@@ -49,6 +49,13 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   Covers individual list-item content and task-list `-Checked`/`-Unchecked` state, including ordered and
   unordered items and the trailing `LineBreakInline` bookkeeping needed for correct roundtrip rendering when
   items are added, removed, or edited within a list.
+- Full `MarkdownTaskList` element support (`Select-MarkdownTaskList`, `Add-MarkdownTaskList`,
+  `Remove-MarkdownTaskList`, `Update-MarkdownTaskList`, `Set-MarkdownTaskList`,
+  `ConvertFrom-MarkdownTaskList`, `ConvertTo-MarkdownTaskList`), implemented as a thin wrapper over
+  `MarkdownListItemBlock`'s task-item handling - a markdown task-list item is just a `ListItemBlock` with a
+  checkbox inline, not a distinct Markdig type, so callers never need to pass `-TaskList` themselves.
+  `ConvertFrom-MarkdownTaskList` returns a structured `[PSCustomObject]` (`Text`/`Checked`) instead of a
+  flat string. See [ADR-0016](docs/adr/0016-markdowntasklist-thin-wrapper-over-listitemblock.md).
 - `MarkdigElement` wrapper class (`source/PSMarkdig/classes/MarkdigElement.ps1`), mirroring
   `MarkdigDocument`'s existing non-enumerable-wrapper pattern: a single generic, reusable wrapper for any
   Markdig block/inline type that is itself `IEnumerable` (`ContainerBlock`, `ContainerInline`), closing the
@@ -62,7 +69,16 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   documented round-trip limitations (column width/dash count, intra-table newlines, margin loss for a table
   nested two-or-more blocks deep in a `ListItemBlock`, trailing newline) are recorded in
   [ADR-0017](docs/adr/0017-table-family-roundtrip-renderer-and-implementation.md).
-- Added: full `MarkdownParagraphBlock` feature support (Select/Add/Remove/Update/Set/ConvertFrom/ConvertTo).
+- Full `MarkdownHtmlAttribute` element support: `Select-MarkdownHtmlAttribute`, `Add-MarkdownHtmlAttribute`,
+  `Remove-MarkdownHtmlAttribute`, `Update-MarkdownHtmlAttribute`, `Set-MarkdownHtmlAttribute`,
+  `ConvertFrom-MarkdownHtmlAttribute`, `ConvertTo-MarkdownHtmlAttribute`. Covers the
+  `Markdig.Renderers.Html.HtmlAttributes` generic-attribute metadata (`{#id .class key=value}`) attached to
+  a block/inline via `HtmlAttributesExtensions`, rather than a block/inline itself. `HtmlAttributes` is a
+  plain object - not itself `IEnumerable` - so these functions return/accept it directly without the
+  `[MarkdigElement]` wrapper (ADR-0015 only applies to enumerable Markdig types). `Add-*` is additive only
+  (never overwrites existing id/class/property values), `Update-*` merges in place, and `Set-*` replaces the
+  whole `HtmlAttributes` wholesale.
+- Full `MarkdownParagraphBlock` element support (Select/Add/Remove/Update/Set/ConvertFrom/ConvertTo).
 
 ### Changed
 
