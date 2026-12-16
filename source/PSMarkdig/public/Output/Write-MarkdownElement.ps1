@@ -50,6 +50,13 @@ function Write-MarkdownElement {
     #! The Yaml renderer needs to be before the Codeblock renderer
     [void]$rr.ObjectRenderers.Insert(0, [Extensions.Yaml.YamlFrontMatterRoundtripRenderer]::new())
 
+    # Markdig ships no Roundtrip renderer for Table (see MarkdigTableRoundtripRenderer.ps1);
+    # without it a parsed table falls through to flattened, structure-less cell text. The
+    # paragraph renderer must be inserted too, ahead of the default one, so the "ghost"
+    # paragraph the pipe-table parser can leave before a Table does not emit a stray blank line.
+    [void]$rr.ObjectRenderers.Insert(0, [MarkdigTableRoundtripRenderer]::new())
+    [void]$rr.ObjectRenderers.Insert(0, [MarkdigTableParagraphRoundtripRenderer]::new())
+
     # The LinkReferenceDefinitionRenderer puts these []: at the bottom
     if (-not($RenderLinkReferences)) {
       $lrdr = $rr.ObjectRenderers | Where-Object {

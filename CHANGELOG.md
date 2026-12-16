@@ -62,6 +62,13 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   pipeline-unroll hazard by construction, including the pipe-a-captured-variable case that ADR-0014's
   comma-wrap pattern could not close. See
   [ADR-0015](docs/adr/0015-markdigelement-wrapper-for-enumerable-elements.md).
+- Full `MarkdownTable`, `MarkdownTableRow`, and `MarkdownTableCell` element support (Select/Add/Remove/
+  Update/Set/ConvertFrom/ConvertTo for each, 21 functions total), including column alignment (`-Alignment`)
+  on the table-level functions and `ColumnSpan`/`RowSpan` on table-cell functions. Required a custom
+  Roundtrip renderer for GFM pipe tables (`MarkdigTableRoundtripRenderer.ps1`), since Markdig ships none;
+  documented round-trip limitations (column width/dash count, intra-table newlines, margin loss for a table
+  nested two-or-more blocks deep in a `ListItemBlock`, trailing newline) are recorded in
+  [ADR-0017](docs/adr/0017-table-family-roundtrip-renderer-and-implementation.md).
 - Full `MarkdownHtmlAttribute` element support: `Select-MarkdownHtmlAttribute`, `Add-MarkdownHtmlAttribute`,
   `Remove-MarkdownHtmlAttribute`, `Update-MarkdownHtmlAttribute`, `Set-MarkdownHtmlAttribute`,
   `ConvertFrom-MarkdownHtmlAttribute`, `ConvertTo-MarkdownHtmlAttribute`. Covers the
