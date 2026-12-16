@@ -38,6 +38,10 @@ Add a new item to an existing list.
 
 Add a new paragraph to a parsed markdown document.
 
+### [Add-MarkdownTaskList](Add-MarkdownTaskList.md)
+
+Add a new task-list item to an existing list.
+
 ### [Add-MarkdownYamlFrontMatterBlock](Add-MarkdownYamlFrontMatterBlock.md)
 
 Insert a new YAML front matter block into a document that doesn't have one
@@ -62,6 +66,10 @@ Convert a list item block's inline content into plain text.
 
 Convert a paragraph block's inline content into plain text.
 
+### [ConvertFrom-MarkdownTaskList](ConvertFrom-MarkdownTaskList.md)
+
+Convert a task-list item block into a structured object with its text and checked state.
+
 ### [ConvertFrom-MarkdownYamlFrontMatterBlock](ConvertFrom-MarkdownYamlFrontMatterBlock.md)
 
 Convert a front matter block into an object
@@ -85,6 +93,10 @@ Convert text into a detached list item block.
 ### [ConvertTo-MarkdownParagraphBlock](ConvertTo-MarkdownParagraphBlock.md)
 
 Convert text into a detached paragraph block.
+
+### [ConvertTo-MarkdownTaskList](ConvertTo-MarkdownTaskList.md)
+
+Convert text into a detached task-list item block.
 
 ### [ConvertTo-MarkdownYamlFrontMatterBlock](ConvertTo-MarkdownYamlFrontMatterBlock.md)
 
@@ -118,6 +130,10 @@ Remove a list item from the document AST.
 
 Remove a paragraph from the document AST.
 
+### [Remove-MarkdownTaskList](Remove-MarkdownTaskList.md)
+
+Remove a task-list item from the document AST.
+
 ### [Remove-MarkdownYamlFrontMatterBlock](Remove-MarkdownYamlFrontMatterBlock.md)
 
 Delete the YAML frontmatter block from the document
@@ -141,6 +157,10 @@ Get list item blocks from a parsed markdown document.
 ### [Select-MarkdownParagraphBlock](Select-MarkdownParagraphBlock.md)
 
 Get paragraph blocks from a parsed markdown document.
+
+### [Select-MarkdownTaskList](Select-MarkdownTaskList.md)
+
+Get task-list items from a parsed markdown document.
 
 ### [Select-MarkdownYamlFrontMatterBlock](Select-MarkdownYamlFrontMatterBlock.md)
 
@@ -166,6 +186,10 @@ Overwrite an existing list item's text and task-list state.
 
 Overwrite an existing paragraph's text.
 
+### [Set-MarkdownTaskList](Set-MarkdownTaskList.md)
+
+Overwrite an existing task-list item's text and checked state.
+
 ### [Set-MarkdownYamlFrontMatterBlock](Set-MarkdownYamlFrontMatterBlock.md)
 
 Replace the YAML Frontmatter with the given object
@@ -189,6 +213,10 @@ Modify an existing list item's text or task-list checked state.
 ### [Update-MarkdownParagraphBlock](Update-MarkdownParagraphBlock.md)
 
 Modify an existing paragraph's text.
+
+### [Update-MarkdownTaskList](Update-MarkdownTaskList.md)
+
+Modify an existing task-list item's text or checked state.
 
 ### [Update-MarkdownYamlFrontMatterBlock](Update-MarkdownYamlFrontMatterBlock.md)
 
