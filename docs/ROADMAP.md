@@ -102,7 +102,7 @@ backlog/priority field exists.
   The `MarkdownTable`/`MarkdownTableRow`/`MarkdownTableCell` Groups required a custom Roundtrip renderer for
   GFM pipe tables (`MarkdigTableRoundtripRenderer.ps1`) - Markdig ships none - with documented round-trip
   limitations (column width/dash count, intra-table newlines, nested-in-ListItem margin, trailing newline);
-  see [ADR-0016](adr/0016-table-family-roundtrip-renderer-and-implementation.md).
+  see [ADR-0017](adr/0017-table-family-roundtrip-renderer-and-implementation.md).
 - **Conventions.** `AGENTS.md`: approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; one fn/file;
   shortening aliases; **no `*-Markdig*` in `public/`**; plumbing private; explicit public-only exports in
   built module; `Set-*` vs `Update-*`. See [ADR-0007](adr/0007-verb-and-naming-conventions.md).

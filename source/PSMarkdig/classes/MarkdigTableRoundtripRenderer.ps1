@@ -122,7 +122,7 @@ class MarkdigTableRoundtripRenderer : RoundtripObjectRenderer[Table] {
     than on the paragraph itself.
 
     Registered by Write-MarkdownElement ahead of the default renderers, the same way the
-    existing YamlFrontMatterRoundtripRenderer insert is wired - see ADR-0016 (table rendering
+    existing YamlFrontMatterRoundtripRenderer insert is wired - see ADR-0017 (table rendering
     gap) and ADR-0015 (MarkdigElement wrapper for Table/TableRow/TableCell).
   .NOTES
     Column alignment comes from Table.ColumnDefinitions[i].Alignment, populated by the parser

@@ -61,7 +61,7 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   Roundtrip renderer for GFM pipe tables (`MarkdigTableRoundtripRenderer.ps1`), since Markdig ships none;
   documented round-trip limitations (column width/dash count, intra-table newlines, margin loss for a table
   nested two-or-more blocks deep in a `ListItemBlock`, trailing newline) are recorded in
-  [ADR-0016](docs/adr/0016-table-family-roundtrip-renderer-and-implementation.md).
+  [ADR-0017](docs/adr/0017-table-family-roundtrip-renderer-and-implementation.md).
 - Added: full `MarkdownParagraphBlock` feature support (Select/Add/Remove/Update/Set/ConvertFrom/ConvertTo).
 
 ### Changed

@@ -1,4 +1,4 @@
-# 0016. Custom Roundtrip renderer for GFM pipe tables, and the table-family implementation decisions
+# 0017. Custom Roundtrip renderer for GFM pipe tables, and the table-family implementation decisions
 
 - Status: Accepted
 - Date: 2026-12-15
