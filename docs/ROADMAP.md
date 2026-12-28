@@ -70,10 +70,10 @@ backlog/priority field exists.
 - **Extensions.** `-Extensions` `[string[]]` Markdig **shortcodes**; `+`-joined; `'advanced+yaml'`,
   `'pipetables','yaml'`; opinionated default "all on" list. See
   [ADR-0004](adr/0004-extensions-as-markdig-shortcodes.md).
-- **Writing.** `Write-MarkdownElement` (Markdig roundtrip renderer + `YamlFrontMatterRoundtripRenderer`;
-  `-RenderLinkReferences`; **VT100 removed**) and **`Export-Markdown`** write-back. `Export-*`=file,
-  `Write-*`=pipeline. See [ADR-0007](adr/0007-verb-and-naming-conventions.md),
-  [ADR-0009](adr/0009-remove-vt100-plan-extension.md).
+- **Writing.** `Write-MarkdownElement` (Markdig roundtrip renderer + `YamlFrontMatterRoundtripRenderer` +
+  `MarkdigSmartyPantRoundtripRenderer`; `-RenderLinkReferences`; **VT100 removed**) and
+  **`Export-Markdown`** write-back. `Export-*`=file, `Write-*`=pipeline. See
+  [ADR-0007](adr/0007-verb-and-naming-conventions.md), [ADR-0009](adr/0009-remove-vt100-plan-extension.md).
 - **Elements.** `Select-MarkdownHeadingBlock`, `Add-MarkdownHeadingBlock`, `Update-MarkdownHeadingBlock`,
   `Set-MarkdownHeadingBlock`, `Remove-MarkdownHeadingBlock`, `ConvertFrom-MarkdownHeadingBlock`,
   `ConvertTo-MarkdownHeadingBlock`, `Select-MarkdownFencedCodeBlock`, `Add-MarkdownFencedCodeBlock`,
@@ -99,18 +99,21 @@ backlog/priority field exists.
   `Remove-MarkdownParagraphBlock`, `Update-MarkdownParagraphBlock`, `Set-MarkdownParagraphBlock`,
   `ConvertFrom-MarkdownParagraphBlock`, `ConvertTo-MarkdownParagraphBlock`, `Select-MarkdownTaskList`,
   `Add-MarkdownTaskList`, `Remove-MarkdownTaskList`, `Update-MarkdownTaskList`, `Set-MarkdownTaskList`,
-  `ConvertFrom-MarkdownTaskList`, `ConvertTo-MarkdownTaskList`, `Export-Markdown`,
-  `Write-MarkdownElement`, `Import-Markdown`. Every `Select-*` returns a Markdig object wrapped in
-  `[MarkdigElement]` (see [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the
-  raw `[MarkdownObject]` - except `MarkdownHtmlAttribute`, whose underlying
-  `Markdig.Renderers.Html.HtmlAttributes` is not itself `IEnumerable`, so it is returned/accepted directly.
-  `MarkdownTaskList` is a thin wrapper over `MarkdownListItemBlock` - a task-list item is just a
-  `ListItemBlock` with a checkbox inline, not a distinct Markdig type (see
-  [ADR-0016](adr/0016-markdowntasklist-thin-wrapper-over-listitemblock.md)). The
-  `MarkdownTable`/`MarkdownTableRow`/`MarkdownTableCell` Groups required a custom Roundtrip renderer for
-  GFM pipe tables (`MarkdigTableRoundtripRenderer.ps1`) - Markdig ships none - with documented round-trip
+  `ConvertFrom-MarkdownTaskList`, `ConvertTo-MarkdownTaskList`, `Export-Markdown`, `Write-MarkdownElement`,
+  `Import-Markdown`. Every `Select-*` returns a Markdig object wrapped in `[MarkdigElement]` (see
+  [ADR-0015](adr/0015-markdigelement-wrapper-for-enumerable-elements.md)), not the raw `[MarkdownObject]` -
+  except `MarkdownHtmlAttribute`, whose underlying `Markdig.Renderers.Html.HtmlAttributes` is not itself
+  `IEnumerable`, so it is returned/accepted directly. `MarkdownTaskList` is a thin wrapper over
+  `MarkdownListItemBlock` - a task-list item is just a `ListItemBlock` with a checkbox inline, not a
+  distinct Markdig type (see [ADR-0016](adr/0016-markdowntasklist-thin-wrapper-over-listitemblock.md)). The
+  `MarkdownTable`/`MarkdownTableRow`/`MarkdownTableCell` Groups required a custom Roundtrip renderer for GFM
+  pipe tables (`MarkdigTableRoundtripRenderer.ps1`) - Markdig ships none - with documented round-trip
   limitations (column width/dash count, intra-table newlines, nested-in-ListItem margin, trailing newline);
-  see [ADR-0017](adr/0017-table-family-roundtrip-renderer-and-implementation.md).
+  see [ADR-0017](adr/0017-table-family-roundtrip-renderer-and-implementation.md). Markdig also ships no
+  Roundtrip renderer for `SmartyPant` (`MarkdigSmartyPantRoundtripRenderer.ps1`) - without it, typographic
+  sequences (`--`, `---`, `...`, smart quotes) vanish on round-trip; and the default pipeline disables
+  `EmojiAndSmiley`'s ASCII-smiley/arrow substitution (`UseEmojiAndSmiley($false)` in
+  `New-MarkdigPipeline.ps1`) so `->`/`:)` aren't rewritten to Unicode glyphs.
 - **Conventions.** `AGENTS.md`: approved verbs; `<Verb>-Markdown<MarkdigObjectName>`; one fn/file;
   shortening aliases; **no `*-Markdig*` in `public/`**; plumbing private; explicit public-only exports in
   built module; `Set-*` vs `Update-*`. See [ADR-0007](adr/0007-verb-and-naming-conventions.md).
@@ -154,6 +157,14 @@ backlog/priority field exists.
 - [x] `Update-MarkdownYamlFrontMatterBlock` line ending uses `Get-MarkdownLineEnding`, not hard-coded LF
       (CRLF preserved).
 - [x] `Write-MarkdownElement -AsVT100Encoded` removed. The real **VT100 extension** remains open (below).
+- [x] **`Write-MarkdownElement` dropped SmartyPants typographic sequences on round-trip** (`--`, `---`,
+      `...`, smart quotes; also corrupted the GFM pipe-table header separator `| --- | --- |`) - Markdig's
+      `RoundtripRenderer` ships no renderer for `SmartyPant`. Fixed with
+      `MarkdigSmartyPantRoundtripRenderer`, registered in `Write-MarkdownElement`. The default pipeline's
+      opinionated extension list also silently enabled `EmojiAndSmiley`'s ASCII-smiley/arrow substitution
+      (rewriting `->`, `:)`, etc. to Unicode glyphs); fixed by building that extension with
+      `UseEmojiAndSmiley($false)` instead of its shortcode. See
+      [docs/history/2026-12-28-smartypants-roundtrip-and-emoji-smiley-fix.md](history/2026-12-28-smartypants-roundtrip-and-emoji-smiley-fix.md).
 
 ### VT100 / terminal output (extension)
 

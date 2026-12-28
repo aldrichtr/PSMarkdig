@@ -112,6 +112,20 @@ tag + commits-since + short SHA (see `AGENTS.md`).
   name differed from the `[MarkdigElement]$ListItem` parameter only by case (PowerShell variable names are
   case-insensitive), so assigning the unwrapped raw `ListItemBlock` into it threw a cast exception at
   runtime. Found and fixed while retrofitting these functions for `MarkdigElement`.
+- `Write-MarkdownElement` silently dropped every SmartyPants typographic sequence (`--`, `---`, `...`, smart
+  quotes, `<<`/`>>`) on round-trip - Markdig's `RoundtripRenderer` registers no renderer for `SmartyPant`,
+  so a parsed one fell through to the no-op leaf-inline fallback. Added `MarkdigSmartyPantRoundtripRenderer`
+  (`source/PSMarkdig/classes/MarkdigSmartyPantRoundtripRenderer.ps1`), registered ahead of the default
+  renderers in `Write-MarkdownElement`, which reconstructs the original text from
+  `SmartyPant.Type`/`.OpeningCharacter` losslessly. Also fixes the GFM pipe-table header separator
+  (`| --- | --- |`), which parses through the same `SmartyPants` `Dash3` type and was rendering as
+  `|  |  |`.
+- `New-MarkdigPipeline`'s default/opinionated extension list enabled `EmojiAndSmiley` through its `'emojis'`
+  shortcode, which maps to `UseEmojiAndSmiley($true)` - ASCII-smiley/arrow substitution *on* - silently
+  rewriting literal sequences like `->`, `=>`, `<=`, `:)` into Unicode glyphs on every parse, a lossy,
+  surprising transform for a markdown-*editing* library that also broke round-trip. The default pipeline now
+  adds the extension directly via `UseEmojiAndSmiley($false)` (no shortcode exists for the smiley-disabled
+  overload) - named emoji shortcodes (`:smile:`) remain enabled; ASCII smileys/arrows do not.
 
 ### Breaking
 
