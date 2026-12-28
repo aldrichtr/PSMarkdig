@@ -73,4 +73,44 @@ Paragraph with **bold** and *italic*.
       $output | Should-NotBeEmptyString
     }
   }
+
+  Context 'SmartyPants round-trip (MarkdigSmartyPantRoundtripRenderer)' {
+    It 'Should preserve a 2-dash sequence' {
+      $out = Import-Markdown -Content 'A -- B.' | Write-MarkdownElement
+      $out | Should-MatchString 'A -- B\.'
+    }
+
+    It 'Should preserve a 3-dash sequence' {
+      $out = Import-Markdown -Content 'A --- B.' | Write-MarkdownElement
+      $out | Should-MatchString 'A --- B\.'
+    }
+
+    It 'Should preserve an ellipsis' {
+      $out = Import-Markdown -Content 'Wait...' | Write-MarkdownElement
+      $out | Should-MatchString 'Wait\.\.\.'
+    }
+
+    It 'Should preserve quoted text' {
+      $out = Import-Markdown -Content 'A "quoted" word.' | Write-MarkdownElement
+      $out | Should-MatchString 'A "quoted" word\.'
+    }
+
+    It 'Should preserve a pipe-table header separator' {
+      $table = "| A | B |`n| --- | --- |`n| 1 | 2 |`n"
+      $out = Import-Markdown -Content $table | Write-MarkdownElement
+      $out | Should-MatchString '\| --- \| --- \|'
+    }
+  }
+
+  Context 'EmojiAndSmiley round-trip (ASCII smileys/arrows disabled)' {
+    It 'Should not rewrite an ASCII arrow to a Unicode glyph' {
+      $out = Import-Markdown -Content 'A -> B.' | Write-MarkdownElement
+      $out | Should-MatchString 'A -> B\.'
+    }
+
+    It 'Should not rewrite an ASCII smiley to a Unicode glyph' {
+      $out = Import-Markdown -Content 'Hi :) there.' | Write-MarkdownElement
+      $out | Should-MatchString 'Hi :\) there\.'
+    }
+  }
 }
