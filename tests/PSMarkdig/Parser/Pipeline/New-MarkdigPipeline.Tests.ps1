@@ -64,4 +64,16 @@ Describe 'New-MarkdigPipeline -Extensions shortcodes' -Tags @('unit') {
     $pipeline = New-MarkdigPipeline
     @($pipeline.Extensions | Where-Object { $_.GetType().Name -eq 'MathExtension' }).Count | Should-BeGreaterThan 0
   }
+
+  It 'enables EmojiAndSmiley on the default pipeline, with ASCII smileys/arrows disabled' {
+    $pipeline = New-MarkdigPipeline
+    $emoji = $pipeline.Extensions | Where-Object { $_.GetType().Name -eq 'EmojiExtension' }
+    $emoji | Should-NotBeNull
+    @($emoji).Count | Should-Be 1
+    # UseEmojiAndSmiley($false)'s effect isn't exposed as a property on the extension instance
+    # (see New-MarkdigPipeline.ps1's notes); verify it behaviorally instead: an ASCII arrow must
+    # survive parse+render unchanged, not get rewritten to a Unicode glyph.
+    $html = [Markdig.Markdown]::ToHtml('A -> B', $pipeline)
+    $html | Should-MatchString '-&gt;'
+  }
 }

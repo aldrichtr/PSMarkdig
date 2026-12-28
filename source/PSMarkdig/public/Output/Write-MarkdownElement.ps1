@@ -57,6 +57,11 @@ function Write-MarkdownElement {
     [void]$rr.ObjectRenderers.Insert(0, [MarkdigTableRoundtripRenderer]::new())
     [void]$rr.ObjectRenderers.Insert(0, [MarkdigTableParagraphRoundtripRenderer]::new())
 
+    # Markdig ships no Roundtrip renderer for SmartyPant either (see
+    # MarkdigSmartyPantRoundtripRenderer.ps1); without it, typographic sequences like "--", "...",
+    # quotes, etc. (SmartyPants extension, on by default) silently vanish on round-trip.
+    [void]$rr.ObjectRenderers.Insert(0, [MarkdigSmartyPantRoundtripRenderer]::new())
+
     # The LinkReferenceDefinitionRenderer puts these []: at the bottom
     if (-not($RenderLinkReferences)) {
       $lrdr = $rr.ObjectRenderers | Where-Object {

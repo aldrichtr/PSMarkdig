@@ -102,8 +102,14 @@ function New-MarkdigPipeline {
         'DefinitionLists', 'EmphasisExtras', 'Figures', 'Footers', 'FootNotes', 'GridTables',
         'Mathematics', 'MediaLinks', 'PipeTables', 'ListExtras', 'TaskLists', 'Diagrams',
         'AutoLinks',
-        <# -- Additional -- #>
-        'EmojiAndSmiley', 'SmartyPants', 'Bootstrap', 'YamlFrontMatter',
+        <# -- Additional --
+            'EmojiAndSmiley' is intentionally not listed here. Its shortcode ('emojis') maps to
+            UseEmojiAndSmiley() with ASCII-smiley/arrow substitution *enabled*, which rewrites
+            literal text sequences such as '->', '=>', '<=', '<=>' into Unicode arrow glyphs - a
+            surprising, lossy transform for a markdown-*editing* library, and it corrupts
+            round-trip output. Named emoji shortcodes (':smile:') are still enabled by default,
+            just not ASCII smileys/arrows; see the UseEmojiAndSmiley($false) call below. #>
+        'SmartyPants', 'Bootstrap', 'YamlFrontMatter',
         <# -- Required Last -- #>
         'GenericAttributes'
       )
@@ -141,6 +147,14 @@ function New-MarkdigPipeline {
     }
     # -- Add the extensions to the builder
     $builder = [MarkdownExtensions]::Configure($builder, $mdExt.ToString())
+
+    if (-not ($PSBoundParameters.ContainsKey('Extensions'))) {
+      <# NOTE The 'emojis' shortcode (used by -Extensions) maps to UseEmojiAndSmiley() with ASCII
+         smileys/arrows enabled; there is no shortcode for the smiley-disabled overload. So for our
+         default/opinionated pipeline, add it directly with smileys off instead of through the
+         shortcode string - see the note next to $wanted above. #>
+      $builder = [MarkdownExtensions]::UseEmojiAndSmiley($builder, $false)
+    }
     # !SECTION
 
     # SECTION Build the pipeline
