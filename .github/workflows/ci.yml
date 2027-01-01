@@ -16,7 +16,7 @@ jobs:
           fetch-depth: 0          # git describe --tags needs tag history for SemVer
 
       - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'   # .NET 10 / PowerShell 7.6; Markdig net10.0
 
